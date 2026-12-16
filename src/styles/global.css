@@ -733,3 +733,39 @@ html.g33-placing body { visibility: hidden; }
 
 /* 19 Nov (Shifaa): packages quoted per project show words in the price slot. */
 .pkg__amount--quote { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+
+
+/* Brand touches (Ahmed, 16 Dec): small details taken from the logo's two pieces — the bar and the slanted block */
+:root{
+  --blk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220.8 214.2'%3E%3Cpath d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3C/svg%3E");
+  --blk2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 214.2'%3E%3Cpath d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3Cpath transform='translate(239 0)' d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3C/svg%3E");
+}
+
+/* 1. Overline: a small slanted block before every section label */
+.overline{display:inline-flex;align-items:center;gap:10px}
+.overline::before{content:'';width:11px;height:11px;background:var(--purple);-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat;flex:none}
+[dir='rtl'] .overline::before{transform:scaleX(-1)}
+
+/* 2. Header: hover/active marker is the logo's bar, not a thin underline */
+.header__nav a::after{inset-inline:auto;inset-inline-start:50%;width:14px;height:6px;bottom:6px;background:var(--purple);transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;border-radius:0}
+[dir='rtl'] .header__nav a::after{transform:translateX(50%) scaleY(0)}
+.header__nav a:hover::after,.header__nav a[aria-current]::after{transform:translateX(-50%) scaleY(1)}
+[dir='rtl'] .header__nav a:hover::after,[dir='rtl'] .header__nav a[aria-current]::after{transform:translateX(50%) scaleY(1)}
+
+/* 3. Quote mark = two slanted blocks (the 33 already reads like a quote mark) */
+.quote__mark{font-size:0!important;display:block;width:46px;height:22px;background:var(--purple);-webkit-mask:var(--blk2) left/contain no-repeat;mask:var(--blk2) left/contain no-repeat}
+
+/* 4. Numbers: the bar under each figure */
+.num__value{position:relative;padding-bottom:16px}
+.num__value::after{content:'';position:absolute;inset-inline-start:0;bottom:0;width:22px;height:8px;background:var(--purple)}
+
+/* 5. "Not sure where to start?" card: one big block, tone on tone, cropped by the card */
+.svc--ask{position:relative;overflow:hidden;isolation:isolate}
+.svc--ask::after{content:'';position:absolute;z-index:-1;width:260px;height:252px;inset-inline-end:-70px;bottom:-60px;background:#6568aa;-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat}
+
+
+/* 6. Background: final CTA — one huge block, dark on dark, cropped at the edge */
+.cta-sec{position:relative;overflow:hidden}
+.cta-sec::before{content:'';position:absolute;inset-inline-end:-160px;top:-80px;width:760px;height:737px;background:#191919;-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat;pointer-events:none}
+.cta-sec > *{position:relative}
+[dir='rtl'] .quote__mark,[dir='rtl'] .svc--ask::after,[dir='rtl'] .cta-sec::before{transform:scaleX(-1)}
