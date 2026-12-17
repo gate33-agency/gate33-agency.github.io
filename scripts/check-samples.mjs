@@ -8,9 +8,9 @@ const prod = process.argv.includes('--production');
 const m = await import(pathToFileURL(path.resolve('src/data/placeholders.ts')).href);
 const items = m.sampleItems();
 const bar = '!'.repeat(78);
-if (!m.SAMPLE) { console.log('[samples] SAMPLE = false: no sample data in this build.'); process.exit(0); }
+if (!m.SAMPLE || items.length === 0) { console.log('[samples] SAMPLE = false: no sample data in this build.'); process.exit(0); }
 const out = prod ? console.error : console.warn;
-out(`\n${bar}\n!! SAMPLE DATA IS ON (src/data/placeholders.ts: SAMPLE = true)\n!! ${items.length} sample items render with a visible "Sample / نموذج تجريبي" marker.\n!! Replace them with Shifaa's real figures, then set SAMPLE = false before launch.\n${bar}`);
+out(`\n${bar}\n!! ${items.length} items are still marked sample in src/content/cms/*.json (shown with a "Sample / نموذج تجريبي" marker).\n!! Shifaa replaces them in the dashboard (/admin) and unticks "Sample".\n${bar}`);
 items.forEach((i) => out(`   - ${i}`));
 out(bar + '\n');
-if (prod) { console.error('build:production refused: SAMPLE is true. Nothing was built.\n'); process.exit(1); }
+// 17 Dec (Ahmed): figures are approved; remaining samples (testimonials) are edited by Shifaa later, so this only warns.

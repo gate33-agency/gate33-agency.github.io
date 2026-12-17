@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "slug": "cyrin",
+      "client_en": "Cyrin · The Blue House",
+      "client_ar": "سيرين · ذا بلو هاوس",
+      "sector_en": "Hospitality & lifestyle",
+      "sector_ar": "الضيافة وأسلوب الحياة",
+      "market_en": "",
+      "market_ar": "",
+      "year": ""
+    },
+    {
+      "slug": "plutrex",
+      "client_en": "Plutrex",
+      "client_ar": "بلوتركس",
+      "sector_en": "Fintech · AI-driven financial analytics",
+      "sector_ar": "التقنية المالية · تحليلات مالية بالذكاء الاصطناعي",
+      "market_en": "",
+      "market_ar": "",
+      "year": ""
+    },
+    {
+      "slug": "coffee-film",
+      "client_en": "Specialty coffee roaster",
+      "client_ar": "محمصة قهوة مختصة",
+      "sector_en": "Food & beverage · Coffee",
+      "sector_ar": "الأغذية والمشروبات · القهوة",
+      "market_en": "",
+      "market_ar": "",
+      "year": ""
+    },
+    {
+      "slug": "zakharef",
+      "client_en": "Zakharef",
+      "client_ar": "زخارف للفنون",
+      "sector_en": "Decorative art products for parties and occasions",
+      "sector_ar": "منتجات وأدوات فنية وزخرفية للحفلات والمناسبات",
+      "market_en": "",
+      "market_ar": "",
+      "year": ""
+    },
+    {
+      "slug": "the-point",
+      "client_en": "The Point",
+      "client_ar": "نقطة",
+      "sector_en": "Travel & tourism",
+      "sector_ar": "السياحة والسفر",
+      "market_en": "",
+      "market_ar": "",
+      "year": ""
+    },
+    {
+      "slug": "abdo",
+      "client_en": "Abdo Butchery",
+      "client_ar": "ملحمة عبدو",
+      "sector_en": "Butchery & supermarket",
+      "sector_ar": "ملحمة وسوبر ماركت",
+      "market_en": "",
+      "market_ar": "",
+      "year": ""
+    }
+  ]
+}

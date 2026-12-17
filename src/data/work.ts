@@ -1,6 +1,7 @@
 // Selected work on Home — copy from content/pages/home.md (card line) + content/work/<slug>.md (outcome line).
 // Links: /<lang>/work/<slug>/ (case pages arrive in Stage 4; keep these URLs stable).
 import { images, videos } from './media';
+import caseFacts from '../content/cms/cases.json' with { type: 'json' };
 import type { Img } from './media';
 type T = { en: string; ar: string };
 export type WorkType = 'branding' | 'logo' | 'video';
@@ -17,7 +18,7 @@ export interface Case {
   types: WorkType[];
 }
 const t = (en: string, ar: string): T => ({ en, ar });
-export const cases: Case[] = [
+const rawCases: Case[] = [
   { slug: 'cyrin', types: ['branding', 'logo'], market: t('{{TODO: market}}', '{{TODO: market}}'), cycle: ['cyrin/p01', 'cyrin/p13', 'cyrin/p12'], layout: 'feature', img: images.cyrinPlate,
     client: t('Cyrin · The\u00A0Blue House', 'سيرين · ذا بلو هاوس'), sector: t('Hospitality &\u00A0lifestyle', 'الضيافة وأسلوب الحياة'), tag: t('Branding', 'الهوية'),
     line: t('One\u00A0C, carried from\u00A0the\u00A0plate to\u00A0the\u00A0storefront.', 'حرف C واحد، من\u00A0طبق التقديم حتى\u00A0واجهة المتجر.'),
@@ -46,3 +47,5 @@ export const cases: Case[] = [
     line: t('A\u00A0family name, written by\u00A0hand.', 'اسم عائلي بخط يدوي.'),
     outcome: t('A\u00A0hand-drawn Arabic wordmark, used on\u00A0the\u00A0shop sign, stickers and\u00A0wrapping paper.', 'شعار عربي بخط يدوي، على\u00A0لافتة المتجر والملصقات وورق التغليف.') },
 ];
+// 17 Dec: the market shown on work cards comes from the dashboard (src/content/cms/cases.json) when filled.
+export const cases: Case[] = rawCases.map((c) => { const f = caseFacts.items.find((x) => x.slug === c.slug); return f && f.market_en ? { ...c, market: { en: f.market_en, ar: f.market_ar || f.market_en } } : c; });

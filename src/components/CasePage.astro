@@ -191,7 +191,7 @@ const ld = JSON.stringify({
           )}
           {results && (
             <div class="case-results">
-              <p class="overline case-results__title">{L(U.results)}<SampleTag lang={lang} /></p>
+              <p class="overline case-results__title">{L(U.results)}<SampleTag lang={lang} show /></p>
               <ul class="case-stats">
                 {results.value.map((f) => <li><span class="case-stats__v">{f.value}</span><span class="case-stats__l">{L(f.label)}</span></li>)}
               </ul>

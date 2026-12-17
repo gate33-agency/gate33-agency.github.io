@@ -42,7 +42,7 @@ const other = `/${lang === 'en' ? 'ar' : 'en'}/checkout/${kind}/`;
           <div data-co-pkg hidden><dt>{k.success.pkgLabel}</dt><dd>
             {packageDefs.map((p) => <span data-pkg-name={p.slug} data-service={p.service} hidden>{p.name[lang]}</span>)}
           </dd></div>
-          {ok && <div data-co-ref hidden><dt>{k.success.ref}<SampleTag lang={lang} /></dt><dd dir="ltr">{k.success.refValue}</dd></div>}
+          {ok && <div data-co-ref hidden><dt>{k.success.ref}<SampleTag lang={lang} show /></dt><dd dir="ltr">{k.success.refValue}</dd></div>}
         </dl>
         {!ok && (
           <div class="page-hero__actions co-res__actions ph-part">

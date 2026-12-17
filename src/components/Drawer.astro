@@ -50,7 +50,7 @@ const id = (i: number) => `pq-${i + 1}`;
         </fieldset>
       );
       if (q.type === 'select') return (
-        <label class="field"><span class="field__row">{q.label}{q.sample && SAMPLE && <Tag>{sampleLabel[lang]}</Tag>}</span>
+        <label class="field"><span class="field__row">{q.label}</span>
           <select name={id(i)}><option value="">—</option>{(q.options || []).map((o, j) => <option data-ils={q.optionsIls?.[j]}>{o}</option>)}</select>
         </label>
       );

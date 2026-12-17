@@ -10,6 +10,7 @@ import { zakharef } from './cases/zakharef';
 import { thePoint } from './cases/the-point';
 import { abdo } from './cases/abdo';
 import { coffeeFilm } from './cases/coffee-film';
+import caseFacts from '../content/cms/cases.json' with { type: 'json' };
 
 export type T = { en: string; ar: string };
 export type Lang = 'en' | 'ar';
@@ -45,7 +46,20 @@ export interface CaseStudy {
   todo?: string[];              // open facts, listed for the owner (never rendered)
 }
 
-export const caseStudies: CaseStudy[] = [cyrin, plutrex, zakharef, thePoint, abdo, coffeeFilm];
+// 17 Dec: client, sector, market and year are edited in the dashboard (src/content/cms/cases.json). A filled field there
+// replaces the value written in the case file; an empty one keeps it (and {{TODO}} values stay hidden).
+const pick = (en?: string, ar?: string) => (en ? { en, ar: ar || en } : undefined);
+const withFacts = (c: CaseStudy): CaseStudy => {
+  const f = caseFacts.items.find((x) => x.slug === c.slug);
+  if (!f) return c;
+  return { ...c, facts: { ...c.facts,
+    ...(pick(f.client_en, f.client_ar) ? { client: pick(f.client_en, f.client_ar)! } : {}),
+    ...(pick(f.sector_en, f.sector_ar) ? { sector: pick(f.sector_en, f.sector_ar) } : {}),
+    ...(pick(f.market_en, f.market_ar) ? { market: pick(f.market_en, f.market_ar) } : {}),
+    ...(f.year ? { year: { en: f.year, ar: f.year } } : {}),
+  } };
+};
+export const caseStudies: CaseStudy[] = [cyrin, plutrex, zakharef, thePoint, abdo, coffeeFilm].map(withFacts);
 export const caseBySlug = (slug: string) => caseStudies.find((c) => c.slug === slug);
 
 // Shared labels for every case page.

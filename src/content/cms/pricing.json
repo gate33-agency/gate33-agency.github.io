@@ -1,0 +1,196 @@
+{
+  "packages": [
+    {
+      "id": "brand-starter",
+      "name": "Brand Starter",
+      "price": "4,500",
+      "price_ils": "3,700",
+      "timeline_en": "2–3 weeks",
+      "timeline_ar": "2–3 أسابيع",
+      "revisions_en": "2 revision rounds",
+      "revisions_ar": "جولتا تعديل"
+    },
+    {
+      "id": "brand-system",
+      "name": "Brand System",
+      "price": "12,000",
+      "price_ils": "9,800",
+      "timeline_en": "4–6 weeks",
+      "timeline_ar": "4–6 أسابيع",
+      "revisions_en": "2 revision rounds",
+      "revisions_ar": "جولتا تعديل"
+    },
+    {
+      "id": "ecommerce-launch",
+      "name": "E-commerce Launch",
+      "price": "9,500",
+      "price_ils": "7,800",
+      "timeline_en": "5–8 weeks",
+      "timeline_ar": "5–8 أسابيع",
+      "revisions_en": "2 revision rounds",
+      "revisions_ar": "جولتا تعديل"
+    },
+    {
+      "id": "content-production",
+      "name": "Content Production",
+      "price": "quote",
+      "price_ils": "",
+      "timeline_en": "Set per project",
+      "timeline_ar": "تُحدَّد لكل مشروع",
+      "revisions_en": "",
+      "revisions_ar": ""
+    }
+  ],
+  "scope": {
+    "products": "40",
+    "shootDays": "1",
+    "filmSeconds": "60",
+    "cuts": "5",
+    "photos": "20"
+  },
+  "service_from": [
+    {
+      "service": "ai-search-visibility",
+      "amount": "quote",
+      "amount_ils": "",
+      "unit_en": "",
+      "unit_ar": "",
+      "note_en": "",
+      "note_ar": ""
+    },
+    {
+      "service": "branding-creative-design",
+      "amount": "4,500",
+      "amount_ils": "3,700",
+      "unit_en": "",
+      "unit_ar": "",
+      "note_en": "",
+      "note_ar": ""
+    },
+    {
+      "service": "creative-production",
+      "amount": "3,000",
+      "amount_ils": "2,500",
+      "unit_en": "",
+      "unit_ar": "",
+      "note_en": "",
+      "note_ar": ""
+    },
+    {
+      "service": "web-apps-business-systems",
+      "amount": "9,500",
+      "amount_ils": "7,800",
+      "unit_en": "",
+      "unit_ar": "",
+      "note_en": "",
+      "note_ar": ""
+    },
+    {
+      "service": "digital-marketing-growth",
+      "amount": "2,000",
+      "amount_ils": "1,600",
+      "unit_en": "/ month",
+      "unit_ar": "شهرياً",
+      "note_en": "Media budget separate",
+      "note_ar": "ميزانية الإعلانات منفصلة"
+    },
+    {
+      "service": "product-development-sourcing",
+      "amount": "quote",
+      "amount_ils": "",
+      "unit_en": "",
+      "unit_ar": "",
+      "note_en": "",
+      "note_ar": ""
+    },
+    {
+      "service": "events-brand-experiences",
+      "amount": "quote",
+      "amount_ils": "",
+      "unit_en": "",
+      "unit_ar": "",
+      "note_en": "",
+      "note_ar": ""
+    }
+  ],
+  "timelines": {
+    "logo_en": "1–2 weeks",
+    "logo_ar": "1–2 أسبوع",
+    "identity_en": "3–6 weeks",
+    "identity_ar": "3–6 أسابيع",
+    "film_en": "2–4 weeks",
+    "film_ar": "2–4 أسابيع",
+    "website_en": "3–6 weeks",
+    "website_ar": "3–6 أسابيع",
+    "store_en": "5–8 weeks",
+    "store_ar": "5–8 أسابيع",
+    "campaign_en": "2–4 weeks",
+    "campaign_ar": "2–4 أسابيع",
+    "audit_en": "1–2 weeks",
+    "audit_ar": "1–2 أسبوع",
+    "reply_en": "1 business day",
+    "reply_ar": "يوم عمل واحد",
+    "revisions_en": "2–3",
+    "revisions_ar": "2–3"
+  },
+  "budget_ranges": {
+    "aed_en": [
+      "Under AED 20,000",
+      "AED 20,000–50,000",
+      "AED 50,000–100,000",
+      "Above AED 100,000",
+      "Not sure yet"
+    ],
+    "aed_ar": [
+      "أقل من 20,000 درهم",
+      "20,000–50,000 درهم",
+      "50,000–100,000 درهم",
+      "أكثر من 100,000 درهم",
+      "لم أحدّد بعد"
+    ],
+    "ils_en": [
+      "Under ILS 16,000",
+      "ILS 16,000–40,000",
+      "ILS 40,000–80,000",
+      "Above ILS 80,000",
+      "Not sure yet"
+    ],
+    "ils_ar": [
+      "أقل من 16,000 شيكل",
+      "16,000–40,000 شيكل",
+      "40,000–80,000 شيكل",
+      "أكثر من 80,000 شيكل",
+      "لم أحدّد بعد"
+    ]
+  },
+  "ad_budget_ranges": {
+    "aed_en": [
+      "Under AED 10,000",
+      "AED 10,000–30,000",
+      "AED 30,000–75,000",
+      "Above AED 75,000",
+      "Not sure yet"
+    ],
+    "aed_ar": [
+      "أقل من 10,000 درهم",
+      "10,000–30,000 درهم",
+      "30,000–75,000 درهم",
+      "أكثر من 75,000 درهم",
+      "لم أحدّد بعد"
+    ],
+    "ils_en": [
+      "Under ILS 8,000",
+      "ILS 8,000–25,000",
+      "ILS 25,000–60,000",
+      "Above ILS 60,000",
+      "Not sure yet"
+    ],
+    "ils_ar": [
+      "أقل من 8,000 شيكل",
+      "8,000–25,000 شيكل",
+      "25,000–60,000 شيكل",
+      "أكثر من 60,000 شيكل",
+      "لم أحدّد بعد"
+    ]
+  }
+}

@@ -11,10 +11,10 @@ const q = testimonials[id];
   <figure class={`quote ${dark ? 'quote--dark' : ''}`} data-quote>
     <div class="quote__top">
       {over && <p class="overline">{over}</p>}
-      <SampleTag lang={lang} />
+      <SampleTag lang={lang} show={q.sample === true} />
     </div>
     <span class="quote__mark" aria-hidden="true">{lang === 'ar' ? '”' : '“'}</span>
     <blockquote class="quote__text"><p data-reveal="words">{bind(q.value[lang], lang)}</p></blockquote>
-    <figcaption class="quote__by">{attribution[lang]}</figcaption>
+    <figcaption class="quote__by">{q.by ? q.by[lang] : attribution[lang]}</figcaption>
   </figure>
 )}

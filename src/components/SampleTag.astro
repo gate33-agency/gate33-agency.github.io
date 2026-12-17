@@ -2,7 +2,8 @@
 // Visible marker for sample data (placeholder policy rule 3). Renders nothing once SAMPLE is false.
 import Tag from './Tag.astro';
 import { SAMPLE, sampleLabel } from '../data/placeholders';
-interface Props { lang: 'en' | 'ar'; class?: string }
-const { lang, class: cls = '' } = Astro.props;
+interface Props { lang: 'en' | 'ar'; class?: string; show?: boolean }
+// 17 Dec: approved figures carry no marker. Only callers that pass show (an item still marked sample) render it.
+const { lang, class: cls = '', show = false } = Astro.props;
 ---
-{SAMPLE && <span class={`sample-mark ${cls}`}><Tag>{sampleLabel[lang]}</Tag></span>}
+{SAMPLE && show && <span class={`sample-mark ${cls}`}><Tag>{sampleLabel[lang]}</Tag></span>}

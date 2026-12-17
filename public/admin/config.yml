@@ -1,0 +1,162 @@
+# Gate33 dashboard (Sveltia CMS). Edits the data files in src/content/cms/*.json.
+# Sign-in: GitHub account with access to the repo (or "Sign in with token" using a fine-grained token).
+# Later: add `base_url:` here pointing to the Cloudflare auth worker for one-click GitHub sign-in.
+backend:
+  name: github
+  repo: gate33-agency/gate33-agency.github.io
+  branch: main
+  commit_messages:
+    update: 'Dashboard: update {{collection}} ({{path}})'
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: settings
+    label: Site data · بيانات الموقع
+    editor: { preview: false }
+    files:
+      - name: pricing
+        label: Prices & timelines · الأسعار والمدد
+        file: src/content/cms/pricing.json
+        format: json
+        fields:
+          - name: packages
+            label: Packages · الباقات
+            label_singular: Package
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.name}} — {{fields.price}}'
+            fields:
+              - { name: id, label: ID (do not change), widget: hidden }
+              - { name: name, label: Package, widget: string, readonly: true }
+              - { name: price, label: 'Price from (AED) — write "quote" for "Quoted per project"', widget: string, pattern: ['^(quote|[0-9]{1,3}(,[0-9]{3})*)$', 'A number like 4,500 or the word quote'] }
+              - { name: price_ils, label: 'Price from (ILS) — shown to visitors in Israel', widget: string, required: false, pattern: ['^([0-9]{1,3}(,[0-9]{3})*)?$', 'A number like 3,700'] }
+              - { name: timeline_en, label: Timeline (English), widget: string }
+              - { name: timeline_ar, label: المدة (عربي), widget: string }
+              - { name: revisions_en, label: Revision rounds (English), widget: string, required: false }
+              - { name: revisions_ar, label: جولات التعديل (عربي), widget: string, required: false }
+          - name: service_from
+            label: Service starting prices · أسعار البداية للخدمات
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.service}} — {{fields.amount}}'
+            fields:
+              - { name: service, label: Service, widget: string, readonly: true }
+              - { name: amount, label: 'From (AED) — or "quote"', widget: string, pattern: ['^(quote|[0-9]{1,3}(,[0-9]{3})*)$', 'A number like 4,500 or the word quote'] }
+              - { name: amount_ils, label: From (ILS), widget: string, required: false }
+              - { name: unit_en, label: 'Unit (English) — e.g. / month', widget: string, required: false }
+              - { name: unit_ar, label: الوحدة (عربي), widget: string, required: false }
+              - { name: note_en, label: Note (English), widget: string, required: false }
+              - { name: note_ar, label: ملاحظة (عربي), widget: string, required: false }
+          - name: scope
+            label: Package scope numbers · أرقام نطاق الباقات
+            widget: object
+            fields:
+              - { name: products, label: E-commerce Launch — products, widget: string }
+              - { name: shootDays, label: Content Production — shoot days, widget: string }
+              - { name: filmSeconds, label: Content Production — film length (seconds), widget: string }
+              - { name: cuts, label: Content Production — social cuts, widget: string }
+              - { name: photos, label: Content Production — photos, widget: string }
+          - name: timelines
+            label: Timelines in FAQs and forms · المدد في الأسئلة والنماذج
+            widget: object
+            fields:
+              - { name: logo_en, label: Logo (EN), widget: string }
+              - { name: logo_ar, label: الشعار (ع), widget: string }
+              - { name: identity_en, label: Visual identity (EN), widget: string }
+              - { name: identity_ar, label: الهوية (ع), widget: string }
+              - { name: film_en, label: Film (EN), widget: string }
+              - { name: film_ar, label: الفيلم (ع), widget: string }
+              - { name: website_en, label: Website (EN), widget: string }
+              - { name: website_ar, label: الموقع (ع), widget: string }
+              - { name: store_en, label: Online store (EN), widget: string }
+              - { name: store_ar, label: المتجر (ع), widget: string }
+              - { name: campaign_en, label: Campaign (EN), widget: string }
+              - { name: campaign_ar, label: الحملة (ع), widget: string }
+              - { name: audit_en, label: AI visibility audit (EN), widget: string }
+              - { name: audit_ar, label: التدقيق (ع), widget: string }
+              - { name: reply_en, label: Reply time (EN), widget: string }
+              - { name: reply_ar, label: مدة الرد (ع), widget: string }
+              - { name: revisions_en, label: Revision rounds (EN), widget: string }
+              - { name: revisions_ar, label: جولات التعديل (ع), widget: string }
+          - name: budget_ranges
+            label: Project budget options (forms) · خيارات الميزانية
+            widget: object
+            fields:
+              - { name: aed_en, label: AED options (EN), widget: list, field: { name: o, widget: string } }
+              - { name: aed_ar, label: خيارات الدرهم (ع), widget: list, field: { name: o, widget: string } }
+              - { name: ils_en, label: ILS options (EN), widget: list, field: { name: o, widget: string } }
+              - { name: ils_ar, label: خيارات الشيكل (ع), widget: list, field: { name: o, widget: string } }
+          - name: ad_budget_ranges
+            label: Ad budget options (forms) · خيارات ميزانية الإعلانات
+            widget: object
+            fields:
+              - { name: aed_en, label: AED options (EN), widget: list, field: { name: o, widget: string } }
+              - { name: aed_ar, label: خيارات الدرهم (ع), widget: list, field: { name: o, widget: string } }
+              - { name: ils_en, label: ILS options (EN), widget: list, field: { name: o, widget: string } }
+              - { name: ils_ar, label: خيارات الشيكل (ع), widget: list, field: { name: o, widget: string } }
+
+      - name: testimonials
+        label: Client testimonials · آراء العملاء
+        file: src/content/cms/testimonials.json
+        format: json
+        fields:
+          - name: items
+            label: Testimonials (one per page) · رأي لكل صفحة
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.page}} — sample: {{fields.sample}}'
+            fields:
+              - { name: page, label: Page, widget: string, readonly: true }
+              - { name: quote_en, label: Quote (English), widget: text }
+              - { name: quote_ar, label: الاقتباس (عربي), widget: text }
+              - { name: name_en, label: Client name (EN), widget: string, required: false }
+              - { name: name_ar, label: اسم العميل (ع), widget: string, required: false }
+              - { name: role_en, label: 'Role, Company (EN)', widget: string, required: false }
+              - { name: role_ar, label: 'المنصب، الشركة (ع)', widget: string, required: false }
+              - { name: sample, label: 'Sample (untick once this is a real client quote) · نموذج تجريبي', widget: boolean, default: true }
+
+      - name: cases
+        label: Project details · تفاصيل المشاريع
+        file: src/content/cms/cases.json
+        format: json
+        fields:
+          - name: items
+            label: Projects · المشاريع
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.slug}}'
+            fields:
+              - { name: slug, label: Project, widget: string, readonly: true }
+              - { name: client_en, label: Client (EN), widget: string, required: false }
+              - { name: client_ar, label: العميل (ع), widget: string, required: false }
+              - { name: sector_en, label: Sector (EN), widget: string, required: false }
+              - { name: sector_ar, label: القطاع (ع), widget: string, required: false }
+              - { name: market_en, label: Market (EN), widget: string, required: false }
+              - { name: market_ar, label: السوق (ع), widget: string, required: false }
+              - { name: year, label: Year · السنة, widget: string, required: false, pattern: ['^([0-9]{4})?$', 'Four digits, e.g. 2025'] }
+
+      - name: contact
+        label: Contact details · بيانات التواصل
+        file: src/content/cms/contact.json
+        format: json
+        fields:
+          - { name: email, label: Email, widget: string }
+          - { name: phone_display, label: Phone (as shown), widget: string }
+          - { name: phone_tel, label: 'Phone for calling (digits, with +)', widget: string }
+          - { name: whatsapp_url, label: WhatsApp link, widget: string }
+          - { name: instagram_handle, label: Instagram handle, widget: string }
+          - { name: instagram_url, label: Instagram link, widget: string }
+          - { name: markets_en, label: Markets (EN), widget: string }
+          - { name: markets_ar, label: الأسواق (ع), widget: string }
+          - { name: hours_en, label: Hours (EN), widget: string }
+          - { name: hours_ar, label: المواعيد (ع), widget: string }
