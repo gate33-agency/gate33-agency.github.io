@@ -136,7 +136,7 @@ const icons = ['send', 'gate', 'doc'];
         <!-- DETAILS (confirmed by Shifaa 19 Nov; no address, no map) -->
         <aside class="ct-details" aria-labelledby="ct-details-title">
           <div class="ct-details__head"><h2 class="ct-details__title" id="ct-details-title">{x.details.title}</h2></div>
-          <dl class="ct-details__list">
+          <dl class="ct-details__list" data-cms="contact:">
             <div><dt>{x.details.email}</dt><dd dir="ltr"><a href={`mailto:${contact.email.value}`}>{contact.email.value}</a></dd></div>
             <div><dt>{x.details.phone}</dt><dd dir="ltr"><a href={`tel:${contact.phone.tel}`}>{contact.phone.display}</a></dd></div>
             <div><dt>{x.details.whatsapp}</dt><dd><a href={contact.whatsapp.url} target="_blank" rel="noopener">{x.details.whatsappCta}</a></dd></div>

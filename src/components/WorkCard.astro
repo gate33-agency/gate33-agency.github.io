@@ -5,6 +5,7 @@ import Picture from './Picture.astro';
 import Icon from './Icon.astro';
 import type { Case } from '../data/work';
 import { isTodo } from '../data/clients';
+import { cmsCase } from '../data/placeholders';
 // slices: the icon-slices reveal on the image frame (motion/icon.js) — key project images only. sizes: override for other grids.
 interface Props { k: Case; lang: 'en' | 'ar'; viewCase: string; play: string; delay?: number; slices?: boolean; sizes?: string }
 const { k, lang, viewCase, play, delay = 0, slices = false, sizes: sizesProp } = Astro.props;
@@ -27,7 +28,7 @@ const sizes = sizesProp ?? (k.layout === 'cinema' ? '(max-width: 899px) 100vw, 1
     </a>
   )}
   <div class="work__body">
-    <p class="work__meta">{cap.map((x) => <span>{x}</span>)}</p>
+    <p class="work__meta" data-cms={cmsCase(k.slug)}>{cap.map((x) => <span>{x}</span>)}</p>
     <h3 class="work__title"><a href={href}>{k.line[lang]}</a></h3>
     <p class="work__outcome">{k.outcome[lang]}</p>
   </div>

@@ -23,7 +23,7 @@ import type { CaseStudy } from '../data/case-studies';
 import { cases } from '../data/work';
 import { workPage } from '../data/work-page';
 import { isTodo } from '../data/clients';
-import { caseResults } from '../data/placeholders';
+import { caseResults, cmsCase } from '../data/placeholders';
 import { bind, tail, fitClass } from '../data/text';
 import type { HomeCopy } from '../data/types';
 interface Props { c: HomeCopy; k: CaseStudy }
@@ -82,7 +82,7 @@ const ld = JSON.stringify({
         <h1 class="page-hero__title page-hero__title--case" id="page-title">{B(k.headline)}</h1>
         <div class="case-hero__row">
           <p class="page-hero__intro ph-part">{L(k.intro)}</p>
-          <dl class="case-facts ph-part" aria-label={L(U.details)}>
+          <dl class="case-facts ph-part" aria-label={L(U.details)} data-cms={cmsCase(k.slug)}>
             {facts.map(([key, v]) => (
               <div class="case-facts__row"><dt>{L(U[key])}</dt><dd>{L(v!)}</dd></div>
             ))}

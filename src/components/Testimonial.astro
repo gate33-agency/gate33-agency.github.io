@@ -8,7 +8,7 @@ const { lang, id, over, dark = false } = Astro.props;
 const q = testimonials[id];
 ---
 {q && (
-  <figure class={`quote ${dark ? 'quote--dark' : ''}`} data-quote>
+  <figure class={`quote ${dark ? 'quote--dark' : ''}`} data-quote data-cms={q.cms}>
     <div class="quote__top">
       {over && <p class="overline">{over}</p>}
       <SampleTag lang={lang} show={q.sample === true} />

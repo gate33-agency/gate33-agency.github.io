@@ -8,13 +8,13 @@ import { isTodo } from '../data/clients';
 import { tail } from '../data/text';
 import { SAMPLE, isQuote, quoteLabel, quoteNote, ils, curLabel, type PkgSample } from '../data/placeholders';
 // sample: indicative price / timeline / revisions from placeholders.ts (shown with the Sample marker while SAMPLE is true)
-interface Props { pkg: Pkg; popular: string; from: string; price: string; priceNote: string; vat: string; buy: string; delay?: number; sample?: PkgSample; lang?: 'en' | 'ar'; service?: string }
-const { pkg, popular, from, price, priceNote, vat, buy, delay = 0, sample, lang = 'en', service } = Astro.props;
+interface Props { cms?: string; pkg: Pkg; popular: string; from: string; price: string; priceNote: string; vat: string; buy: string; delay?: number; sample?: PkgSample; lang?: 'en' | 'ar'; service?: string }
+const { cms, pkg, popular, from, price, priceNote, vat, buy, delay = 0, sample, lang = 'en', service } = Astro.props;
 const amount = SAMPLE && sample ? sample.price : price;
 const quoted = isQuote(sample?.price); // Content Production: quoted per project (Shifaa, 19 Nov)
 const meta = SAMPLE && sample && !quoted ? [sample.timeline[lang], sample.revisions?.[lang]].filter(Boolean) : [];
 ---
-<article class={`pkg ${pkg.popular ? 'pkg--popular' : ''}`}>
+<article class={`pkg ${pkg.popular ? 'pkg--popular' : ''}`} data-cms={cms}>
   <div class="pkg__top"><h3 class="pkg__name">{tail(pkg.name)}</h3>{pkg.popular && <Tag>{popular}</Tag>}</div>
   <p class="pkg__line">{pkg.line}</p>
   <ul class="pkg__list">

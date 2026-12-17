@@ -21,7 +21,7 @@ import Faq from './Faq.astro';
 import { packageDefs, compare, pkgPrice, type Cell } from '../data/packages';
 import { packagesPage } from '../data/packages-page';
 import { pagesCopy } from '../data/service-pages';
-import { packages as pkgSamples, SAMPLE, isQuote, quoteLabel, quoteNote, ils, curLabel } from '../data/placeholders';
+import { cmsPkg, packages as pkgSamples, SAMPLE, isQuote, quoteLabel, quoteNote, ils, curLabel } from '../data/placeholders';
 import { tail, fitClass } from '../data/text';
 import type { HomeCopy } from '../data/types';
 interface Props { c: HomeCopy }
@@ -74,7 +74,7 @@ const isT = (v: Cell): v is { en: string; ar: string } => typeof v === 'object';
           {packageDefs.map((p, i) => {
             const s = pkgSamples[i].value; const amount = price(i);
             return (
-              <li class={`pk-card ${p.popular ? 'pk-card--popular' : ''}`} id={p.slug}>
+              <li class={`pk-card ${p.popular ? 'pk-card--popular' : ''}`} id={p.slug} data-cms={cmsPkg(i)}>
                 <article class="pk-card__in" aria-labelledby={`pk-${p.slug}`}>
                   <div class="pk-card__top">
                     <h3 class="pk-card__name" id={`pk-${p.slug}`}>{tail(p.name[lang])}</h3>
@@ -159,7 +159,7 @@ const isT = (v: Cell): v is { en: string; ar: string } => typeof v === 'object';
               <tr role="row">
                 <th scope="row" role="rowheader"><span class="cmp__price-h">{x.priceRow}{SAMPLE && <SampleTag lang={lang} />}</span></th>
                 {packageDefs.map((p, i) => (
-                  <td role="cell" class={p.popular ? 'is-popular' : ''}>
+                  <td role="cell" class={p.popular ? 'is-popular' : ''} data-cms={cmsPkg(i)}>
                     <span class="cmp__foot-name" aria-hidden="true">{p.name[lang].replace(/\u00A0/g, ' ')}</span>
                     {isQuote(price(i)) ? (
                       <>

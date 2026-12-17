@@ -1,0 +1,8 @@
+name = "gate33-edit"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "gate33-agency/gate33-agency.github.io"
+BRANCH = "main"
+ALLOWED_ORIGINS = "https://gate-33.com,https://www.gate-33.com,https://gate33-agency.github.io"

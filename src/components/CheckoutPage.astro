@@ -16,7 +16,7 @@ import SampleTag from './SampleTag.astro';
 import { packageDefs, pkgPrice } from '../data/packages';
 import { checkoutCopy, withPkg, PAYMENT_LIVE } from '../data/checkout';
 import { pagesCopy } from '../data/service-pages';
-import { packages as pkgSamples, SAMPLE, ils, curLabel } from '../data/placeholders';
+import { packages as pkgSamples, SAMPLE, ils, curLabel, cmsPkg } from '../data/placeholders';
 import { tail } from '../data/text';
 import type { HomeCopy } from '../data/types';
 interface Props { c: HomeCopy; slug: string }
@@ -55,7 +55,7 @@ const er = (id: string) => `${id}-error`;
     <section class="section co-sec" aria-label={k.crumb}>
       <div class="container co-grid">
         <!-- ORDER SUMMARY (first in the DOM: on phones it comes before the form) -->
-        <aside class="co-sum" aria-labelledby="co-sum-title">
+        <aside class="co-sum" aria-labelledby="co-sum-title" data-cms={cmsPkg(i)}>
           <div class="co-sum__in">
             <div class="co-sum__head">
               <p class="overline">{k.summary.over}</p>

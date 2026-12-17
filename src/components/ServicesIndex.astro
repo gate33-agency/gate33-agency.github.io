@@ -15,7 +15,7 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import SampleTag from './SampleTag.astro';
 import { services } from '../data/services';
 import { pagesCopy, serviceShared } from '../data/service-pages';
-import { packages as pkgSamples, SAMPLE, isQuote, quoteLabel, ils, curLabel } from '../data/placeholders';
+import { cmsPkg, packages as pkgSamples, SAMPLE, isQuote, quoteLabel, ils, curLabel } from '../data/placeholders';
 import type { HomeCopy } from '../data/types';
 import { tail, fitClass } from '../data/text';
 interface Props { c: HomeCopy }
@@ -103,7 +103,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
         </div>
         <ul class="pteaser" data-count-group>
           {c.packages.items.map((p, i) => (
-            <li class="pteaser__item">
+            <li class="pteaser__item" data-cms={cmsPkg(i)}>
               <a href={`/${lang}/packages/#${p.slug}`}>
                 <span class="pteaser__name">{p.name}</span>
                 <span class="pteaser__line">{p.line}</span>

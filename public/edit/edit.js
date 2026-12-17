@@ -1,0 +1,393 @@
+// Gate33 edit mode. Loaded only after signing in at /login/ (BaseLayout checks for the session first), never for visitors.
+// Elements marked data-cms="<file>:<path>" become editable: a click opens the item's form in a side panel, every change
+// shows on the page at once, unsaved changes are kept while moving between pages, and "Save and publish" sends them to
+// the edit API (cms-worker), which commits them to the repo; the site then rebuilds and goes live in about a minute.
+(function () {
+  'use strict';
+  var API = window.G33_CMS_API, KEY = 'g33cms', DRAFT = 'g33cms-draft';
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  var auth = store.get(KEY);
+  if (!API || !auth || !auth.token || !(auth.exp > Date.now())) { store.del(KEY); return; }
+
+  var AR = document.documentElement.lang === 'ar';
+  var L = function (ar, en) { return AR ? ar : en; };
+  var ILS = document.documentElement.dataset.cur === 'ILS';
+
+  // ---------- names and forms ----------
+  var SVC = {
+    'ai-search-visibility': ['الظهور في البحث بالذكاء الاصطناعي', 'AI Search Visibility'],
+    'branding-creative-design': ['الهوية والتصميم الإبداعي', 'Branding + Creative Design'],
+    'creative-production': ['الإنتاج الإبداعي', 'Creative Production'],
+    'web-apps-business-systems': ['المواقع والتطبيقات وأنظمة الأعمال', 'Web, Apps + Business Systems'],
+    'digital-marketing-growth': ['التسويق الرقمي والنمو', 'Digital Marketing + Growth'],
+    'product-development-sourcing': ['تطوير المنتجات والتوريد', 'Product Development + Sourcing'],
+    'events-brand-experiences': ['الفعاليات وتجارب العلامة', 'Events + Brand Experiences'],
+  };
+  var PAGE = Object.assign({ home: ['الصفحة الرئيسية', 'Home'] }, SVC);
+  var PKG = {
+    'brand-starter': ['انطلاقة العلامة', 'Brand Starter'], 'brand-system': ['نظام العلامة', 'Brand System'],
+    'ecommerce-launch': ['إطلاق المتجر الإلكتروني', 'E-commerce Launch'], 'content-production': ['إنتاج المحتوى', 'Content Production'],
+  };
+  var nm = function (pair, fallback) { return pair ? L(pair[0], pair[1]) : fallback; };
+  var MONEY = /^[0-9]{1,3}(,[0-9]{3})*$/;
+  // A pair of fields in both languages, the page's language first.
+  function bi(base, ar, en, o) {
+    var a = Object.assign({ k: base + '_ar', l: ar, dir: 'rtl' }, o || {}), e = Object.assign({ k: base + '_en', l: en, dir: 'ltr' }, o || {});
+    return AR ? [a, e] : [e, a];
+  }
+  function form(file, path, obj) {
+    var p0 = path[0];
+    if (file === 'pricing' && p0 === 'packages') return {
+      title: L('باقة ', '') + nm(PKG[obj.id], obj.name),
+      note: ILS ? L('الأسعار معروضة بالشيكل لأن الجهاز في إسرائيل، لذلك تظهر تعديلات سعر الشيكل على الصفحة مباشرةً.', 'Prices are shown in ILS because this device is in Israel, so changes to the ILS price appear on the page directly.') : '',
+      fields: [{ k: 'price', l: L('السعر بالدرهم (يبدأ من)', 'Price in AED (from)'), type: 'price' }, { k: 'price_ils', l: L('السعر بالشيكل — لزوّار إسرائيل', 'Price in ILS — for visitors in Israel'), type: 'money' }]
+        .concat(bi('timeline', 'المدة — عربي', 'Timeline — English'), bi('revisions', 'جولات التعديل — عربي', 'Revision rounds — English')),
+    };
+    if (file === 'pricing' && p0 === 'service_from') return {
+      title: L('سعر البداية: ', 'Starting price: ') + nm(SVC[obj.service], obj.service),
+      fields: [{ k: 'amount', l: L('يبدأ من (درهم)', 'From (AED)'), type: 'price' }, { k: 'amount_ils', l: L('يبدأ من (شيكل)', 'From (ILS)'), type: 'money' }]
+        .concat(bi('unit', 'الوحدة — عربي (مثلاً: / شهرياً)', 'Unit — English (e.g. / month)'), bi('note', 'ملاحظة — عربي', 'Note — English')),
+    };
+    if (file === 'pricing' && p0 === 'timelines') return {
+      title: L('المدد في الأسئلة والنماذج', 'Timelines in FAQs and forms'),
+      fields: [].concat(bi('logo', 'الشعار', 'Logo'), bi('identity', 'الهوية البصرية', 'Visual identity'), bi('film', 'الفيلم', 'Film'), bi('website', 'الموقع', 'Website'),
+        bi('store', 'المتجر الإلكتروني', 'Online store'), bi('campaign', 'الحملة', 'Campaign'), bi('audit', 'تدقيق الظهور', 'AI visibility audit'), bi('reply', 'مدة الرد', 'Reply time'), bi('revisions', 'جولات التعديل', 'Revision rounds')),
+    };
+    if (file === 'pricing' && p0 === 'scope') return {
+      title: L('أرقام نطاق الباقات', 'Package scope numbers'),
+      fields: [
+        { k: 'products', l: L('إطلاق المتجر — عدد المنتجات', 'E-commerce Launch — products'), type: 'int' },
+        { k: 'shootDays', l: L('إنتاج المحتوى — أيام التصوير', 'Content Production — shoot days'), type: 'int' },
+        { k: 'filmSeconds', l: L('إنتاج المحتوى — مدة الفيلم بالثواني', 'Content Production — film length (seconds)'), type: 'int' },
+        { k: 'cuts', l: L('إنتاج المحتوى — عدد المقاطع', 'Content Production — social cuts'), type: 'int' },
+        { k: 'photos', l: L('إنتاج المحتوى — عدد الصور', 'Content Production — photos'), type: 'int' },
+      ],
+    };
+    if (file === 'pricing' && (p0 === 'budget_ranges' || p0 === 'ad_budget_ranges')) return {
+      title: p0 === 'budget_ranges' ? L('خيارات ميزانية المشروع في النماذج', 'Project budget options (forms)') : L('خيارات ميزانية الإعلانات في النماذج', 'Ad budget options (forms)'),
+      note: L('خيار واحد في كل سطر.', 'One option per line.'),
+      fields: (AR ? [['aed_ar', 'بالدرهم — عربي', 'rtl'], ['aed_en', 'بالدرهم — English', 'ltr'], ['ils_ar', 'بالشيكل — عربي', 'rtl'], ['ils_en', 'بالشيكل — English', 'ltr']]
+        : [['aed_en', 'AED — English', 'ltr'], ['aed_ar', 'AED — Arabic', 'rtl'], ['ils_en', 'ILS — English', 'ltr'], ['ils_ar', 'ILS — Arabic', 'rtl']]).map(function (x) { return { k: x[0], l: x[1], dir: x[2], type: 'lines' }; }),
+    };
+    if (file === 'testimonials') return {
+      title: L('رأي العميل — ', 'Testimonial — ') + nm(PAGE[obj.page], obj.page),
+      fields: [{ k: 'sample', l: L('نموذج تجريبي (يُلغى عند إضافة رأي عميل حقيقي)', 'Sample (turn off once a real client quote is added)'), type: 'bool' }]
+        .concat(bi('quote', 'الرأي — عربي', 'Quote — English', { type: 'area' }), bi('name', 'اسم العميل — عربي', 'Client name — English'), bi('role', 'المنصب، الشركة — عربي', 'Role, Company — English')),
+    };
+    if (file === 'cases') return {
+      title: L('مشروع: ', 'Project: ') + (AR ? obj.client_ar || obj.client_en : obj.client_en || obj.client_ar),
+      note: L('عند ترك الحقل فارغاً، تبقى القيمة الواردة في صفحة المشروع كما هي.', 'When a field is left empty, the value on the project page stays as it is.'),
+      fields: [].concat(bi('client', 'العميل — عربي', 'Client — English'), bi('sector', 'القطاع — عربي', 'Sector — English'), bi('market', 'السوق — عربي', 'Market — English'), [{ k: 'year', l: L('السنة', 'Year'), type: 'year', dir: 'ltr' }]),
+    };
+    if (file === 'contact') return {
+      title: L('بيانات التواصل', 'Contact details'),
+      fields: [
+        { k: 'email', l: L('البريد الإلكتروني', 'Email'), dir: 'ltr', type: 'email' },
+        { k: 'phone_display', l: L('رقم الهاتف كما يظهر', 'Phone (as shown)'), dir: 'ltr' },
+        { k: 'phone_tel', l: L('رقم الاتصال (أرقام فقط مع +)', 'Phone for calling (digits, with +)'), dir: 'ltr', type: 'tel' },
+        { k: 'whatsapp_url', l: L('رابط واتساب', 'WhatsApp link'), dir: 'ltr', type: 'url' },
+        { k: 'instagram_handle', l: L('حساب إنستغرام', 'Instagram handle'), dir: 'ltr' },
+        { k: 'instagram_url', l: L('رابط إنستغرام', 'Instagram link'), dir: 'ltr', type: 'url' },
+      ].concat(bi('markets', 'الأسواق — عربي', 'Markets — English'), bi('hours', 'المواعيد — عربي', 'Hours — English')),
+    };
+    return null;
+  }
+  var RULE = {
+    price: function (v) { return v === 'quote' || MONEY.test(v); }, money: function (v) { return v === '' || MONEY.test(v); },
+    int: function (v) { return /^[0-9]{1,4}$/.test(v); }, year: function (v) { return /^([0-9]{4})?$/.test(v); },
+    email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }, tel: function (v) { return /^\+?[0-9]{6,15}$/.test(v); },
+    url: function (v) { return /^https:\/\/\S+$/.test(v); },
+    lines: function (v) { return v.length >= 1 && v.length <= 12; },
+  };
+  var HINT = {
+    price: L('رقم بصيغة 4,500', 'A number such as 4,500'), money: L('رقم بصيغة 3,700، أو حقل فارغ', 'A number such as 3,700, or empty'),
+    int: L('أرقام فقط', 'Numbers only'), year: L('أربعة أرقام، مثل 2025', 'Four digits, such as 2025'), email: L('بريد إلكتروني صحيح', 'A valid email'),
+    tel: L('أرقام فقط، ويمكن أن يبدأ بـ +', 'Digits only; may start with +'), url: L('رابط يبدأ بـ https://', 'A link starting with https://'), lines: L('من خيار واحد إلى 12 خياراً', 'Between 1 and 12 options'),
+  };
+  var GROUPS = function () {
+    var d = state.data.files, g = [];
+    g.push({ t: L('الأسعار والباقات', 'Prices and packages'), items: d.pricing.packages.map(function (p, i) { return ['pricing', ['packages', i]]; }).concat(d.pricing.service_from.map(function (f, i) { return ['pricing', ['service_from', i]]; })) });
+    g.push({ t: L('المدد والأرقام', 'Timelines and numbers'), items: [['pricing', ['timelines']], ['pricing', ['scope']]] });
+    g.push({ t: L('خيارات الميزانية في النماذج', 'Budget options in forms'), items: [['pricing', ['budget_ranges']], ['pricing', ['ad_budget_ranges']]] });
+    g.push({ t: L('آراء العملاء', 'Client testimonials'), items: d.testimonials.items.map(function (x, i) { return ['testimonials', ['items', i]]; }) });
+    g.push({ t: L('المشاريع', 'Projects'), items: d.cases.items.map(function (x, i) { return ['cases', ['items', i]]; }) });
+    g.push({ t: L('التواصل', 'Contact'), items: [['contact', []]] });
+    return g;
+  };
+
+  // ---------- data ----------
+  var state = { data: null, orig: null, shown: {}, open: null, preview: false, saving: false };
+  var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+  var at = function (root, path) { return path.reduce(function (o, k) { return o == null ? o : o[k]; }, root); };
+  var keyOf = function (file, path) { return file + ':' + path.join('.'); };
+  function parseKey(k) { var i = k.indexOf(':'), p = k.slice(i + 1); return [k.slice(0, i), p ? p.split('.').map(function (s) { return /^\d+$/.test(s) ? +s : s; }) : []]; }
+  function changedFiles() {
+    var out = {};
+    Object.keys(state.data.files).forEach(function (f) { if (JSON.stringify(state.data.files[f]) !== JSON.stringify(state.orig.files[f])) out[f] = state.data.files[f]; });
+    return out;
+  }
+  function countChanges() {
+    var n = 0;
+    (function walk(a, b) {
+      if (Array.isArray(a) && a.every(function (x) { return typeof x === 'string'; })) { if (JSON.stringify(a) !== JSON.stringify(b)) n++; return; }
+      if (a && typeof a === 'object') { Object.keys(a).forEach(function (k) { walk(a[k], b && b[k]); }); return; }
+      if (a !== b) n++;
+    })(state.data.files, state.orig.files);
+    return n;
+  }
+  function api(path, body) {
+    return fetch(API + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ authorization: 'Bearer ' + auth.token }, body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
+  }
+
+  // ---------- live preview on the page ----------
+  var GAP = '\u2063—\u2063'; // stands in for an emptied value, so it can be found again
+  function replaceIn(root, from, to) {
+    if (!from || from === to) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf(from) > -1) n.nodeValue = n.nodeValue.split(from).join(to);
+    [root].concat([].slice.call(root.querySelectorAll('[data-ils],[data-count],[href]'))).forEach(function (el) {
+      ['data-ils', 'data-count', 'href'].forEach(function (a) { var v = el.getAttribute(a); if (v && v.indexOf(from) > -1) el.setAttribute(a, v.split(from).join(to)); });
+    });
+  }
+  var QUOTE_LABEL = L('حسب نطاق المشروع', 'Quoted per project');
+  function shownText(field, v) { if (v === 'quote') return QUOTE_LABEL; return v === '' ? GAP : v; }
+  function preview(file, path, field) {
+    var key = keyOf(file, path), obj = at(state.data.files[file], path);
+    var els = [].slice.call(document.querySelectorAll('[data-cms="' + key + '"]'));
+    if (!els.length) return;
+    if (file === 'testimonials') return previewQuote(els, obj);
+    var v = obj[field];
+    if (Array.isArray(v)) return;
+    var sk = key + '|' + field, before = sk in state.shown ? state.shown[sk] : shownText(field, at(state.orig.files[file], path)[field]);
+    var now = shownText(field, String(v));
+    if (before === GAP && at(state.orig.files[file], path)[field] === '') return; // nothing on the page to replace yet
+    els.forEach(function (el) { replaceIn(el, before, now); });
+    state.shown[sk] = now;
+  }
+  function previewQuote(els, q) {
+    els.forEach(function (el) {
+      var t = el.querySelector('.quote__text p'); if (t) t.textContent = AR ? q.quote_ar : q.quote_en;
+      var by = el.querySelector('.quote__by');
+      if (by) {
+        var name = AR ? (q.name_ar || q.name_en) : q.name_en, role = AR ? q.role_ar : q.role_en;
+        by.textContent = q.name_en || q.name_ar ? [name, role].filter(Boolean).join(' · ') : L('اسم العميل · المنصب، الشركة', 'Client name · Role, Company');
+      }
+      var m = el.querySelector('.sample-mark'); if (m) m.style.display = q.sample ? '' : 'none';
+    });
+  }
+  function previewAll() {
+    Object.keys(state.data.files).forEach(function (f) { walkFile(f); });
+    function walkFile(f) {
+      (function walk(a, b, path) {
+        if (Array.isArray(a)) { if (!a.every(function (x) { return typeof x === 'string'; })) a.forEach(function (x, i) { walk(x, b && b[i], path.concat(i)); }); return; }
+        Object.keys(a).forEach(function (k) {
+          var v = a[k];
+          if (v && typeof v === 'object' && !(Array.isArray(v) && v.every(function (x) { return typeof x === 'string'; }))) walk(v, b && b[k], path.concat(k));
+          else if (JSON.stringify(v) !== JSON.stringify(b && b[k])) preview(f, path, k);
+        });
+      })(state.data.files[f], state.orig.files[f], []);
+    }
+  }
+
+  // ---------- interface ----------
+  var BLK = '<svg viewBox="0 0 220.8 214.2" aria-hidden="true"><path d="M90.7 214.2H0v-88L130.1 0h90.7v88z"/></svg>';
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var bar, panel, statusEl, saveBtn, undoBtn, viewBtn;
+  function build() {
+    document.documentElement.classList.add('g33-edit');
+    bar = document.createElement('div');
+    bar.className = 'g33e-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', L('وضع التعديل', 'Edit mode')); bar.dir = AR ? 'rtl' : 'ltr';
+    bar.innerHTML = '<span class="g33e-mk">' + BLK + '</span><b class="g33e-title">' + L('وضع التعديل', 'Edit mode') + '</b><span class="g33e-status" aria-live="polite"></span><span class="g33e-sp"></span>' +
+      '<button type="button" class="g33e-btn" data-a="all">' + L('كل البيانات', 'All data') + '</button>' +
+      '<button type="button" class="g33e-btn" data-a="view">' + L('معاينة كزائر', 'View as visitor') + '</button>' +
+      '<button type="button" class="g33e-btn" data-a="undo">' + L('تراجع', 'Undo') + '</button>' +
+      '<button type="button" class="g33e-btn g33e-btn--p" data-a="save">' + L('حفظ ونشر', 'Save and publish') + '</button>';
+    document.body.appendChild(bar);
+    statusEl = bar.querySelector('.g33e-status'); saveBtn = bar.querySelector('[data-a=save]'); undoBtn = bar.querySelector('[data-a=undo]'); viewBtn = bar.querySelector('[data-a=view]');
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'all') openIndex();
+      if (a === 'view') toggleView();
+      if (a === 'undo') undo(b);
+      if (a === 'save') save();
+    });
+    panel = document.createElement('aside');
+    panel.className = 'g33e-panel'; panel.dir = AR ? 'rtl' : 'ltr'; panel.setAttribute('data-lenis-prevent', ''); panel.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(panel);
+    panel.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-g33e-go],[data-g33e-close],[data-g33e-back],[data-g33e-logout],[data-g33e-quote]'); if (!b) return;
+      if (b.hasAttribute('data-g33e-close')) closePanel();
+      if (b.hasAttribute('data-g33e-back')) openIndex();
+      if (b.hasAttribute('data-g33e-go')) { var p = parseKey(b.getAttribute('data-g33e-go')); openItem(p[0], p[1]); }
+      if (b.hasAttribute('data-g33e-logout')) { store.del(KEY); location.href = '/login/?out=1'; }
+      if (b.hasAttribute('data-g33e-quote')) toggleQuote(b);
+    });
+    panel.addEventListener('input', onInput);
+    panel.addEventListener('change', onInput);
+    document.addEventListener('click', function (e) {
+      if (state.preview || !state.data) return;
+      var el = e.target.closest && e.target.closest('[data-cms]');
+      if (!el || el.closest('.g33e-panel,.g33e-bar')) return;
+      e.preventDefault(); e.stopPropagation();
+      var p = parseKey(el.getAttribute('data-cms')); openItem(p[0], p[1], e.target);
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) closePanel(); });
+    window.addEventListener('beforeunload', function () { if (state.data && countChanges()) store.set(DRAFT, { head: state.data.head, files: changedFiles() }); });
+  }
+  function setStatus(t, kind) { statusEl.textContent = t; statusEl.className = 'g33e-status' + (kind ? ' is-' + kind : ''); }
+  function refresh() {
+    var n = countChanges();
+    if (!state.saving) setStatus(n ? (AR ? (n === 1 ? 'تعديل واحد لم يُحفظ' : n === 2 ? 'تعديلان لم يُحفظا' : n + ' تعديلات لم تُحفظ') : n + (n === 1 ? ' unsaved change' : ' unsaved changes')) : L('لا توجد تعديلات غير محفوظة', 'No unsaved changes'));
+    saveBtn.disabled = !n || state.saving || !!panel.querySelector('.is-bad');
+    undoBtn.disabled = !n || state.saving;
+    if (n) store.set(DRAFT, { head: state.data.head, files: changedFiles() }); else store.del(DRAFT);
+  }
+  function openPanel(html) {
+    panel.innerHTML = html; panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('g33e-open');
+    var f = panel.querySelector('input,textarea,button'); if (f) f.focus({ preventScroll: true });
+  }
+  function closePanel() {
+    panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); document.documentElement.classList.remove('g33e-open');
+    document.querySelectorAll('.g33e-active').forEach(function (x) { x.classList.remove('g33e-active'); }); state.open = null;
+  }
+  var head = function (title, back) {
+    return '<div class="g33e-ph">' + (back ? '<button type="button" class="g33e-icon" data-g33e-back aria-label="' + L('رجوع', 'Back') + '">' + (AR ? '→' : '←') + '</button>' : '<span class="g33e-mk">' + BLK + '</span>') +
+      '<h2>' + esc(title) + '</h2><button type="button" class="g33e-icon" data-g33e-close aria-label="' + L('إغلاق', 'Close') + '">×</button></div>';
+  };
+  function openIndex() {
+    var h = head(L('كل البيانات', 'All data')) + '<div class="g33e-body">';
+    GROUPS().forEach(function (g) {
+      h += '<h3 class="g33e-gt">' + esc(g.t) + '</h3><ul class="g33e-list">';
+      g.items.forEach(function (it) {
+        var obj = at(state.data.files[it[0]], it[1]), f = form(it[0], it[1], obj), k = keyOf(it[0], it[1]);
+        var dirty = JSON.stringify(obj) !== JSON.stringify(at(state.orig.files[it[0]], it[1]));
+        var flag = it[0] === 'testimonials' && obj.sample ? '<span class="g33e-flag">' + L('نموذج تجريبي', 'Sample') + '</span>' : '';
+        h += '<li><button type="button" data-g33e-go="' + k + '"><span>' + esc(f.title) + '</span>' + flag + (dirty ? '<i class="g33e-dot" title="' + L('معدَّل', 'Edited') + '"></i>' : '') + '</button></li>';
+      });
+      h += '</ul>';
+    });
+    h += '<p class="g33e-who">' + esc(auth.name || auth.email || '') + ' · <button type="button" class="g33e-link" data-g33e-logout>' + L('تسجيل الخروج', 'Sign out') + '</button></p></div>';
+    openPanel(h);
+  }
+  function openItem(file, path, near) {
+    var obj = at(state.data.files[file], path), f = form(file, path, obj); if (!f) return;
+    state.open = { file: file, path: path, f: f };
+    document.querySelectorAll('.g33e-active').forEach(function (x) { x.classList.remove('g33e-active'); });
+    document.querySelectorAll('[data-cms="' + keyOf(file, path) + '"]').forEach(function (x) { x.classList.add('g33e-active'); });
+    var h = head(f.title, true) + '<div class="g33e-body">' + (f.note ? '<p class="g33e-note">' + esc(f.note) + '</p>' : '');
+    f.fields.forEach(function (fd) {
+      var v = obj[fd.k], id = 'g33e-' + fd.k;
+      if (fd.type === 'bool') {
+        h += '<label class="g33e-switch"><input type="checkbox" data-k="' + fd.k + '"' + (v ? ' checked' : '') + '><span class="g33e-sw" aria-hidden="true"></span><span>' + esc(fd.l) + '</span></label>';
+        return;
+      }
+      h += '<div class="g33e-field"><label for="' + id + '">' + esc(fd.l) + '</label>';
+      if (fd.type === 'price') {
+        var q = v === 'quote';
+        h += '<input id="' + id + '" data-k="' + fd.k + '" dir="ltr" inputmode="numeric" value="' + esc(q ? '' : v) + '"' + (q ? ' disabled' : '') + '>' +
+          '<label class="g33e-switch g33e-switch--sm"><input type="checkbox" data-g33e-quote="' + fd.k + '"' + (q ? ' checked' : '') + '><span class="g33e-sw" aria-hidden="true"></span><span>' + L('عرض «حسب نطاق المشروع» بدلاً من السعر', 'Show "Quoted per project" instead of a price') + '</span></label>';
+      } else if (fd.type === 'area') {
+        h += '<textarea id="' + id + '" data-k="' + fd.k + '" dir="' + fd.dir + '" rows="5">' + esc(v) + '</textarea>';
+      } else if (fd.type === 'lines') {
+        h += '<textarea id="' + id + '" data-k="' + fd.k + '" data-lines dir="' + fd.dir + '" rows="' + Math.max(3, v.length + 1) + '">' + esc(v.join('\n')) + '</textarea>';
+      } else {
+        h += '<input id="' + id + '" data-k="' + fd.k + '" dir="' + (fd.dir || (AR ? 'rtl' : 'ltr')) + '"' + (fd.type === 'money' || fd.type === 'int' || fd.type === 'year' ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '">';
+      }
+      h += '<small class="g33e-hint" data-hint="' + fd.k + '">' + (HINT[fd.type] ? esc(HINT[fd.type]) : '') + '</small></div>';
+    });
+    var any = document.querySelector('[data-cms="' + keyOf(file, path) + '"]');
+    h += '<p class="g33e-foot">' + (any ? L('تظهر التعديلات على الصفحة فور كتابتها، ', 'Changes appear on the page as they are typed; ') : L('تظهر هذه البيانات في صفحات أخرى أو ضمن النصوص، ', 'this data appears on other pages or within text; ')) +
+      L('وتكتمل بعض التفاصيل بعد النشر.', 'some details are completed after publishing.') + '</p></div>';
+    openPanel(h);
+    if (any) {
+      var r = (near && near.getBoundingClientRect ? near : any).getBoundingClientRect(), phone = innerWidth <= 760;
+      // Phones: the panel is a sheet over the lower part, so the item moves just under the header, where it stays in view.
+      if (phone) { if (r.top < 70 || r.top > innerHeight * 0.36 - 40) window.scrollTo({ top: Math.max(0, r.top + scrollY - 80), behavior: 'smooth' }); }
+      else if (r.top < 0 || r.bottom > innerHeight) any.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+  function toggleQuote(cb) {
+    var k = cb.getAttribute('data-g33e-quote'), inp = panel.querySelector('input[data-k="' + k + '"]');
+    if (cb.checked) { inp.dataset.prev = inp.value; inp.value = ''; inp.disabled = true; set(k, 'quote', inp); }
+    else { inp.disabled = false; inp.value = inp.dataset.prev || (at(state.orig.files[state.open.file], state.open.path)[k] !== 'quote' ? at(state.orig.files[state.open.file], state.open.path)[k] : ''); set(k, inp.value.trim(), inp); inp.focus(); }
+  }
+  function onInput(e) {
+    var el = e.target; if (!state.open || !el.hasAttribute('data-k')) return;
+    var k = el.getAttribute('data-k'), v;
+    if (el.type === 'checkbox') v = el.checked;
+    else if (el.hasAttribute('data-lines')) v = el.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    else v = el.value.trim();
+    set(k, v, el);
+  }
+  function set(k, v, el) {
+    var o = at(state.data.files[state.open.file], state.open.path);
+    var fd = state.open.f.fields.filter(function (x) { return x.k === k; })[0] || {};
+    var ok = !RULE[fd.type] || RULE[fd.type](v);
+    var wrap = el.closest('.g33e-field'); if (wrap) wrap.classList.toggle('is-bad', !ok);
+    o[k] = v;
+    if (ok) preview(state.open.file, state.open.path, k);
+    refresh();
+  }
+  function toggleView() {
+    state.preview = !state.preview;
+    document.documentElement.classList.toggle('g33e-viewing', state.preview);
+    viewBtn.textContent = state.preview ? L('العودة إلى التعديل', 'Back to editing') : L('معاينة كزائر', 'View as visitor');
+    if (state.preview) closePanel();
+  }
+  var undoTimer;
+  function undo(b) {
+    if (!b.classList.contains('is-confirm')) {
+      b.classList.add('is-confirm'); b.textContent = L('تأكيد التراجع', 'Confirm undo');
+      clearTimeout(undoTimer); undoTimer = setTimeout(function () { b.classList.remove('is-confirm'); b.textContent = L('تراجع', 'Undo'); }, 3500);
+      return;
+    }
+    store.del(DRAFT); location.reload();
+  }
+  function save() {
+    var files = changedFiles(); if (!Object.keys(files).length) return;
+    if (panel.querySelector('.is-bad')) { setStatus(L('يوجد حقل بصيغة غير صحيحة', 'A field has an invalid format'), 'bad'); return; }
+    state.saving = true; saveBtn.disabled = undoBtn.disabled = true; setStatus(L('جارٍ الحفظ…', 'Saving…'));
+    api('/save', { base: state.data.head, files: files }).then(function (r) {
+      state.saving = false;
+      if (r.status === 401) return signedOut();
+      if (r.status === 409) { setStatus(L('عُدّلت البيانات من جهة أخرى. التعديلات محفوظة على هذا الجهاز؛ يُرجى تحديث الصفحة والمحاولة مجدداً.', 'The data was changed elsewhere. The edits are kept on this device; please reload the page and try again.'), 'bad'); store.set(DRAFT, { head: '', files: files }); refresh(); return; }
+      if (r.status === 422) { setStatus(L('يوجد حقل بصيغة غير صحيحة', 'A field has an invalid format') + (r.problems ? ' (' + r.problems[0] + ')' : ''), 'bad'); refresh(); return; }
+      if (!r.ok) { setStatus(L('تعذّر الحفظ حالياً. التعديلات ما زالت محفوظة على هذا الجهاز.', 'Saving is not possible right now. The edits are still kept on this device.'), 'bad'); refresh(); return; }
+      state.orig = clone(state.data); state.data.head = r.commit; store.del(DRAFT);
+      refresh(); saveBtn.disabled = true;
+      setStatus(L('تم الحفظ. جارٍ تحديث الموقع (نحو دقيقة)…', 'Saved. Updating the site (about a minute)…'), 'busy');
+      waitLive(r.commit, 0);
+    }).catch(function () { state.saving = false; setStatus(L('لا يوجد اتصال. التعديلات ما زالت محفوظة على هذا الجهاز.', 'No connection. The edits are still kept on this device.'), 'bad'); refresh(); });
+  }
+  function waitLive(sha, n) {
+    if (n > 40) { setStatus(L('تم الحفظ. يستغرق النشر وقتاً أطول من المعتاد، وسيظهر خلال دقائق.', 'Saved. Publishing is taking longer than usual and will appear within minutes.'), 'ok'); return; }
+    setTimeout(function () {
+      fetch('/cms-version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        if (t.trim() === sha) setStatus(L('تم النشر ✓ الموقع محدَّث للزوار', 'Published ✓ The site is updated for visitors'), 'ok');
+        else waitLive(sha, n + 1);
+      }).catch(function () { waitLive(sha, n + 1); });
+    }, n ? 8000 : 20000);
+  }
+  function signedOut() { store.del(KEY); location.href = '/login/?expired=1&next=' + encodeURIComponent(location.pathname); }
+
+  // ---------- start ----------
+  function start() {
+    build(); setStatus(L('جارٍ التحميل…', 'Loading…'), 'busy'); saveBtn.disabled = undoBtn.disabled = true;
+    api('/data').then(function (r) {
+      if (r.status === 401) return signedOut();
+      if (!r.files) { setStatus(L('تعذّر تحميل البيانات. يُرجى تحديث الصفحة.', 'The data could not be loaded. Please reload the page.'), 'bad'); return; }
+      state.orig = { head: r.head, files: r.files }; state.data = clone(state.orig);
+      var d = store.get(DRAFT);
+      if (d && d.files) Object.keys(d.files).forEach(function (f) { if (state.data.files[f]) state.data.files[f] = d.files[f]; });
+      previewAll(); refresh();
+    }).catch(function () { setStatus(L('تعذّر الاتصال بلوحة التحكم.', 'The dashboard cannot be reached.'), 'bad'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

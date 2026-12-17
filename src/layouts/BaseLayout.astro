@@ -10,6 +10,7 @@ import '../styles/about.css';
 import '../styles/contact.css';
 import '../styles/legal.css';
 import GateEntry from '../components/GateEntry.astro';
+import { CMS_API } from '../data/cms';
 import type { Lang } from '../data/types';
 // path: the page path after /<lang>/ (e.g. 'services/' or 'services/creative-production/'); same path in both languages.
 // noindex: pages that stay out of search for good (checkout, success, failed), also after launch.
@@ -51,6 +52,10 @@ const preload = lang === 'ar' ? ['readexpro-regular', 'readexpro-bold'] : ['mont
     </>)}
     {preload.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
     <script is:inline src="/boot.js"></script>
+    {CMS_API && <script is:inline define:vars={{ api: CMS_API }}>
+      // Edit mode: only for a signed-in editor (session saved by /login/). Visitors load nothing.
+      try { var g = JSON.parse(localStorage.getItem('g33cms') || 'null'); if (g && g.exp > Date.now()) { window.G33_CMS_API = api; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/edit/edit.css'; document.head.appendChild(l); var s = document.createElement('script'); s.src = '/edit/edit.js'; document.head.appendChild(s); } } catch (e) {}
+    </script>}
     <slot name="head" />
   </head>
   <body id="top">

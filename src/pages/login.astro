@@ -1,0 +1,123 @@
+---
+// Sign-in for edit mode (/login/). Email + password go to the edit API (cms-worker); on success the session is kept in
+// this browser and the site opens in edit mode. Arabic first, English with the switch (or ?lang=en). Never indexed.
+import { CMS_API } from '../data/cms';
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>لوحة التحكم · Gate33</title>
+    <link rel="icon" type="image/svg+xml" href="/images/logo/gate33-icon-purple.svg" />
+    <link rel="preload" href="/fonts/readexpro-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: 'Readex Pro'; src: url(/fonts/readexpro-regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Readex Pro'; src: url(/fonts/readexpro-medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+      @font-face { font-family: 'Readex Pro'; src: url(/fonts/readexpro-semibold.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+      @font-face { font-family: 'Montserrat'; src: url(/fonts/montserrat-regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Montserrat'; src: url(/fonts/montserrat-medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+      @font-face { font-family: 'Montserrat'; src: url(/fonts/montserrat-semibold.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+      :root { --ink: #0f0f0f; --ink2: #18181a; --line: #2c2c31; --lav: #7477b8; --lavhi: #9c9fd6; --paper: #f0edf4; --mute: #a3a1ad; --red: #e5827a; --grn: #a9c973;
+        --blk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220.8 214.2'%3E%3Cpath d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3C/svg%3E"); }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--paper); }
+      body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px; font: 400 16px/1.6 'Readex Pro', system-ui, sans-serif; overflow-x: hidden; position: relative; -webkit-font-smoothing: antialiased; }
+      [lang='en'] body { font-family: 'Montserrat', system-ui, sans-serif; }
+      .bg { position: fixed; inset-inline-start: -14vw; top: -12vh; width: 62vw; aspect-ratio: 220.8 / 214.2; background: #18181a; -webkit-mask: var(--blk) center / contain no-repeat; mask: var(--blk) center / contain no-repeat; pointer-events: none; }
+      [dir='rtl'] .bg { transform: scaleX(-1); }
+      main { position: relative; width: 100%; max-width: 440px; }
+      .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 44px; direction: ltr; }
+      .top img { height: 24px; width: auto; display: block; }
+      .lang { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--mute); font: 500 14px 'Readex Pro', system-ui, sans-serif; cursor: pointer; }
+      [lang='ar'] .lang { font-family: 'Montserrat', system-ui, sans-serif; }
+      h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.3; font-weight: 600; }
+      .sub { margin: 0 0 32px; color: var(--mute); }
+      label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--mute); }
+      input { width: 100%; height: 50px; margin-bottom: 18px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink2); color: var(--paper); font: 400 16px 'Montserrat', system-ui, sans-serif; direction: ltr; text-align: left; }
+      input:focus { outline: none; border-color: var(--lav); }
+      button.go { width: 100%; height: 50px; margin-top: 10px; border: 0; border-radius: 10px; background: var(--lav); color: #fff; font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer; }
+      button.go:hover { background: #6568aa; } button.go:disabled { opacity: .55; cursor: default; }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--lavhi); outline-offset: 2px; }
+      .msg { min-height: 26px; margin: 16px 0 0; font-size: 14px; color: var(--mute); }
+      .msg.is-bad { color: var(--red); } .msg.is-ok { color: var(--grn); }
+      .help { margin: 6px 0 0; font-size: 14px; color: var(--mute); }
+      .in { display: none; } .is-in .in { display: block; } .is-in form { display: none; }
+      .in a { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 10px; background: var(--lav); color: #fff; text-decoration: none; font-weight: 500; }
+      .in button { margin-top: 12px; padding: 0; border: 0; background: none; color: var(--lavhi); font: inherit; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <main data-api={CMS_API}>
+      <div class="top">
+        <img src="/images/logo/gate33-logo-white.svg" width="180" height="24" alt="Gate33" />
+        <button class="lang" type="button" data-lang>English</button>
+      </div>
+      <h1 data-t="title">لوحة التحكم</h1>
+      <p class="sub" data-t="sub">تعديل الأسعار وآراء العملاء والمشاريع مباشرةً على الموقع، مع تحديثه خلال دقيقة.</p>
+      <form novalidate>
+        <label for="email" data-t="email">البريد الإلكتروني</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="password" data-t="password">كلمة المرور</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button class="go" type="submit" data-t="go">تسجيل الدخول</button>
+      </form>
+      <div class="in">
+        <a href="/ar/" data-open data-t="open">فتح الموقع في وضع التعديل</a>
+        <button type="button" data-out data-t="out">تسجيل الخروج</button>
+      </div>
+      <p class="msg" role="status" aria-live="polite"></p>
+      <p class="help" data-t="help">لاستعادة كلمة المرور، يُرجى التواصل مع مسؤول الموقع.</p>
+    </main>
+    <script is:inline>
+      (function () {
+        var T = {
+          ar: { title: 'لوحة التحكم', sub: 'تعديل الأسعار وآراء العملاء والمشاريع مباشرةً على الموقع، مع تحديثه خلال دقيقة.', email: 'البريد الإلكتروني', password: 'كلمة المرور', go: 'تسجيل الدخول', wait: 'جارٍ تسجيل الدخول…',
+            open: 'فتح الموقع في وضع التعديل', out: 'تسجيل الخروج', help: 'لاستعادة كلمة المرور، يُرجى التواصل مع مسؤول الموقع.', bad: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', locked: 'تجاوزت المحاولات الحد المسموح. يُرجى المحاولة بعد عشر دقائق.',
+            net: 'لا يوجد اتصال. يُرجى المحاولة مجدداً.', off: 'لوحة التحكم غير متاحة حالياً.', expired: 'انتهت الجلسة. يُرجى تسجيل الدخول مجدداً.', bye: 'تم تسجيل الخروج.', ok: 'تم تسجيل الدخول. جارٍ فتح الموقع…', fill: 'يُرجى إدخال البريد الإلكتروني وكلمة المرور.' },
+          en: { title: 'Dashboard', sub: 'Edit prices, client testimonials and projects directly on the site, with updates live within a minute.', email: 'Email', password: 'Password', go: 'Sign in', wait: 'Signing in…',
+            open: 'Open the site in edit mode', out: 'Sign out', help: 'To reset your password, contact the site administrator.', bad: 'The email address or password is incorrect.', locked: 'Too many attempts. Try again in ten minutes.',
+            net: 'No connection. Please try again.', off: 'The dashboard is not available yet.', expired: 'Your session has ended. Please sign in again.', bye: 'You have signed out.', ok: 'Signed in. Opening the site…', fill: 'Please enter your email address and password.' },
+        };
+        var q = new URLSearchParams(location.search), lang = q.get('lang') === 'en' ? 'en' : 'ar';
+        var main = document.querySelector('main'), API = main.getAttribute('data-api'), msg = document.querySelector('.msg'), form = document.querySelector('form'), go = document.querySelector('.go');
+        var say = function (k, kind) { msg.textContent = k ? T[lang][k] : ''; msg.className = 'msg' + (kind ? ' is-' + kind : ''); msg.dataset.k = k || ''; };
+        var next = function () { var n = q.get('next') || ''; return /^\/(ar|en)\/[\w\-\/]*$/.test(n) ? n : '/' + lang + '/'; };
+        function apply() {
+          document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = T[lang].title + ' · Gate33';
+          document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[lang][e.getAttribute('data-t')]; });
+          document.querySelector('[data-lang]').textContent = lang === 'ar' ? 'English' : 'العربية';
+          document.querySelector('[data-open]').setAttribute('href', next());
+          if (msg.dataset.k) say(msg.dataset.k, msg.className.replace('msg', '').replace(' is-', '').trim());
+        }
+        document.querySelector('[data-lang]').addEventListener('click', function () { lang = lang === 'ar' ? 'en' : 'ar'; apply(); });
+        var s = null; try { s = JSON.parse(localStorage.getItem('g33cms') || 'null'); } catch (e) {}
+        if (s && s.exp > Date.now()) document.body.classList.add('is-in');
+        document.querySelector('[data-out]').addEventListener('click', function () { try { localStorage.removeItem('g33cms'); } catch (e) {} document.body.classList.remove('is-in'); say('bye', 'ok'); });
+        if (q.get('expired')) say('expired', 'bad'); else if (q.get('out')) say('bye', 'ok');
+        if (!API) { say('off'); go.disabled = true; }
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!API) return;
+          var email = form.email.value.trim(), password = form.password.value;
+          if (!email || !password) { say('fill', 'bad'); return; }
+          go.disabled = true; go.textContent = T[lang].wait; say('');
+          fetch(API + '/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email, password: password }) })
+            .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }); })
+            .then(function (r) {
+              if (r.token) {
+                try { localStorage.setItem('g33cms', JSON.stringify({ token: r.token, exp: r.exp, name: r.name, email: r.email })); } catch (e) {}
+                say('ok', 'ok'); location.href = next(); return;
+              }
+              go.disabled = false; go.textContent = T[lang].go; form.password.value = '';
+              say(r.status === 429 ? 'locked' : 'bad', 'bad');
+            })
+            .catch(function () { go.disabled = false; go.textContent = T[lang].go; say('net', 'bad'); });
+        });
+        apply();
+      })();
+    </script>
+  </body>
+</html>

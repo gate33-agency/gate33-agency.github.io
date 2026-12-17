@@ -16,7 +16,7 @@ import { cases } from '../data/work';
 import type { HomeCopy } from '../data/types';
 import SampleTag from './SampleTag.astro';
 import Testimonial from './Testimonial.astro';
-import { packages as pkgSamples, SAMPLE } from '../data/placeholders';
+import { packages as pkgSamples, SAMPLE, cmsPkg } from '../data/placeholders';
 interface Props { c: HomeCopy }
 const { c } = Astro.props;
 const lang = c.lang;
@@ -172,7 +172,7 @@ const logoSize = (w: number, h: number) => {
         </div>
         <div class="pkgs" data-pkgs>
           {c.packages.items.map((p, i) => (
-            <PackageCard pkg={p} popular={c.packages.popular} from={c.packages.from} price={c.packages.price} priceNote={c.packages.priceNote} vat={c.packages.vat} buy={c.packages.buy} delay={i * 80} sample={pkgSamples[i]?.value} lang={lang} />
+            <PackageCard cms={cmsPkg(i)} pkg={p} popular={c.packages.popular} from={c.packages.from} price={c.packages.price} priceNote={c.packages.priceNote} vat={c.packages.vat} buy={c.packages.buy} delay={i * 80} sample={pkgSamples[i]?.value} lang={lang} />
           ))}
         </div>
         <p class="swipe-note swipe-note--pkg">{c.packages.swipe}</p>

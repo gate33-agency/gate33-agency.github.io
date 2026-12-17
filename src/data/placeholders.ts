@@ -1,5 +1,5 @@
 // 17 Dec 2026 (Ahmed): the figures below are approved as they are, and Shifaa edits them herself in the dashboard
-// (/admin, Sveltia CMS). They live in src/content/cms/*.json; this file only reshapes them for the components.
+// (edit mode: /login/, then the site itself; see cms-worker/README.md). They live in src/content/cms/*.json; this file only reshapes them for the components.
 // SAMPLE = true keeps every value rendering; the "Sample" marker now shows ONLY on items still marked sample
 // in the data (the invented testimonials, until Shifaa replaces each one and unticks "Sample").
 import pricing from '../content/cms/pricing.json' with { type: 'json' };
@@ -7,6 +7,13 @@ import contactData from '../content/cms/contact.json' with { type: 'json' };
 import quotes from '../content/cms/testimonials.json' with { type: 'json' };
 
 export const SAMPLE = true;
+
+// Edit mode (/login → the site in edit mode): elements carry data-cms="<file>:<path>" so the editor knows which data
+// item they show. Visitors never load the editor; the attribute is inert.
+import casesData from '../content/cms/cases.json' with { type: 'json' };
+export const cmsPkg = (i: number) => `pricing:packages.${i}`;
+export const cmsFrom = (service: string) => `pricing:service_from.${pricing.service_from.findIndex((f) => f.service === service)}`;
+export const cmsCase = (slug: string) => { const i = casesData.items.findIndex((c) => c.slug === slug); return i < 0 ? undefined : `cases:items.${i}`; };
 
 type T = { en: string; ar: string };
 export interface Sample<V = T> { id: string; value: V; sample: true }
@@ -72,11 +79,11 @@ export const caseResults: Record<string, Sample<{ value: string; label: T }[]>> 
 // Testimonials, one per page (home + each service). Items marked sample are invented quotes: they keep the visible
 // "Sample" marker and the generic attribution until Shifaa replaces the quote, adds the client and unticks "Sample".
 export const attribution: T = t('Client name · Role, Company', 'اسم العميل · المنصب، الشركة');
-export interface Quote { id: string; value: T; sample?: true; by?: T }
+export interface Quote { id: string; value: T; sample?: true; by?: T; cms: string }
 export const testimonials: Record<string, Quote> = Object.fromEntries(
-  quotes.items.filter((q) => q.quote_en || q.quote_ar).map((q) => {
+  quotes.items.map((q, i) => ({ q, i })).filter(({ q }) => q.quote_en || q.quote_ar).map(({ q, i }) => {
     const by = q.name_en ? t([q.name_en, q.role_en].filter(Boolean).join(' · '), [q.name_ar || q.name_en, q.role_ar].filter(Boolean).join(' · ')) : undefined;
-    return [q.page, { id: `testimonial.${q.page}`, value: t(q.quote_en, q.quote_ar), ...(q.sample ? { sample: true as const } : {}), ...(by ? { by } : {}) }];
+    return [q.page, { id: `testimonial.${q.page}`, cms: `testimonials:items.${i}`, value: t(q.quote_en, q.quote_ar), ...(q.sample ? { sample: true as const } : {}), ...(by ? { by } : {}) }];
   }),
 );
 
