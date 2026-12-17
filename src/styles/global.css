@@ -555,19 +555,24 @@ html.lenis { scroll-behavior: auto; }
 .ag-launcher__icon img { width: 28px; height: auto; display: block; }
 .ag-launcher__x { opacity: 0; transform: rotate(-60deg) scale(0.6); }
 .ag-launcher__x .icon { font-size: 22px; }
-.ag-launcher::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(116, 119, 184, 0.5); opacity: 0; pointer-events: none; }
+.ag-launcher::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 3px solid var(--purple); opacity: 0; pointer-events: none; }
+.ag-launcher::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 26px 8px rgba(116, 119, 184, 0.65); opacity: 0; pointer-events: none; }
 .ag-launcher:hover { transform: translateY(-2px) scale(1.04); }
 .ag-launcher:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* hidden (with JS) until ~40% of the hero has scrolled away */
 .js .ag-launcher:not(.is-in) { opacity: 0; visibility: hidden; transform: translateY(14px) scale(0); transition: transform 300ms ease-in, opacity 200ms ease, visibility 0s linear 300ms; }
-.ag-launcher.is-in::after { animation: ag-glow 1.3s ease-out 380ms 1; }
+/* 17 Dec (Ahmed): always visible and pulsing, so it is seen while scrolling: a lavender ring keeps expanding behind it (transform + opacity only). */
+.ag-launcher.is-in::after { animation: ag-pulse 2.2s cubic-bezier(0.2, 0.6, 0.35, 1) 600ms infinite; }
+.ag-launcher.is-in::before { animation: ag-glow 2.2s ease-in-out 600ms infinite; }
+.ag.is-open .ag-launcher::after, .ag.is-open .ag-launcher::before { animation: none; opacity: 0; }
 .ag-launcher.is-in .ag-launcher__icon img { animation: ag-breathe 4.2s ease-in-out 1.6s infinite; }
 .ag.is-open .ag-launcher { transform: scale(0.92); }
 /* Stage R: while the proposal drawer or the mobile menu is open, the launcher and its teaser step away (they sat on top of the form) */
 body.lock .ag:not(.is-open) .ag-launcher, body.lock .ag:not(.is-open) .ag-teaser { opacity: 0; visibility: hidden; pointer-events: none; }
 .ag.is-open .ag-launcher__icon { opacity: 0; transform: rotate(60deg) scale(0.6); }
 .ag.is-open .ag-launcher__x { opacity: 1; transform: none; }
-@keyframes ag-glow { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(116, 119, 184, 0.55); } 100% { opacity: 0; box-shadow: 0 0 0 18px rgba(116, 119, 184, 0); } }
+@keyframes ag-glow { 0%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
+@keyframes ag-pulse { 0% { opacity: 1; transform: scale(1); } 75%, 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes ag-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
 .ag-teaser { position: fixed; z-index: 94; right: calc(var(--ag-edge) + var(--ag-size) + 12px); bottom: calc(var(--ag-edge) + var(--ag-size) / 2 - 22px); min-height: 44px; padding: 0 18px; border: 0; border-radius: 16px 16px 4px 16px; background: var(--ink); color: var(--white); font-size: 15px; font-weight: 500; white-space: nowrap; box-shadow: 0 10px 30px rgba(15, 15, 15, 0.18); opacity: 0; transform: translateX(10px) scale(0.92); transform-origin: right center; transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease; }
@@ -688,7 +693,7 @@ body.lock .ag:not(.is-open) .ag-launcher, body.lock .ag:not(.is-open) .ag-teaser
 
 @media (prefers-reduced-motion: reduce) {
   .ag-launcher, .ag-teaser, .ag-launcher > span { transition: none !important; }
-  .ag-launcher.is-in::after, .ag-launcher.is-in .ag-launcher__icon img, .ag-avatar__ring, .ag-dots i { animation: none !important; }
+  .ag-launcher.is-in::after, .ag-launcher.is-in::before, .ag-launcher.is-in .ag-launcher__icon img, .ag-avatar__ring, .ag-dots i { animation: none !important; }
 }
 
 /* Ahmed 9 Nov: rounded controls everywhere (small radius links them to the 16px cards) */
@@ -717,9 +722,7 @@ p, li, .lede, .statement, figcaption { text-wrap: pretty; }
 /* boot.js: held invisible for a moment inside a framed preview while the page is placed at the top (13 Nov). */
 html.g33-placing body { visibility: hidden; }
 
-/* Ask Gate launcher steps aside while scrolling (askgate.js adds .is-scrolling), slides back when scrolling stops. 13 Nov. */
-.ag-launcher.is-in.is-scrolling { opacity: 0; transform: translateY(18px) scale(0.85); pointer-events: none; transition: transform 260ms ease-in, opacity 200ms ease; }
-@media (prefers-reduced-motion: reduce) { .ag-launcher.is-in.is-scrolling { transform: none; } }
+
 
 /* QA 15 Nov: service cards share their rows (subgrid): names, promises, lists and "Explore" line up across a row. */
 @supports (grid-template-rows: subgrid) {

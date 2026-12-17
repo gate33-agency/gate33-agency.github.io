@@ -29,22 +29,13 @@ function init() {
     launcher.classList.toggle('is-in', v);
     if (v) tease(); else hideTeaser();
   };
+  // 17 Dec (Ahmed): the launcher is always visible, from the first screen, and never hides while scrolling.
   const onScroll = () => {
-    setShown(isOpen || !hero || window.scrollY > hero.offsetHeight * 0.4);
+    setShown(true);
     if (!teaser.hidden && Math.abs(window.scrollY - teaserY) > 80) hideTeaser();
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  // 13 Nov (Ahmed): the launcher steps aside while the page is scrolling, so it never sits on the text being read,
-  // and slides back about half a second after scrolling stops. Not while the chat is open.
-  let restTimer = 0;
-  window.addEventListener('scroll', () => {
-    if (isOpen) return;
-    launcher.classList.add('is-scrolling');
-    clearTimeout(restTimer);
-    restTimer = setTimeout(() => launcher.classList.remove('is-scrolling'), 550);
-  }, { passive: true });
-
   // One teaser per session, beside the launcher; hides after 5s, on scroll, or when the chat opens.
   function tease() {
     if (teased) return; teased = true;
@@ -54,7 +45,7 @@ function init() {
       teaser.hidden = false; teaserY = window.scrollY;
       requestAnimationFrame(() => teaser.classList.add('is-in'));
       teaserTimer = setTimeout(hideTeaser, 5000);
-    }, rm() ? 0 : 650);
+    }, rm() ? 0 : 3000); // after the gate entry has opened
   }
   function hideTeaser() {
     clearTimeout(teaserTimer);
