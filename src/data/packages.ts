@@ -1,100 +1,116 @@
-// The four packages: ONE source of truth for Home (#packages), the service pages, Ask Gate and /<lang>/packages/.
-// Name, line and the three card bullets are the approved Home copy (Figma Style Tile v2), moved here unchanged.
-// Scope details (forWho, gets, compare rows) come from content/services/*.md and the CEO's indicative scopes in
-// briefs/placeholder-policy.md. Every price, timeline and number is SAMPLE data from placeholders.ts (shown with the tag).
-// TODO: final scopes, prices and timelines from Shifaa.
+// The three monthly campaigns (Shifaa, GATE33_campaigns_for_dev, 19 Dec 2026). They replace the four packages.
+// ONE source of truth for Home (#packages), /<lang>/packages/ and Ask Gate. Prices are in shekels a month, excl. VAT,
+// and live in src/content/cms/pricing.json (campaigns, offer, addons) so they can be changed in edit mode.
+// The January 2027 founding price shows next to the regular price until the offer ends (31 Jan 2027, or no places
+// left); after that only the regular price shows (BaseLayout adds html.offer-ended once the date has passed).
 import type { Lang, Pkg } from './types';
-import { packages as pkgSamples, packageScope as sc, SAMPLE } from './placeholders';
+import pricing from '../content/cms/pricing.json' with { type: 'json' };
 
 type T = { en: string; ar: string };
 const t = (en: string, ar: string): T => ({ en, ar });
-const nb = ' ';
+const nb = ' ';
 
-export interface PackageDef {
+export const OFFER_ENDS = '2027-01-31T23:59:59+02:00';
+export const offer = {
+  remaining: Number(pricing.offer.remaining) || 0,
+  total: Number(pricing.offer.total) || 10,
+};
+export const offerOn = offer.remaining > 0;
+
+export interface CampaignDef {
   slug: string;
-  service: string;     // the service pre-selected in the proposal sheet
-  name: T; line: T; items: T[]; popular?: boolean;
-  forWho: T;           // "Best for"
-  gets: T[];           // "What you get" (packages page)
+  name: T;
+  line: T;
+  short: T;           // one line, for the services-index teaser
+  items: T[];
+  excludes?: T;
 }
 
-export const packageDefs: PackageDef[] = [
+export const campaignDefs: CampaignDef[] = [
   {
-    slug: 'brand-starter', service: 'branding-creative-design',
-    name: t('Brand Starter', 'انطلاقة العلامة'),
-    line: t(`The${nb}essentials for${nb}a${nb}new brand.`, 'الأساسيات لعلامة جديدة.'),
-    items: [t(`Logo and${nb}colour palette`, 'الشعار ونظام الألوان'), t('Mini brand guide', 'دليل هوية مختصر'), t('Social media templates', 'قوالب تواصل اجتماعي')],
-    forWho: t('New businesses that need a professional identity to open with.', 'المشاريع الجديدة التي تحتاج إلى هوية احترافية تنطلق بها.'),
-    gets: [t('Logo, with final files in every format', 'شعار بملفاته النهائية بكل الصيغ'), t('Colour palette and typography', 'لوحة الألوان والخطوط'), t('Mini brand guide', 'دليل هوية مختصر'), t('Social media templates', 'قوالب تواصل اجتماعي')],
+    slug: 'content-strategy',
+    name: t('Content + Strategy', 'المحتوى والاستراتيجية'),
+    short: t('Planned content and a paid ad every month.', 'محتوى مخطَّط له وإعلان ممول كل شهر.'),
+    line: t(
+      'The base every other campaign builds on. We decide what to post, why and for whom, so each month’s posts serve a clear goal and your time is saved because the content is planned ahead.',
+      'الأساس الذي تُبنى عليه كل الحملات الأخرى. نحدّد فيها ماذا ننشر، ولماذا، ولمن، فتصير منشورات الشهر مرتبطة بهدف واضح بدل أن تكون عشوائية، وتوفّر وقتك وجهدك لأن المحتوى يُخطَّط له مسبقاً.',
+    ),
+    items: [
+      t('Monthly content strategy', 'استراتيجية محتوى شهرية'),
+      t(`Up to 8 social media designs a${nb}month`, 'حتى 8 تصاميم للتواصل الاجتماعي شهرياً'),
+      t(`One paid ad campaign a${nb}month`, 'حملة إعلانية ممولة واحدة شهرياً'),
+    ],
+    excludes: t('Does not include shoots, reels, meetings or store visits.', 'لا تشمل التصوير أو الريلز أو اللقاءات أو زيارات المحل.'),
   },
   {
-    slug: 'brand-system', service: 'branding-creative-design', popular: true,
-    name: t('Brand System', 'نظام العلامة'),
-    line: t(`A${nb}complete identity, ready for${nb}every touchpoint.`, 'هوية متكاملة جاهزة لكل نقاط التواصل.'),
-    items: [t(`Logo, colour and${nb}type system`, 'الشعار ونظام الألوان والخطوط'), t('Brand guidelines', 'دليل الهوية'), t('Social media templates', 'قوالب التواصل الاجتماعي')],
-    forWho: t('Growing brands with several branches, products or teams.', 'العلامات النامية متعددة الفروع أو المنتجات أو الفرق.'),
-    gets: [t('Strategy and positioning session', 'جلسة لاستراتيجية العلامة وتموضعها'), t('Logo, colour and type system', 'الشعار ونظام الألوان والخطوط'), t('Patterns, icons and imagery rules', 'الأنماط والأيقونات وقواعد الصور'), t('Full brand guidelines', 'دليل هوية كامل'), t('Core applications and social templates', 'التطبيقات الأساسية وقوالب التواصل الاجتماعي'), t('Arabic and English logo versions', 'نسختان عربية وإنجليزية من الشعار')],
+    slug: 'monthly-production',
+    name: t('Monthly Production', 'الإنتاج الشهري'),
+    short: t('A monthly shoot, designs and two paid campaigns.', 'يوم تصوير وتصاميم وحملتان ممولتان كل شهر.'),
+    line: t('Strategy, a monthly shoot and paid ads, produced for you every month.', 'استراتيجية، ويوم تصوير، وإعلانات ممولة، يُنتَج كل ذلك لك شهرياً.'),
+    items: [
+      t('Monthly content strategy', 'استراتيجية محتوى شهرية'),
+      t('One shoot day a month, up to 3 hours, with up to 4 reels and photos', 'يوم تصوير واحد شهرياً حتى 3 ساعات، يشمل حتى 4 ريلز وصوراً'),
+      t(`Up to 12 social media designs a${nb}month`, 'حتى 12 تصميماً للتواصل الاجتماعي شهرياً'),
+      t(`Two paid ad campaigns a${nb}month`, 'حملتان إعلانيتان ممولتان شهرياً'),
+      t('One meeting a month, at the office or on Zoom', 'لقاء واحد شهرياً، في المكتب أو عبر Zoom'),
+      t('Identity upgrade (logo, colours, fonts) at no extra cost, for clients with an existing brand', 'ترقية الهوية (الشعار، والألوان، والخطوط) دون زيادة في السعر، للعملاء الذين لديهم علامة قائمة'),
+    ],
   },
   {
-    slug: 'ecommerce-launch', service: 'web-apps-business-systems',
-    name: t('E-commerce Launch', 'إطلاق المتجر الإلكتروني'),
-    line: t(`A${nb}store ready to${nb}sell.`, 'متجر جاهز للبيع.'),
-    items: [t('Custom Shopify store', 'متجر Shopify بتصميم مخصص'), t(`Product pages and${nb}copy`, 'صفحات منتجات وكتابة محتوى'), t(`Payments and${nb}shipping set-up`, 'إعداد الدفع والشحن')],
-    forWho: t('Brands ready to sell online in Israel, the UAE and the GCC.', 'العلامات المستعدة للبيع عبر الإنترنت في إسرائيل والإمارات ودول الخليج.'),
-    gets: [t('Custom Shopify store, designed and built', 'متجر Shopify مخصص، تصميماً وتطويراً'), t(`Up to ${sc.value.products} product pages with copy`, `حتى ${sc.value.products} صفحة منتج مع المحتوى`), t('Arabic and English checkout', 'إتمام الشراء بالعربية والإنجليزية'), t('Payments and shipping set-up', 'إعداد الدفع والشحن')],
-  },
-  {
-    slug: 'content-production', service: 'creative-production',
-    name: t('Content Production', 'إنتاج المحتوى'),
-    line: t(`Content shot to${nb}your identity, one-off or${nb}monthly.`, 'محتوى يُصوَّر وفق هويتك، لمرة واحدة أو شهرياً.'),
-    items: [t(`Photo and${nb}video shoots`, 'جلسات تصوير للصور والفيديو'), t(`Posts and${nb}reels`, 'منشورات ومقاطع ريلز'), t('Content calendar', 'تقويم محتوى')],
-    forWho: t('Brands that post often and need content shot to their identity.', 'العلامات التي تنشر باستمرار وتحتاج إلى محتوى يُصوَّر وفق هويتها.'),
-    // 19 Nov (Shifaa Q16): one-off project or ongoing monthly; deliverables, timing and price set per project.
-    gets: [t('Shoot days, photo and video', 'أيام تصوير للصور والفيديو'), t('Hero film', 'فيلم رئيسي'), t('Vertical cuts for reels, with subtitles', 'مقاطع عمودية للريلز مع ترجمة نصية'), t('Edited photos', 'صور معدّلة'), t('Content calendar', 'تقويم محتوى')],
+    slug: 'full-launch',
+    name: t('Full Launch', 'الانطلاقة الشاملة'),
+    short: t('Identity, website and film, then monthly content.', 'هوية وموقع وفيلم، ثم محتوى كل شهر.'),
+    line: t('A new or upgraded identity, a website and a film, then content every month.', 'هوية جديدة أو مطوَّرة، وموقع، وفيلم، ثم محتوى كل شهر.'),
+    items: [
+      t('Logo design, or an identity upgrade (logo, colours, fonts) for clients with an existing brand', 'تصميم شعار، أو ترقية الهوية (الشعار، والألوان، والخطوط) بدلاً منه للعملاء الذين لديهم علامة قائمة'),
+      t('Introductory website of up to 4 pages (not a sales or e-commerce site); languages set before publishing', 'موقع تعريفي حتى 4 صفحات (وليس موقع مبيعات أو تجارة إلكترونية)، وتُحدَّد لغاته قبل النشر'),
+      t('Brand introduction film and one photo shoot', 'فيلم تعريفي للعلامة، وجلسة تصوير واحدة للصور'),
+      t('Monthly content and strategy', 'محتوى واستراتيجية شهرية'),
+      t(`One paid ad a${nb}month`, 'إعلان ممول واحد شهرياً'),
+      t('6 AI videos a year; you choose the month for each', '6 فيديوهات بالذكاء الاصطناعي سنوياً، ويختار العميل شهر كل فيديو'),
+    ],
   },
 ];
 
-/** The Home / service-page card shape (unchanged from the approved Home copy). */
+/** Card copy for Home, Ask Gate and the packages page. */
 export const packageItems = (lang: Lang): Pkg[] =>
-  packageDefs.map((p) => ({ name: p.name[lang], line: p.line[lang], items: p.items.map((i) => i[lang]), ...(p.popular ? { popular: true } : {}), slug: p.slug, service: p.service }));
+  campaignDefs.map((p) => ({ name: p.name[lang], line: p.line[lang], items: p.items.map((i) => i[lang]), slug: p.slug, ...(p.excludes ? { excludes: p.excludes[lang] } : {}) }));
 
-// ── Compare table (packages page). Cell: true = included, false = not included, T = a short value (sample numbers).
-// Rows only where the service content or the indicative scopes support them; when unsure, the item is left out.
-export type Cell = boolean | T;
-export interface CompareRow { label: T; cells: [Cell, Cell, Cell, Cell]; sample?: boolean }
-export interface CompareGroup { title: T; rows: CompareRow[] }
-const P = pkgSamples.map((p) => p.value);
-const inProposal = t('In your proposal', 'ضمن عرض السعر');
-export const compare: CompareGroup[] = [
-  { title: t('Strategy', 'الاستراتيجية'), rows: [
-    { label: t('Strategy and positioning session', 'جلسة الاستراتيجية والتموضع'), cells: [false, true, false, false] },
-  ] },
-  { title: t('Identity', 'الهوية'), rows: [
-    { label: t('Logo, final files in every format', 'الشعار بملفاته النهائية بكل الصيغ'), cells: [true, true, false, false] },
-    { label: t('Colour palette and typography', 'لوحة الألوان والخطوط'), cells: [true, true, false, false] },
-    { label: t('Patterns, icons and imagery rules', 'الأنماط والأيقونات وقواعد الصور'), cells: [false, true, false, false] },
-    { label: t('Brand guide', 'دليل الهوية'), cells: [t('Mini', 'مختصر'), t('Full', 'كامل'), false, false] },
-    { label: t('Social media templates', 'قوالب التواصل الاجتماعي'), cells: [true, true, false, false] },
-    { label: t('Core brand applications', 'التطبيقات الأساسية للهوية'), cells: [false, true, false, false] },
-  ] },
-  { title: t('Digital', 'الرقمي'), rows: [
-    { label: t('Custom Shopify store, design and build', 'متجر Shopify مخصص، تصميماً وتطويراً'), cells: [false, false, true, false] },
-    { label: t('Product pages with copy', 'صفحات المنتجات مع المحتوى'), cells: [false, false, t(`Up to ${sc.value.products}`, `حتى ${sc.value.products}`), false], sample: true },
-    { label: t('Arabic and English checkout', 'إتمام الشراء بالعربية والإنجليزية'), cells: [false, false, true, false] },
-    { label: t('Payments and shipping set-up', 'إعداد الدفع والشحن'), cells: [false, false, true, false] },
-  ] },
-  { title: t('Production', 'الإنتاج'), rows: [
-    { label: t('Shoot days, photo and video', 'أيام تصوير للصور والفيديو'), cells: [false, false, false, inProposal] },
-    { label: t('Hero film', 'الفيلم الرئيسي'), cells: [false, false, false, inProposal] },
-    { label: t('Vertical cuts for reels', 'مقاطع عمودية للريلز'), cells: [false, false, false, inProposal] },
-    { label: t('Edited photos', 'صور معدّلة'), cells: [false, false, false, inProposal] },
-    { label: t('Content calendar', 'تقويم المحتوى'), cells: [false, false, false, true] },
-  ] },
-  { title: t('Support', 'المتابعة'), rows: [
-    { label: t('Revision rounds', 'جولات التعديل'), cells: [t(revN(0, 'en'), revN(0, 'ar')), t(revN(1, 'en'), revN(1, 'ar')), inProposal, inProposal], sample: true },
-    { label: t('Typical timeline', 'المدة المعتادة'), cells: [P[0].timeline, P[1].timeline, P[2].timeline, P[3].timeline], sample: true },
-  ] },
-];
-function revN(i: number, lang: Lang) { const r = pkgSamples[i].value.revisions; return r ? r[lang] : inProposal[lang]; }
+/** Prices (shekels a month, excl. VAT): January 2027 founding price and the regular price. */
+export const campaignPrices = pricing.campaigns.map((c) => ({ jan: c.price_jan, price: c.price }));
 
-export const pkgPrice = (i: number): string | null => (SAMPLE ? pkgSamples[i].value.price : null);
+const a = pricing.addons;
+export const campaignCopy = {
+  en: {
+    cur: 'ILS', month: 'a month', perMonth: 'ILS / month', vat: 'excl. VAT',
+    jan: 'January 2027 price', after: 'from February', regular: 'Monthly price',
+    order: 'Order now', excludesLabel: 'Not included',
+    offer: `January 2027 Founding Offer · First ${offer.total} clients only · Prices valid until 31 January 2027`,
+    offerShort: 'January founding offer',
+    left: (n: number) => `${n} of ${offer.total} places left`,
+    addonsTitle: 'Add-ons and discounts',
+    addons: [
+      `Any add-on to an active campaign (shoot, website design, logo design or GEO): ${a.discount}% off`,
+      `A visit to your shop or company: ${a.visit} ILS extra per visit`,
+      `Referral discount: ${a.referral}% for each new client you refer, on campaigns 2 and 3 only`,
+      `Discounts add up to ${a.cap}% at most, and the founding offer is not combined with any other discount`,
+    ],
+    geo: 'GEO (visibility in AI search engines) is an optional extra service, not included in the three campaigns.',
+  },
+  ar: {
+    cur: 'شيكل', month: 'شهرياً', perMonth: 'شيكل شهرياً', vat: 'غير شامل ضريبة القيمة المضافة',
+    jan: 'سعر يناير 2027', after: 'من فبراير', regular: 'السعر الشهري',
+    order: 'اطلب الآن', excludesLabel: 'غير مشمول',
+    offer: `عرض يناير 2027 التأسيسي · متاح لأول ${offer.total} عملاء فقط · الأسعار سارية حتى 31 يناير 2027`,
+    offerShort: 'عرض يناير التأسيسي',
+    left: (n: number) => `المتبقي ${n} من ${offer.total}`,
+    addonsTitle: 'الإضافات والخصومات',
+    addons: [
+      `أي إضافة لحملة قائمة (تصوير، أو تصميم موقع، أو تصميم شعار، أو GEO): خصم ${a.discount}%`,
+      `زيارة للمحل أو الشركة عند العميل: ${a.visit} شيكل إضافية لكل زيارة`,
+      `خصم الإحالة: ${a.referral}% لكل عميل جديد تحيله، للحملتين 2 و3 فقط`,
+      `أقصى مجموع للخصومات ${a.cap}%، والعرض التأسيسي لا يُجمع مع خصم آخر`,
+    ],
+    geo: 'GEO (تحسين الظهور في محركات الذكاء الاصطناعي) خدمة اختيارية، غير مشمولة في الحملات الثلاث.',
+  },
+};

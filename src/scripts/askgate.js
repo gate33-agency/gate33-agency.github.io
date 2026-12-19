@@ -211,7 +211,7 @@ function init() {
     await botSay(t.greeting, null, 800);
     busy = false; runPending();
   }
-  function runPending() { if (pendingIntent && greeted && !busy) { const i = pendingIntent; pendingIntent = null; const c = t.chips.find((x) => x.intent === i); ask(c ? c.text : i, i); } }
+  function runPending() { if (pendingIntent && greeted && !busy) { const i = pendingIntent; pendingIntent = null; const c = t.chips.find((x) => x.intent === i); const o = i.startsWith('order:') ? D.packages[+i.slice(6)] : null; ask(c ? c.text : o ? t.orderAsk.replace('{name}', o.name) : i, i); } }
 
   async function ask(text, intent) {
     if (busy || !text) return;
@@ -261,6 +261,7 @@ function init() {
   function mockReply(question, intent) {
     const R = t.replies, q = norm(question || '');
     if (intent && intent.startsWith('pkg:')) return pkg(+intent.slice(4));
+    if (intent && intent.startsWith('order:')) return order(+intent.slice(6));
     if (!intent) {
       const pk = D.packages.findIndex((p) => any(q, p.keys) && any(q, [...D.intents.packages, 'package', 'باقه', ...p.keys.slice(0, 1)]));
       if (any(q, D.intents.person)) intent = 'person';
@@ -282,6 +283,15 @@ function init() {
     if (intent === 'work') return { text: R.work, attach: { kind: 'work' }, intent };
     return { text: R.services, attach: { kind: 'services' }, intent: 'services' };
   }
+  // Campaign price line: the January 2027 founding price while the offer runs, else the regular monthly price (shekels, excl. VAT).
+  function campaignPrice(i) {
+    const p = D.campaignPrices[i];
+    const ended = !D.offerOn || document.documentElement.classList.contains('offer-ended');
+    return ended
+      ? `<strong>${esc(p.price)} ${esc(D.perMonth)}</strong><span>${esc(D.vat)}</span>`
+      : `<strong>${esc(p.jan)} ${esc(D.perMonth)}</strong><span>${esc(D.janLabel)} · ${esc(p.price)} ${esc(D.cur)} ${esc(D.after)} · ${esc(D.vat)}</span>`;
+  }
+  function order(i) { const p = D.packages[i]; return { text: fill(t.replies.order, p), attach: { kind: 'routes', pkg: p.name }, intent: 'packages' }; }
   function pkg(i) { const p = D.packages[i]; return { text: fill(t.replies.package, p), attach: { kind: 'package', i, others: true }, intent: 'packages' }; }
 
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -302,7 +312,7 @@ function init() {
       const c = el('div', 'ag-card ag-pkg');
       c.innerHTML = `${p.popular ? `<span class="ag-pkg__badge">${esc(D.popular)}</span>` : ''}<h3 class="ag-pkg__name">${esc(p.name)}</h3><p class="ag-pkg__line">${esc(p.line)}</p>
         <ul class="ag-pkg__items">${p.items.map((x) => `<li>${TICK}<span>${esc(x)}</span></li>`).join('')}</ul>
-        <p class="ag-pkg__price">${D.prices && D.prices[a.i] === 'quote' ? `<strong>${esc(D.quote)}</strong><span>${esc(D.quoteNote)}</span>` : D.prices && D.prices[a.i] ? `<strong>${esc((document.documentElement.dataset.cur === 'ILS' ? D.fromPriceIls : D.fromPrice).replace('{p}', (document.documentElement.dataset.cur === 'ILS' ? D.pricesIls : D.prices)[a.i]))}</strong><span>${esc(D.vat)}</span>` : `<strong>${esc(t.from)}</strong><span>${esc(D.priceNote)} · ${esc(D.vat)}</span>`}</p>
+        <p class="ag-pkg__price">${campaignPrice(a.i)}</p>
         <a class="ag-btn" href="/${lang}/packages/#${p.slug}" data-ag-nav>${esc(t.viewPackage)}${ARROW}</a>`;
       w.append(c);
       if (a.others) {
@@ -326,7 +336,7 @@ function init() {
     }
     if (a.kind === 'routes') {
       const w = el('div', 'ag-att ag-actions');
-      $$('[data-route]', $('[data-ag-routes]', root)).forEach((n) => { if (!a.only || a.only.includes(n.dataset.route)) w.append(n.cloneNode(true)); });
+      $$('[data-route]', $('[data-ag-routes]', root)).forEach((n) => { if (a.only && !a.only.includes(n.dataset.route)) return; const k = n.cloneNode(true); if (a.pkg && n.hasAttribute('data-open-drawer')) k.dataset.package = a.pkg; w.append(k); });
       return w;
     }
     return null;

@@ -27,7 +27,7 @@ const id = (i: number) => `pq-${i + 1}`;
   <form class="drawer-form" data-proposal-form novalidate data-lenis-prevent>
     <!-- Package triggers (data-package) fill this in (ui.js); hidden otherwise -->
     <input type="hidden" name="package" value="" data-package-input />
-    <p class="drawer-pkg" data-package-note hidden><span>{lang === 'en' ? 'Package' : 'الباقة'}</span><strong data-package-name></strong></p>
+    <p class="drawer-pkg" data-package-note hidden><span>{lang === 'en' ? 'Campaign' : 'الحملة'}</span><strong data-package-name></strong></p>
     <label class="field">{ui.formService}
       <select name="service" data-service-select>
         <option value="" selected={!service}>{ui.formServiceAny}</option>

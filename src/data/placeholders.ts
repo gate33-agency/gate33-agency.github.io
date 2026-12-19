@@ -11,7 +11,8 @@ export const SAMPLE = true;
 // Edit mode (/login → the site in edit mode): elements carry data-cms="<file>:<path>" so the editor knows which data
 // item they show. Visitors never load the editor; the attribute is inert.
 import casesData from '../content/cms/cases.json' with { type: 'json' };
-export const cmsPkg = (i: number) => `pricing:packages.${i}`;
+export const cmsPkg = (i: number) => `pricing:campaigns.${i}`;
+export const cmsOffer = 'pricing:offer';
 export const cmsFrom = (service: string) => `pricing:service_from.${pricing.service_from.findIndex((f) => f.service === service)}`;
 export const cmsCase = (slug: string) => { const i = casesData.items.findIndex((c) => c.slug === slug); return i < 0 ? undefined : `cases:items.${i}`; };
 
@@ -25,10 +26,10 @@ const r = <V = T>(id: string, value: V): Real<V> => ({ id, value });
 export const sampleLabel: T = t('Sample', 'نموذج تجريبي');
 export const tbc: T = t('To be confirmed', 'قيد التأكيد');
 
-// Currency by visitor location: the page is built in AED; an inline script in BaseLayout swaps to ILS for visitors in
-// Israel's time zone (or ?cur=ils). Each AED figure has its own ILS figure, set in the dashboard.
+// Currency: 19 Dec (Ahmed): shekels for every visitor. The page is built in AED and an inline script in BaseLayout swaps
+// every figure to its ILS value (?cur=aed shows AED, for checking). Each AED figure has its ILS figure in the dashboard.
+// The campaigns are priced in shekels only.
 const ILS_OF: Record<string, string> = {};
-for (const p of pricing.packages) if (p.price && p.price_ils) ILS_OF[p.price] = p.price_ils;
 for (const f of pricing.service_from) if (f.amount && f.amount_ils) ILS_OF[f.amount] = f.amount_ils;
 export const ils = (aed?: string | null): string | undefined => (aed ? ILS_OF[aed] : undefined);
 export const curLabel = { en: { aed: 'AED', ils: 'ILS' }, ar: { aed: 'درهم', ils: 'شيكل' } };
@@ -37,14 +38,7 @@ export const isQuote = (v?: string | null) => v === 'quote';
 export const quoteLabel: T = t('Quoted per project', 'حسب نطاق المشروع');
 export const quoteNote: T = t('Scope, timeline and price are set in your proposal', 'يُحدَّد النطاق والمدة والسعر في عرض السعر');
 
-// Packages. All "From", excl. VAT. Order = home.<lang>.ts packages.items.
-export interface PkgSample { price: string; timeline: T; revisions?: T }
-export const packages: Slot<PkgSample>[] = pricing.packages.map((p) => ({
-  id: `package.${p.id}`,
-  value: { price: p.price, timeline: t(p.timeline_en, p.timeline_ar), ...(p.revisions_en ? { revisions: t(p.revisions_en, p.revisions_ar) } : {}) },
-}));
-
-export const packageScope = r('package.scope', pricing.scope);
+// Campaigns (they replaced the packages, 19 Dec): prices and copy in src/data/packages.ts.
 
 // Service starting points, shown as "Projects from AED …" on each service hero.
 export const serviceFrom: Record<string, Slot<{ amount: string; unit?: T; note?: T }>> = Object.fromEntries(
@@ -78,6 +72,9 @@ export const caseResults: Record<string, Sample<{ value: string; label: T }[]>> 
 
 // Testimonials, one per page (home + each service). Items marked sample are invented quotes: they keep the visible
 // "Sample" marker and the generic attribution until Shifaa replaces the quote, adds the client and unticks "Sample".
+// 19 Dec (Shifaa's review): quotes still marked sample are not shown at all until a real quote with written consent
+// replaces them (Shifaa adds it in edit mode → All data → Client testimonials, and switches Sample off).
+export const hasQuote = (id: string) => !!testimonials[id] && !testimonials[id].sample;
 export const attribution: T = t('Client name · Role, Company', 'اسم العميل · المنصب، الشركة');
 export interface Quote { id: string; value: T; sample?: true; by?: T; cms: string }
 export const testimonials: Record<string, Quote> = Object.fromEntries(
@@ -111,6 +108,6 @@ export function sampleItems(): string[] {
     }
     Object.values(v as object).forEach(walk);
   };
-  walk({ packages, packageScope, serviceFrom, timelines, budgetRanges, adBudgetRanges, results, caseResults, testimonials });
+  walk({ serviceFrom, timelines, budgetRanges, adBudgetRanges, results, caseResults, testimonials });
   return out;
 }

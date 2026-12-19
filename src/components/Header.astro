@@ -2,12 +2,24 @@
 // Fixed header: transparent over the hero reel (white logo), solid lavender once the page scrolls (ui.js toggles .is-solid).
 import Icon from './Icon.astro';
 import type { HomeCopy } from '../data/types';
+import { offer, offerOn, campaignCopy } from '../data/packages';
+import { cmsOffer } from '../data/placeholders';
 // ink: pages without the dark hero reel (services) start with ink text + the primary logo, and turn glassy on scroll.
 interface Props { c: HomeCopy; other: string; ink?: boolean }
 const { c, other, ink = false } = Astro.props;
 const here = Astro.url.pathname;
+const oc = campaignCopy[c.lang];
 ---
 <header class={`header ${ink ? 'header--ink' : ''}`} data-header>
+  {offerOn && (
+    <div class="offer-bar" role="note" dir={c.lang === 'ar' ? 'rtl' : 'ltr'}>
+      <a class="offer-bar__text" href={`/${c.lang}/packages/`}><span class="offer-bar__full">{oc.offer}</span><span class="offer-bar__short">{oc.offerShort}</span></a>
+      <span class="offer-bar__left">{c.lang === 'en'
+        ? <><span data-cms={cmsOffer}>{offer.remaining}</span> of {offer.total} places left</>
+        : <>المتبقي <span data-cms={cmsOffer}>{offer.remaining}</span> من {offer.total}</>}</span>
+      <a class="offer-bar__link" href={`/${c.lang}/packages/`}>{c.lang === 'en' ? 'See the campaigns' : 'اطّلع على الحملات'}</a>
+    </div>
+  )}
   <div class="container header__bar">
     <a class="header__logo" href={`/${c.lang}/`} aria-label="Gate33">
       <img class="header__logo-light" src="/images/logo/gate33-logo-white.svg" width="135" height="18" alt="" />

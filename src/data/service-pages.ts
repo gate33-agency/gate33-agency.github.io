@@ -53,9 +53,9 @@ const hexAlt = { en: 'Gate33 brand render: green hexagonal gate forms on black',
 // no work section until approved examples arrive ('selected' kept for when they do).
 export const serviceShared: Record<string, { visual: Visual; work: string[]; workMode: 'related' | 'selected'; packages: number[]; logoStrip?: boolean }> = {
   'ai-search-visibility': { visual: { img: hex('03', hexAlt.en, hexAlt.ar) }, work: [], workMode: 'selected', packages: [] },
-  'branding-creative-design': { visual: { img: images.zakharefMural }, work: ['cyrin', 'plutrex', 'zakharef', 'the-point', 'abdo'], workMode: 'related', packages: [0, 1], logoStrip: true },
-  'creative-production': { visual: { img: images.coffee, video: videos.coffee.loop }, work: ['coffee-film', 'the-point'], workMode: 'related', packages: [3] },
-  'web-apps-business-systems': { visual: { img: hex('01', hexAlt.en, hexAlt.ar) }, work: [], workMode: 'selected', packages: [2] },
+  'branding-creative-design': { visual: { img: images.zakharefMural }, work: ['cyrin', 'plutrex', 'zakharef', 'the-point', 'abdo'], workMode: 'related', packages: [], logoStrip: true },
+  'creative-production': { visual: { img: images.coffee, video: videos.coffee.loop }, work: ['coffee-film', 'the-point'], workMode: 'related', packages: [] },
+  'web-apps-business-systems': { visual: { img: hex('01', hexAlt.en, hexAlt.ar) }, work: [], workMode: 'selected', packages: [] },
   'digital-marketing-growth': { visual: { img: hex('05', hexAlt.en, hexAlt.ar) }, work: [], workMode: 'selected', packages: [] },
   'product-development-sourcing': { visual: { img: hex('01', hexAlt.en, hexAlt.ar), flip: true }, work: [], workMode: 'selected', packages: [] },
   'events-brand-experiences': { visual: { img: hex('05', hexAlt.en, hexAlt.ar), flip: true }, work: [], workMode: 'selected', packages: [] },

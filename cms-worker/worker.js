@@ -20,7 +20,7 @@ const FILE_LABEL = { pricing: 'prices and timelines', testimonials: 'testimonial
 const SESSION_DAYS = 30;
 const LOCKED = new Set(['id', 'name', 'service', 'page', 'slug']); // identify an item: never changed from the dashboard
 const RULES = {
-  price: /^(quote|[0-9]{1,3}(,[0-9]{3})*)$/,
+  price: /^(quote|[0-9]{1,3}(,[0-9]{3})*)$/, // campaigns: the regular monthly price
   amount: /^(quote|[0-9]{1,3}(,[0-9]{3})*)$/,
   price_ils: /^([0-9]{1,3}(,[0-9]{3})*)?$/,
   amount_ils: /^([0-9]{1,3}(,[0-9]{3})*)?$/,
@@ -29,7 +29,8 @@ const RULES = {
   phone_tel: /^\+?[0-9]{6,15}$/,
   whatsapp_url: /^https:\/\/\S+$/,
   instagram_url: /^https:\/\/\S+$/,
-  products: /^[0-9]{1,4}$/, shootDays: /^[0-9]{1,3}$/, filmSeconds: /^[0-9]{1,4}$/, cuts: /^[0-9]{1,3}$/, photos: /^[0-9]{1,4}$/,
+  price_jan: /^[0-9]{1,3}(,[0-9]{3})*$/,
+  remaining: /^[0-9]{1,3}$/, total: /^[0-9]{1,3}$/, discount: /^[0-9]{1,2}$/, visit: /^[0-9]{1,5}$/, referral: /^[0-9]{1,2}$/, cap: /^[0-9]{1,2}$/,
 };
 const MAX_LEN = 1500;
 const failures = new Map(); // best effort, per isolate: ip -> { n, until }

@@ -1,0 +1,34 @@
+/* GATE33 Academy (/<lang>/academy/), 19 Dec 2026. Form fields reuse the contact/checkout styles (co-*). */
+.ac-sec { border-top: 1px solid var(--line-soft); }
+.ac-sec--alt { background: var(--white); }
+.ac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(40px, 6vw, 104px); align-items: start; }
+.ac__num { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--purple); }
+.ac__title { margin-top: 12px; font-size: clamp(28px, 3vw, 44px); }
+.ac__label { margin-top: 28px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+[lang='ar'] .ac__label { letter-spacing: 0; text-transform: none; font-size: 14px; line-height: 22px; }
+.ac__label--gap { margin-top: 36px; }
+.ac__for { margin-top: 8px; font-size: 17px; line-height: 1.6; }
+[lang='ar'] .ac__for { line-height: 1.85; }
+.ac__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 8px; }
+.ac__facts p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.ac__facts .ac__amount { font-size: 22px; line-height: 1.3; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+[lang='ar'] .ac__facts p { line-height: 1.8; }
+.ac__note { font-size: 13px !important; }
+.ac__cta { margin-top: 32px; }
+.ac__body { padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--white); }
+.ac-sec--alt .ac__body { background: var(--lavender); border-color: transparent; }
+.ac__body > .ac__label:first-child { margin-top: 0; }
+.ac__gets { margin-top: 14px; display: grid; gap: 12px; }
+.ac__gets li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.6; }
+.ac__topics { margin-top: 14px; display: grid; gap: 0; counter-reset: none; }
+.ac__topics li { display: flex; gap: 16px; padding-block: 12px; border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 1.6; }
+[lang='ar'] .ac__gets li, [lang='ar'] .ac__topics li { line-height: 1.85; }
+.ac__tn { flex: none; min-width: 22px; font-size: 13px; font-weight: 600; color: var(--purple); line-height: inherit; }
+.ac-reg-sec { border-top: 1px solid var(--line-soft); scroll-margin-top: var(--header-h); }
+.ac-reg { max-width: 880px; }
+.ac-reg__line { margin-top: 12px; max-width: 640px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.ac-reg .co-fields { margin-top: 32px; }
+.ac-reg__send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+.ac-reg__note { font-size: 13px; color: var(--muted); }
+@media (max-width: 899px) { .ac { grid-template-columns: 1fr; } .ac__facts { grid-template-columns: 1fr; gap: 0; } }
+.ac-reg [hidden] { display: none !important; }

@@ -25,6 +25,8 @@ const sizes = sizesProp ?? (k.layout === 'cinema' ? '(max-width: 899px) 100vw, 1
   ) : (
     <a class="work__media" href={href} tabindex="-1" aria-hidden="true">
       <div class="work__frame" data-cycle={cycle} data-slices={slices ? '' : undefined}><Picture img={k.img} lang={lang} sizes={sizes} /></div>
+      {/* 19 Dec (Shifaa's review): "View" sits where "Play film" sits, in the same shape, instead of following the cursor */}
+      <span class="work__play work__view" aria-hidden="true"><Icon name="arrow" /><span>{lang === 'en' ? 'View' : 'شاهد'}</span></span>
     </a>
   )}
   <div class="work__body">

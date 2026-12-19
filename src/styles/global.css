@@ -66,9 +66,22 @@ button { cursor: pointer; }
   --ink-2: #1a1a1d;           /* raised surface on ink */
   --line-soft: rgba(15, 15, 15, 0.14);
   --line-dark: rgba(255, 255, 255, 0.14);
-  --header-h: 80px;
+  --bar-h: 80px;
+  --offer-h: 0px;
+  --header-h: calc(var(--bar-h) + var(--offer-h)); /* the founding-offer strip sits on top of the bar while the offer runs */
 }
-@media (max-width: 899px) { :root { --header-h: 64px; } }
+@media (max-width: 899px) { :root { --bar-h: 64px; } }
+:root:has(.offer-bar) { --offer-h: 36px; }
+html.offer-ended { --offer-h: 0px; }
+html.offer-ended .offer-bar { display: none; }
+/* Founding offer strip (19 Dec, Shifaa): text, places left (edited in edit mode) and a link to the campaigns. */
+.offer-bar { position: relative; height: var(--offer-h); display: flex; align-items: center; justify-content: center; gap: 14px; padding-inline: 16px; background: #6568aa; color: var(--white); /* 5.1:1 for the 13px text */ font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.offer-bar__text { overflow: hidden; text-overflow: ellipsis; color: inherit; text-decoration: none; }
+.offer-bar__short { display: none; }
+.offer-bar__left { flex: none; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-weight: 600; font-variant-numeric: tabular-nums; }
+.offer-bar__link { flex: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.offer-bar__link:hover { text-decoration-thickness: 2px; }
+@media (max-width: 899px) { .offer-bar { gap: 10px; font-size: 12px; } .offer-bar__full { display: none; } .offer-bar__short { display: inline; text-decoration: underline; text-underline-offset: 3px; } .offer-bar__link { display: none; } }
 
 /* Section type (overrides the Phase 1 scale where the redesign needs more presence) */
 .h2 { font-size: clamp(32px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.032em; }
@@ -90,7 +103,9 @@ button { cursor: pointer; }
 /* 19 Nov (phone performance): no backdrop blur under 1024px, blurring the pictures behind the header on every scroll frame is
    costly on iOS. A nearly opaque lavender keeps the same look. */
 @media (max-width: 1023.98px) { .header.is-solid { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(240, 237, 244, 0.96); } }
-.header__bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: 32px; }
+/* 19 Dec (Shifaa's phone review): on a quick flick the slow 1.3s fade let the hero buttons show through the header; faster on phones. */
+@media (max-width: 1023.98px) { .header, .header__logo img { transition-duration: 0.25s; } }
+.header__bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--bar-h); gap: 32px; }
 /* Ahmed 9 Nov: the logo stays on the LEFT in both languages. In RTL the bar runs reversed so the logo sits left; nav items keep Arabic reading order. */
 [dir='rtl'] .header__bar { flex-direction: row-reverse; }
 .header__logo { position: relative; display: block; width: 135px; height: 18px; flex: none; }
@@ -244,6 +259,8 @@ button { cursor: pointer; }
 .work--contain .work__play .icon { background: var(--lavender); color: var(--ink); }
 .work--contain .work__play:hover { background: #2a2a2e; }
 .work__media.is-playing .work__play { display: none; }
+.work__view { pointer-events: none; }
+.work__media:hover .work__view { background: var(--white); }
 .work__body { display: grid; gap: 10px; margin-top: 22px; max-width: 620px; }
 .work__meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--muted); }
 .work__tag { flex: none; padding: 3px 10px; border: 1px solid var(--line-soft); font-size: 12px; line-height: 16px; }
@@ -295,6 +312,15 @@ button { cursor: pointer; }
 .svc__subs li { padding-block: 10px; border-bottom: 1px solid var(--line-dark); font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.84); }
 [lang='ar'] .svc__subs li { line-height: 1.7; padding-block: 8px; }
 .svc__more { display: inline-flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 28px; font-size: 14px; font-weight: 500; }
+.svc:not(.svc--ask) { position: relative; }
+.svc__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: auto; padding-top: 28px; }
+.svc__acts .svc__more { margin-top: 0; padding-top: 0; color: inherit; text-decoration: none; }
+.svc__acts .svc__more::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* the whole card opens the service */
+.svc__acts .svc__more:focus-visible { outline: none; }
+.svc__acts .svc__more:focus-visible::after { outline: 2px solid var(--lavender); outline-offset: 2px; }
+.svc__est { position: relative; z-index: 1; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius-sm); background: transparent; color: var(--white); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background var(--t-hover) ease, border-color var(--t-hover) ease; }
+.svc__est:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--white); }
+.svc__est:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }
 .svc__more .icon { transition: transform var(--t-hover) ease; }
 .svc:hover .svc__more .icon { transform: translateX(4px); }
 [dir='rtl'] .svc:hover .svc__more .icon { transform: scaleX(-1) translateX(4px); }
@@ -320,7 +346,7 @@ button { cursor: pointer; }
 @media (max-width: 767px) { .swipe-note--pkg { display: block; } }
 
 /* Packages */
-.pkgs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+.pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
 .pkg { position: relative; display: flex; flex-direction: column; padding: 28px; background: var(--white); border: 1px solid var(--line-soft); border-radius: var(--radius); }
 .pkg--popular { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .pkg__top { min-height: 30px; }
@@ -342,14 +368,22 @@ button { cursor: pointer; }
 .pkg--popular .pkg__amount--todo { color: rgba(255, 255, 255, 0.3); }
 .pkg__vat { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
 .pkg .btn { margin-top: 20px; justify-content: space-between; }
-.pkgs__note { margin-top: 24px; font-size: 13px; color: var(--muted); }
+.pkgs__note { font-size: 13px; color: var(--muted); }
+.pkgs__foot { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
 @media (min-width: 1240px) and (max-width: 1569px) { .pkgs .pkg__name { font-size: clamp(17px, 1.4vw, 22px); } }
-@media (max-width: 1239px) { .pkgs { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* Stage R: 4-up cards were too narrow for their names under 1200px */
-@media (max-width: 767px) {
-  .pkgs { display: flex; gap: 12px; margin-top: 16px; padding-top: 16px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
-  .pkgs::-webkit-scrollbar { display: none; }
-  .pkg { flex: 0 0 min(320px, 84vw); scroll-snap-align: start; }
-}
+/* Campaign cards (19 Dec) */
+.pkg__num { font-size: 13px; font-weight: 600; color: var(--purple); letter-spacing: 0.04em; }
+.pkg__name { margin-top: 10px; }
+.pkg__excl { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 13px; line-height: 1.6; color: var(--muted); }
+.pkg__was { margin-inline-start: 10px; font-size: 18px; font-weight: 500; letter-spacing: 0; color: var(--muted); text-decoration-thickness: 1.5px; }
+.pkg__then { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.pkg__p--regular.is-after-offer { display: none; }
+html.offer-ended .pkg__p--offer { display: none; }
+html.offer-ended .pkg__p--regular.is-after-offer { display: block; }
+.pteaser__regular.is-after-offer { display: none; }
+html.offer-ended .pteaser__offer { display: none; }
+html.offer-ended .pteaser__regular.is-after-offer { display: inline; }
+@media (max-width: 1023px) { .pkgs { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
 
 /* Process + numbers */
 .how-sec { border-top: 1px solid var(--line-soft); }
@@ -584,7 +618,8 @@ body.lock .ag:not(.is-open) .ag-launcher, body.lock .ag:not(.is-open) .ag-teaser
 .ag-shape { position: absolute; inset: 0; pointer-events: auto; overflow: hidden; clip-path: inset(0 0 var(--ag-gap) 0 round var(--ag-r)); background: var(--white); will-change: transform; }
 .ag-win { position: absolute; inset: 0 0 var(--ag-gap) 0; display: flex; flex-direction: column; }
 @media (max-width: 639px) {
-  .ag { --ag-edge: 16px; --ag-size: 56px; --ag-gap: 0px; --ag-r: 0px; }
+  .ag { --ag-edge: 12px; --ag-size: 48px; --ag-gap: 0px; --ag-r: 0px; } /* 19 Dec: smaller on phones so it covers less of the cards and prices */
+  .ag-launcher__icon img { width: 24px; }
   .ag-panel { inset: 0; width: auto; height: auto; filter: none; }
   .ag.is-open .ag-launcher { opacity: 0; visibility: hidden; }
   .ag-teaser { font-size: 14px; }
@@ -604,6 +639,9 @@ body.lock .ag:not(.is-open) .ag-launcher, body.lock .ag:not(.is-open) .ag-teaser
 .ag-close { flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 0; border-radius: 50%; background: none; transition: background var(--t-hover) ease; }
 .ag-close:hover { background: var(--lavender); }
 .ag-close .icon { font-size: 20px; }
+/* 19 Dec (Shifaa's review): one close button. From 640px the launcher stays beside the window as its close toggle, so the
+   window's own × is hidden there (Esc still closes); on phones the window is full screen and keeps its ×. */
+@media (min-width: 640px) { .ag-close { display: none; } }
 
 .ag-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
 .ag-log { display: flex; flex-direction: column; gap: 12px; }

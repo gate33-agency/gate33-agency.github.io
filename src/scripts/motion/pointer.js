@@ -9,7 +9,8 @@ export function pointerDetails(gsap) {
   const ar = document.documentElement.lang === 'ar';
 
   // Cursor pill
-  const cards = [...document.querySelectorAll('.work__media')];
+  // 19 Dec: off. Image cards now carry a fixed "View" button in the same place and shape as "Play film".
+  const cards = [];
   if (cards.length) {
     const cur = document.createElement('div');
     cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true');

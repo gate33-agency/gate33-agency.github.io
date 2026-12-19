@@ -19,7 +19,8 @@ if (bar) {
     const y = window.scrollY; // keep the reader where they are
     const appeared = [];
     items.forEach((li) => {
-      const on = id === 'all' || (id !== 'logo' && li.dataset.types.split(' ').includes(id));
+      // 19 Dec (Shifaa's review): "Projects" and "Logos" keep the case studies and the logo archive apart
+      const on = id === 'all' || id === 'projects' || (id !== 'logo' && li.dataset.types.split(' ').includes(id));
       if (on && li.hidden) appeared.push(li.firstElementChild);
       li.hidden = !on;
     });

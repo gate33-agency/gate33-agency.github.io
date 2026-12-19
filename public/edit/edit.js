@@ -28,9 +28,8 @@
     'events-brand-experiences': ['الفعاليات وتجارب العلامة', 'Events + Brand Experiences'],
   };
   var PAGE = Object.assign({ home: ['الصفحة الرئيسية', 'Home'] }, SVC);
-  var PKG = {
-    'brand-starter': ['انطلاقة العلامة', 'Brand Starter'], 'brand-system': ['نظام العلامة', 'Brand System'],
-    'ecommerce-launch': ['إطلاق المتجر الإلكتروني', 'E-commerce Launch'], 'content-production': ['إنتاج المحتوى', 'Content Production'],
+  var CAMP = {
+    'content-strategy': ['المحتوى والاستراتيجية', 'Content + Strategy'], 'monthly-production': ['الإنتاج الشهري', 'Monthly Production'], 'full-launch': ['الانطلاقة الشاملة', 'Full Launch'],
   };
   var nm = function (pair, fallback) { return pair ? L(pair[0], pair[1]) : fallback; };
   var MONEY = /^[0-9]{1,3}(,[0-9]{3})*$/;
@@ -41,11 +40,24 @@
   }
   function form(file, path, obj) {
     var p0 = path[0];
-    if (file === 'pricing' && p0 === 'packages') return {
-      title: L('باقة ', '') + nm(PKG[obj.id], obj.name),
-      note: ILS ? L('الأسعار معروضة بالشيكل لأن الجهاز في إسرائيل، لذلك تظهر تعديلات سعر الشيكل على الصفحة مباشرةً.', 'Prices are shown in ILS because this device is in Israel, so changes to the ILS price appear on the page directly.') : '',
-      fields: [{ k: 'price', l: L('السعر بالدرهم (يبدأ من)', 'Price in AED (from)'), type: 'price' }, { k: 'price_ils', l: L('السعر بالشيكل — لزوّار إسرائيل', 'Price in ILS — for visitors in Israel'), type: 'money' }]
-        .concat(bi('timeline', 'المدة — عربي', 'Timeline — English'), bi('revisions', 'جولات التعديل — عربي', 'Revision rounds — English')),
+    if (file === 'pricing' && p0 === 'campaigns') return {
+      title: L('حملة: ', 'Campaign: ') + nm(CAMP[obj.id], obj.id),
+      note: L('الأسعار بالشيكل شهرياً، غير شاملة ضريبة القيمة المضافة.', 'Prices are in shekels a month, excl. VAT.'),
+      fields: [{ k: 'price_jan', l: L('سعر يناير 2027 (العرض التأسيسي)', 'January 2027 price (founding offer)'), type: 'money1' }, { k: 'price', l: L('السعر الشهري المعتاد', 'Regular monthly price'), type: 'money1' }],
+    };
+    if (file === 'pricing' && p0 === 'offer') return {
+      title: L('العرض التأسيسي', 'Founding offer'),
+      note: L('عند الوصول إلى 0 يختفي العرض وأسعار يناير بعد النشر. وينتهي العرض تلقائياً بعد 31 يناير 2027.', 'At 0 the offer and the January prices disappear after publishing. The offer also ends by itself after 31 January 2027.'),
+      fields: [{ k: 'remaining', l: L('الأماكن المتبقية', 'Places left'), type: 'int' }, { k: 'total', l: L('إجمالي الأماكن', 'Total places'), type: 'int' }],
+    };
+    if (file === 'pricing' && p0 === 'addons') return {
+      title: L('الإضافات والخصومات', 'Add-ons and discounts'),
+      fields: [
+        { k: 'discount', l: L('خصم أي إضافة لحملة قائمة (%)', 'Discount on any add-on to an active campaign (%)'), type: 'int' },
+        { k: 'visit', l: L('زيارة المحل أو الشركة (شيكل لكل زيارة)', 'Shop or company visit (ILS per visit)'), type: 'int' },
+        { k: 'referral', l: L('خصم الإحالة (%)', 'Referral discount (%)'), type: 'int' },
+        { k: 'cap', l: L('أقصى مجموع للخصومات (%)', 'Maximum total discount (%)'), type: 'int' },
+      ],
     };
     if (file === 'pricing' && p0 === 'service_from') return {
       title: L('سعر البداية: ', 'Starting price: ') + nm(SVC[obj.service], obj.service),
@@ -56,16 +68,6 @@
       title: L('المدد في الأسئلة والنماذج', 'Timelines in FAQs and forms'),
       fields: [].concat(bi('logo', 'الشعار', 'Logo'), bi('identity', 'الهوية البصرية', 'Visual identity'), bi('film', 'الفيلم', 'Film'), bi('website', 'الموقع', 'Website'),
         bi('store', 'المتجر الإلكتروني', 'Online store'), bi('campaign', 'الحملة', 'Campaign'), bi('audit', 'تدقيق الظهور', 'AI visibility audit'), bi('reply', 'مدة الرد', 'Reply time'), bi('revisions', 'جولات التعديل', 'Revision rounds')),
-    };
-    if (file === 'pricing' && p0 === 'scope') return {
-      title: L('أرقام نطاق الباقات', 'Package scope numbers'),
-      fields: [
-        { k: 'products', l: L('إطلاق المتجر — عدد المنتجات', 'E-commerce Launch — products'), type: 'int' },
-        { k: 'shootDays', l: L('إنتاج المحتوى — أيام التصوير', 'Content Production — shoot days'), type: 'int' },
-        { k: 'filmSeconds', l: L('إنتاج المحتوى — مدة الفيلم بالثواني', 'Content Production — film length (seconds)'), type: 'int' },
-        { k: 'cuts', l: L('إنتاج المحتوى — عدد المقاطع', 'Content Production — social cuts'), type: 'int' },
-        { k: 'photos', l: L('إنتاج المحتوى — عدد الصور', 'Content Production — photos'), type: 'int' },
-      ],
     };
     if (file === 'pricing' && (p0 === 'budget_ranges' || p0 === 'ad_budget_ranges')) return {
       title: p0 === 'budget_ranges' ? L('خيارات ميزانية المشروع في النماذج', 'Project budget options (forms)') : L('خيارات ميزانية الإعلانات في النماذج', 'Ad budget options (forms)'),
@@ -97,21 +99,22 @@
     return null;
   }
   var RULE = {
-    price: function (v) { return v === 'quote' || MONEY.test(v); }, money: function (v) { return v === '' || MONEY.test(v); },
+    price: function (v) { return v === 'quote' || MONEY.test(v); }, money: function (v) { return v === '' || MONEY.test(v); }, money1: function (v) { return MONEY.test(v); },
     int: function (v) { return /^[0-9]{1,4}$/.test(v); }, year: function (v) { return /^([0-9]{4})?$/.test(v); },
     email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }, tel: function (v) { return /^\+?[0-9]{6,15}$/.test(v); },
     url: function (v) { return /^https:\/\/\S+$/.test(v); },
     lines: function (v) { return v.length >= 1 && v.length <= 12; },
   };
   var HINT = {
-    price: L('رقم بصيغة 4,500', 'A number such as 4,500'), money: L('رقم بصيغة 3,700، أو حقل فارغ', 'A number such as 3,700, or empty'),
+    price: L('رقم بصيغة 4,500', 'A number such as 4,500'), money1: L('رقم بصيغة 2,800', 'A number such as 2,800'), money: L('رقم بصيغة 3,700، أو حقل فارغ', 'A number such as 3,700, or empty'),
     int: L('أرقام فقط', 'Numbers only'), year: L('أربعة أرقام، مثل 2025', 'Four digits, such as 2025'), email: L('بريد إلكتروني صحيح', 'A valid email'),
     tel: L('أرقام فقط، ويمكن أن يبدأ بـ +', 'Digits only; may start with +'), url: L('رابط يبدأ بـ https://', 'A link starting with https://'), lines: L('من خيار واحد إلى 12 خياراً', 'Between 1 and 12 options'),
   };
   var GROUPS = function () {
     var d = state.data.files, g = [];
-    g.push({ t: L('الأسعار والباقات', 'Prices and packages'), items: d.pricing.packages.map(function (p, i) { return ['pricing', ['packages', i]]; }).concat(d.pricing.service_from.map(function (f, i) { return ['pricing', ['service_from', i]]; })) });
-    g.push({ t: L('المدد والأرقام', 'Timelines and numbers'), items: [['pricing', ['timelines']], ['pricing', ['scope']]] });
+    g.push({ t: L('الحملات والعرض التأسيسي', 'Campaigns and founding offer'), items: [['pricing', ['offer']]].concat(d.pricing.campaigns.map(function (p, i) { return ['pricing', ['campaigns', i]]; })).concat([['pricing', ['addons']]]) });
+    g.push({ t: L('أسعار البداية للخدمات', 'Service starting prices'), items: d.pricing.service_from.map(function (f, i) { return ['pricing', ['service_from', i]]; }) });
+    g.push({ t: L('المدد', 'Timelines'), items: [['pricing', ['timelines']]] });
     g.push({ t: L('خيارات الميزانية في النماذج', 'Budget options in forms'), items: [['pricing', ['budget_ranges']], ['pricing', ['ad_budget_ranges']]] });
     g.push({ t: L('آراء العملاء', 'Client testimonials'), items: d.testimonials.items.map(function (x, i) { return ['testimonials', ['items', i]]; }) });
     g.push({ t: L('المشاريع', 'Projects'), items: d.cases.items.map(function (x, i) { return ['cases', ['items', i]]; }) });

@@ -23,7 +23,7 @@ import type { CaseStudy } from '../data/case-studies';
 import { cases } from '../data/work';
 import { workPage } from '../data/work-page';
 import { isTodo } from '../data/clients';
-import { caseResults, cmsCase } from '../data/placeholders';
+import { caseResults, cmsCase, hasQuote } from '../data/placeholders';
 import { bind, tail, fitClass } from '../data/text';
 import type { HomeCopy } from '../data/types';
 interface Props { c: HomeCopy; k: CaseStudy }
@@ -200,7 +200,7 @@ const ld = JSON.stringify({
         </div>
       </section>
     )}
-    {k.sampleTestimonial && (
+    {k.sampleTestimonial && hasQuote(k.sampleTestimonial) && (
       <section class="section quote-sec" aria-label={L(U.quoteOver)}>
         <div class="container"><Testimonial lang={lang} id={k.sampleTestimonial} over={L(U.quoteOver)} /></div>
       </section>
@@ -232,8 +232,8 @@ const ld = JSON.stringify({
         <div class="cta__row">
           <p class="cta__line">{W.ctaBody}</p>
           <div class="cta__actions">
-            <Button variant="light" arrow data-open-drawer>{W.ctaBrief}</Button>
-            <button class="btn btn--ghost" type="button" data-open-panel data-ask-intent="work" aria-haspopup="dialog"><Icon name="gate" />{L(U.ask)}</button>
+            <button class="btn btn--light" type="button" data-open-panel data-ask-intent="work" aria-haspopup="dialog"><Icon name="gate" />{L(U.ask)}</button>
+            <Button variant="ghost" arrow data-open-drawer>{W.ctaBrief}</Button>
           </div>
         </div>
       </div>

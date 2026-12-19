@@ -29,7 +29,7 @@ const projects = order.map((s) => cases.find((k) => k.slug === s)!).filter(Boole
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
 // What each filter shows: projects of that type; "logo" shows the logo archive (the Logo Design body of work).
 const shown = (id: string) => ({
-  p: id === 'logo' ? 0 : projects.filter((k) => id === 'all' || k.types.includes(id as never)).length,
+  p: id === 'logo' ? 0 : projects.filter((k) => id === 'all' || id === 'projects' || k.types.includes(id as never)).length,
   l: id === 'all' || id === 'logo' ? clients.length : 0,
 });
 const size = (k: (typeof projects)[number], i: number) => (i === 0 ? 'feature' : k.layout === 'cinema' ? 'wide' : 'half');
@@ -53,8 +53,8 @@ const sizes = { feature: '(max-width: 899px) 100vw, 1360px', wide: '(max-width: 
           <div class="page-hero__side">
             <p class="page-hero__count ph-part" aria-hidden="true"><span>{String(projects.length).padStart(2, '0')}</span></p>
             <div class="page-hero__actions ph-part">
-            <Button variant="primary" arrow data-open-drawer>{x.cta}</Button>
-            <button class="btn btn--secondary" type="button" data-open-panel data-ask-intent="work" aria-haspopup="dialog"><Icon name="gate" />{x.ctaAsk}</button>
+            <button class="btn btn--primary" type="button" data-open-panel data-ask-intent="work" aria-haspopup="dialog"><Icon name="gate" />{x.ctaAsk}</button>
+            <Button variant="secondary" arrow data-open-drawer>{x.cta}</Button>
           </div>
           </div>
         </div>
@@ -134,8 +134,8 @@ const sizes = { feature: '(max-width: 899px) 100vw, 1360px', wide: '(max-width: 
         <div class="cta__row">
           <p class="cta__line">{x.ctaBody}</p>
           <div class="cta__actions">
-            <Button variant="light" arrow data-open-drawer>{x.ctaBrief}</Button>
-            <button class="btn btn--ghost" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{x.ctaAskGate}</button>
+            <button class="btn btn--light" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{x.ctaAskGate}</button>
+            <Button variant="ghost" arrow data-open-drawer>{x.ctaBrief}</Button>
           </div>
         </div>
       </div>

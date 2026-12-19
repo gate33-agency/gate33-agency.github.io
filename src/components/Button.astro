@@ -1,5 +1,5 @@
 ---
-interface Props { variant?: 'primary' | 'accent' | 'secondary' | 'link' | 'light'; href?: string; arrow?: boolean; block?: boolean; class?: string; type?: 'button' | 'submit'; [k: string]: unknown }
+interface Props { variant?: 'primary' | 'accent' | 'secondary' | 'link' | 'light' | 'ghost'; href?: string; arrow?: boolean; block?: boolean; class?: string; type?: 'button' | 'submit'; [k: string]: unknown }
 const { variant = 'primary', href, arrow = false, block = false, class: cls = '', type = 'button', ...rest } = Astro.props;
 import Icon from './Icon.astro';
 const classes = `btn btn--${variant} ${block ? 'btn--block' : ''} ${cls}`;

@@ -4,7 +4,7 @@ import { caseStudies } from '../data/case-studies';
 const site = 'https://gate-33.com';
 // TODO(legal): privacy/ and terms/ are SAMPLE text (noindex) and stay out of this list until Gate33's approved text replaces them;
 // then add 'privacy/', 'terms/' here and set noindex false in LegalPage.astro.
-const paths = ['', 'services/', 'work/', 'packages/', 'about/', 'contact/', ...services.map((s) => `services/${s.slug}/`), ...caseStudies.map((k) => `work/${k.slug}/`)];
+const paths = ['', 'services/', 'work/', 'packages/', 'academy/', 'about/', 'contact/', ...services.map((s) => `services/${s.slug}/`), ...caseStudies.map((k) => `work/${k.slug}/`)];
 export function GET() {
   const urls = paths.flatMap((p) => ['en', 'ar'].map((l) => `  <url><loc>${site}/${l}/${p}</loc>` +
     `<xhtml:link rel="alternate" hreflang="en" href="${site}/en/${p}"/><xhtml:link rel="alternate" hreflang="ar" href="${site}/ar/${p}"/>` +

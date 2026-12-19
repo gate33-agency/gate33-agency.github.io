@@ -1,5 +1,5 @@
 export type Lang = 'en' | 'ar';
-export interface Pkg { name: string; line: string; items: string[]; popular?: boolean; slug?: string; service?: string }
+export interface Pkg { name: string; line: string; items: string[]; popular?: boolean; slug?: string; service?: string; excludes?: string }
 export interface Step { title: string; line: string }
 export interface Stat { value: string; label: string }
 export interface HomeCopy {

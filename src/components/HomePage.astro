@@ -16,7 +16,8 @@ import { cases } from '../data/work';
 import type { HomeCopy } from '../data/types';
 import SampleTag from './SampleTag.astro';
 import Testimonial from './Testimonial.astro';
-import { packages as pkgSamples, SAMPLE, cmsPkg } from '../data/placeholders';
+import { SAMPLE, cmsPkg } from '../data/placeholders';
+import { campaignPrices, campaignCopy } from '../data/packages';
 interface Props { c: HomeCopy }
 const { c } = Astro.props;
 const lang = c.lang;
@@ -51,8 +52,8 @@ const logoSize = (w: number, h: number) => {
         <div class="hero__row">
           <p class="hero__lede">{c.hero.lede}</p>
           <div class="hero__actions">
-            <Button variant="light" arrow data-open-drawer>{c.hero.cta}</Button>
-            <button class="btn btn--ghost" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{c.askGate}</button>
+            <button class="btn btn--light" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{c.askGate}</button>
+            <Button variant="ghost" arrow data-open-drawer>{c.hero.cta}</Button>
           </div>
         </div>
       </div>
@@ -139,16 +140,21 @@ const logoSize = (w: number, h: number) => {
         <ul class="svcs" data-svcs>
           {services.map((s, i) => (
             <li>
-              <a class="svc" href={`/${lang}/services/${s.slug}/`}>
+              <div class="svc">
                 <h3 class="svc__name">{s.name[lang]}</h3>
                 <p class="svc__promise">{s.promise[lang]}</p>
                 <ul class="svc__subs">{s.subs.map((x) => <li>{x[lang]}</li>)}</ul>
-                <span class="svc__more">{c.services.explore}<Icon name="arrow" /></span>
-              </a>
+                {/* 19 Dec (Shifaa's review): every service gets "Request an estimate" (the proposal sheet, service pre-selected);
+                    the Explore link still covers the whole card */}
+                <div class="svc__acts">
+                  <a class="svc__more" href={`/${lang}/services/${s.slug}/`}>{c.services.explore}<span class="visually-hidden">: {s.name[lang]}</span><Icon name="arrow" /></a>
+                  <button class="svc__est" type="button" data-open-drawer data-service={s.slug}>{lang === 'en' ? 'Request an estimate' : 'اطلب تقديراً'}</button>
+                </div>
+              </div>
             </li>
           ))}
           <li>
-            <button class="svc svc--ask" type="button" data-open-panel data-ask-intent="packages" aria-haspopup="dialog">
+            <button class="svc svc--ask" type="button" data-open-panel data-ask-intent="services" aria-haspopup="dialog">
               <span class="mark"><Icon name="gate" /></span>
               <span class="svc__name">{c.services.askTitle}</span>
               <span class="svc__promise">{c.services.askLine}</span>
@@ -172,11 +178,13 @@ const logoSize = (w: number, h: number) => {
         </div>
         <div class="pkgs" data-pkgs>
           {c.packages.items.map((p, i) => (
-            <PackageCard cms={cmsPkg(i)} pkg={p} popular={c.packages.popular} from={c.packages.from} price={c.packages.price} priceNote={c.packages.priceNote} vat={c.packages.vat} buy={c.packages.buy} delay={i * 80} sample={pkgSamples[i]?.value} lang={lang} />
+            <PackageCard cms={cmsPkg(i)} pkg={p} i={i} price={campaignPrices[i]} lang={lang} />
           ))}
         </div>
-        <p class="swipe-note swipe-note--pkg">{c.packages.swipe}</p>
-        <p class="pkgs__note">{c.packages.reassurance}</p>
+        <div class="pkgs__foot">
+          <p class="pkgs__note">{campaignCopy[lang].geo}</p>
+          <Button variant="link" href={`/${lang}/packages/#addons`} arrow>{campaignCopy[lang].addonsTitle}</Button>
+        </div>
       </div>
     </section>
 
@@ -229,8 +237,8 @@ const logoSize = (w: number, h: number) => {
         <div class="cta__row reveal" data-delay="90">
           <p class="cta__line">{c.cta.line}</p>
           <div class="cta__actions">
-            <Button variant="light" arrow data-open-drawer>{c.cta.button}</Button>
-            <button class="btn btn--ghost" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{c.cta.ask}</button>
+            <button class="btn btn--light" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{c.cta.ask}</button>
+            <Button variant="ghost" arrow data-open-drawer>{c.cta.button}</Button>
           </div>
         </div>
       </div>

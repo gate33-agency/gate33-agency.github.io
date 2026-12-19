@@ -1,0 +1,164 @@
+---
+// GATE33 Academy (/<lang>/academy/), 19 Dec 2026. Two live AI courses (data: academy.ts) and a short sign-up form.
+// The form sends nothing to a server: until its email is connected (Cloudflare), "Send" opens WhatsApp with the
+// details filled in, and the team confirms the place. Without JS the form stays inert and the WhatsApp link still works.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+import AskGate from './AskGate.astro';
+import Drawer from './Drawer.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { courses, academyPage } from '../data/academy';
+import { pagesCopy } from '../data/service-pages';
+import { contact } from '../data/placeholders';
+import { fitClass } from '../data/text';
+import type { HomeCopy } from '../data/types';
+interface Props { c: HomeCopy }
+const { c } = Astro.props;
+const lang = c.lang;
+const x = academyPage(lang);
+const ui = pagesCopy(lang).ui;
+const other = lang === 'en' ? '/ar/academy/' : '/en/academy/';
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<BaseLayout lang={lang} title={x.meta.title} description={x.meta.description} path="academy/">
+  <a class="skip" href="#main">{c.ui.skip}</a>
+  <Header c={c} other={other} ink />
+  <main id="main">
+    <section class="page-hero page-hero--index" aria-labelledby="page-title" data-page-hero>
+      <div class="container">
+        <div class="ph-part"><Breadcrumbs label={ui.breadcrumb} items={[{ name: ui.home, href: `/${lang}/` }, { name: x.crumb }]} /></div>
+        <div class="page-hero__grid">
+          <div class="page-hero__text">
+            <p class="overline ph-part">{x.overline}</p>
+            <h1 class={`page-hero__title ${fitClass(x.headline)}`} id="page-title">{x.headline}</h1>
+          </div>
+        </div>
+        <div class="page-hero__row">
+          <p class="page-hero__intro ph-part">{x.intro}</p>
+          <div class="page-hero__side">
+            <p class="page-hero__count ph-part" aria-hidden="true"><span>02</span></p>
+            <div class="page-hero__actions ph-part">
+              <a class="btn btn--primary" href="#register">{x.register}<Icon name="arrow" /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {courses.map((k, i) => (
+      <section class={`section ac-sec ${i % 2 ? 'ac-sec--alt' : ''}`} id={k.id} aria-labelledby={`ac-${k.id}`}>
+        <div class="container">
+          <div class="ac">
+            <div class="ac__head">
+              <p class="ac__num" aria-hidden="true">{n2(i)}</p>
+              <h2 class="h2 ac__title" id={`ac-${k.id}`} data-reveal="fade">{k.title[lang]}</h2>
+              <h3 class="ac__label">{x.forWho}</h3>
+              <p class="ac__for">{k.forWho[lang]}</p>
+              <div class="ac__facts">
+                <div><h3 class="ac__label">{x.format}</h3><p>{k.format[lang]}</p><p class="ac__note">{x.dates}</p></div>
+                <div class="ac__price"><h3 class="ac__label">{x.price}</h3><p class="ac__amount">{k.price[lang]}</p>{k.priceNote && <p class="ac__note">{k.priceNote[lang]}</p>}</div>
+              </div>
+              <a class="btn btn--primary ac__cta" href={`#register`} data-course={k.id}>{x.register}<Icon name="arrow" /></a>
+            </div>
+            <div class="ac__body">
+              <h3 class="ac__label">{x.gets}</h3>
+              <ul class="ac__gets">{k.gets.map((g) => <li><span class="tick"><Icon name="tick" /></span><span>{g[lang]}</span></li>)}</ul>
+              <h3 class="ac__label ac__label--gap">{x.topics}</h3>
+              <ol class="ac__topics">{k.topics.map((tp, j) => <li><span class="ac__tn" aria-hidden="true">{n2(j)}</span><span>{tp[lang]}</span></li>)}</ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="section ac-reg-sec" id="register" aria-labelledby="ac-reg-title">
+      <div class="container">
+        <form class="ac-reg" data-ac-form data-wa={contact.whatsapp.url} data-head={x.msgHead} novalidate>
+          <div class="ac-reg__head">
+            <p class="overline">{x.formOver}</p>
+            <h2 class="h2" id="ac-reg-title">{x.formTitle}</h2>
+            <p class="ac-reg__line">{x.formLine}</p>
+          </div>
+          <div class="co-fields">
+            <div class="co-field" data-field>
+              <label for="ac-name">{x.name}<span class="co-req" aria-hidden="true">*</span></label>
+              <input id="ac-name" name="name" type="text" autocomplete="name" required aria-describedby="ac-name-err" data-err={x.errName} />
+              <p class="co-error" id="ac-name-err" data-error></p>
+            </div>
+            <div class="co-field" data-field>
+              <label for="ac-phone">{x.phone}<span class="co-req" aria-hidden="true">*</span></label>
+              <input id="ac-phone" name="phone" type="tel" autocomplete="tel" dir="ltr" inputmode="tel" required aria-describedby="ac-phone-err" data-err={x.errPhone} />
+              <p class="co-error" id="ac-phone-err" data-error></p>
+            </div>
+            <div class="co-field" data-field>
+              <label for="ac-email">{x.email} <span class="co-opt">({x.optional})</span></label>
+              <input id="ac-email" name="email" type="email" autocomplete="email" dir="ltr" inputmode="email" />
+            </div>
+            <div class="co-field" data-field>
+              <label for="ac-course">{x.course}<span class="co-req" aria-hidden="true">*</span></label>
+              <span class="co-select">
+                <select id="ac-course" name="course" required aria-describedby="ac-course-err" data-err={x.errCourse}>
+                  <option value="">{x.coursePick}</option>
+                  {courses.map((k) => <option value={k.id}>{k.label[lang]}</option>)}
+                </select>
+                <Icon name="chevron" class="co-select__icon" />
+              </span>
+              <p class="co-error" id="ac-course-err" data-error></p>
+            </div>
+            <div class="co-field" data-field data-org hidden>
+              <label for="ac-org">{x.org} <span class="co-opt">({x.optional})</span></label>
+              <input id="ac-org" name="org" type="text" autocomplete="organization" />
+            </div>
+            <div class="co-field" data-field data-org hidden>
+              <label for="ac-count">{x.count} <span class="co-opt">({x.optional})</span></label>
+              <input id="ac-count" name="count" type="text" inputmode="numeric" dir="ltr" />
+            </div>
+            <div class="co-field co-field--wide" data-field>
+              <label for="ac-note">{x.note} <span class="co-opt">({x.optional})</span></label>
+              <textarea id="ac-note" name="note" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="ac-reg__send">
+            <button class="btn btn--primary" type="submit">{x.send}<Icon name="arrow" /></button>
+            <p class="ac-reg__note">{x.sendNote}</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <Footer c={c} other={other} />
+  <AskGate c={c} />
+  <Drawer c={c} />
+  <script>
+    const form = document.querySelector('[data-ac-form]') as HTMLFormElement | null;
+    if (form) {
+      const course = form.querySelector('#ac-course') as HTMLSelectElement;
+      const org = [...form.querySelectorAll('[data-org]')] as HTMLElement[];
+      const sync = () => org.forEach((o) => { o.hidden = course.value !== 'organisations'; });
+      course.addEventListener('change', sync);
+      // "Register" on a course picks that course in the form
+      document.querySelectorAll('[data-course]').forEach((a) => a.addEventListener('click', () => { course.value = (a as HTMLElement).dataset.course || ''; sync(); }));
+      const setErr = (el: HTMLInputElement | HTMLSelectElement, on: boolean) => {
+        const p = form.querySelector('#' + el.getAttribute('aria-describedby')) as HTMLElement | null;
+        el.setAttribute('aria-invalid', String(on));
+        if (p) p.textContent = on ? el.dataset.err || '' : '';
+      };
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const req = [...form.querySelectorAll('[required]')] as (HTMLInputElement | HTMLSelectElement)[];
+        let first: HTMLElement | null = null;
+        req.forEach((el) => { const bad = !el.value.trim(); setErr(el, bad); if (bad && !first) first = el; });
+        if (first) { (first as HTMLElement).focus(); return; }
+        const label = course.options[course.selectedIndex].text;
+        const lines = [form.dataset.head, '', label, ...[...form.querySelectorAll('label')].map((l) => {
+          const f = form.querySelector('#' + l.htmlFor) as HTMLInputElement | null;
+          if (!f || f === course || !f.value.trim() || (f.closest('[data-org]') as HTMLElement | null)?.hidden) return '';
+          return `${l.childNodes[0].textContent!.trim()}: ${f.value.trim()}`;
+        }).filter(Boolean)];
+        window.open(`${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+      });
+    }
+  </script>
+</BaseLayout>

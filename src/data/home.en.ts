@@ -12,7 +12,8 @@ const en: HomeCopy = {
   nav: [
     { label: 'Services', href: '/en/services/' },
     { label: 'Work', href: '/en/work/' },
-    { label: 'Packages', href: '/en/packages/' },
+    { label: 'Campaigns', href: '/en/packages/' },
+    { label: 'Academy', href: '/en/academy/' },
     { label: 'About', href: '/en/about/' },
     { label: 'Contact', href: '/en/contact/' },
   ],
@@ -21,7 +22,7 @@ const en: HomeCopy = {
   hero: {
     eyebrow: 'Creative &\u00A0marketing agency',
     headline: ['Build the\u00A0brand.', 'Create the\u00A0experience.', 'Grow the\u00A0business.'],
-    lede: 'Identities, films, websites and\u00A0campaigns for\u00A0companies in\u00A0Israel, the\u00A0UAE and\u00A0the\u00A0GCC, made in\u00A0Arabic and\u00A0English by\u00A0one team.',
+    lede: 'Identities, films, websites and\u00A0campaigns for\u00A0brands in\u00A0the\u00A0Israeli, UAE and\u00A0GCC markets, made in\u00A0Arabic and\u00A0English by\u00A0one team.',
     cta: 'Request a\u00A0proposal',
     servicesLabel: 'Our\u00A0services',
     pause: 'Pause background video',
@@ -51,9 +52,9 @@ const en: HomeCopy = {
     askCta: 'Help me choose',
   },
   packages: {
-    eyebrow: 'Packages',
-    title: 'Ready to\u00A0start? Pick a\u00A0package.',
-    line: 'Four packages with\u00A0a\u00A0clear scope. Three can be\u00A0bought online.',
+    eyebrow: 'Monthly campaigns',
+    title: 'Ready to\u00A0start? Pick a\u00A0campaign.',
+    line: 'Three monthly campaigns with\u00A0a\u00A0clear scope. Prices in\u00A0shekels a\u00A0month, excl.\u00A0VAT.',
     popular: 'Most popular',
     from: 'From\u00A0AED',
     price: '{{TODO: price}}', // prices, scopes and timelines per package from Shifaa
@@ -97,7 +98,7 @@ const en: HomeCopy = {
   footer: {
     tagline: 'Creative &\u00A0marketing agency for\u00A0brands in\u00A0Israel, the\u00A0UAE and\u00A0the\u00A0GCC.',
     services: 'Services', company: 'Company', contact: 'Contact',
-    companyLinks: ['Work', 'Packages', 'About', 'Contact'],
+    companyLinks: ['Work', 'Campaigns', 'Academy', 'About', 'Contact'],
     email: 'hello@gate-33.com',
     brief: 'Send my brief',
     rights: '© 2026 Gate33 Agency. All rights reserved.',

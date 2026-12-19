@@ -1,11 +1,11 @@
 ---
 // Sample testimonial (policy rule 4): generic attribution only, never a real client, no logos.
 import SampleTag from './SampleTag.astro';
-import { testimonials, attribution } from '../data/placeholders';
+import { testimonials, attribution, hasQuote } from '../data/placeholders';
 import { bind } from '../data/text';
 interface Props { lang: 'en' | 'ar'; id: string; over?: string; dark?: boolean }
 const { lang, id, over, dark = false } = Astro.props;
-const q = testimonials[id];
+const q = hasQuote(id) ? testimonials[id] : undefined;
 ---
 {q && (
   <figure class={`quote ${dark ? 'quote--dark' : ''}`} data-quote data-cms={q.cms}>

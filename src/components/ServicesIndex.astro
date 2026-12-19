@@ -15,7 +15,8 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import SampleTag from './SampleTag.astro';
 import { services } from '../data/services';
 import { pagesCopy, serviceShared } from '../data/service-pages';
-import { cmsPkg, packages as pkgSamples, SAMPLE, isQuote, quoteLabel, ils, curLabel } from '../data/placeholders';
+import { cmsPkg } from '../data/placeholders';
+import { campaignDefs, campaignPrices, campaignCopy, offerOn } from '../data/packages';
 import type { HomeCopy } from '../data/types';
 import { tail, fitClass } from '../data/text';
 interface Props { c: HomeCopy }
@@ -44,8 +45,8 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
           <div class="page-hero__side">
             <p class="page-hero__count ph-part" aria-hidden="true"><span>07</span></p>
             <div class="page-hero__actions ph-part">
-            <Button variant="primary" arrow data-open-drawer>{x.cta}</Button>
-            <button class="btn btn--secondary" type="button" data-open-panel data-ask-intent="services" aria-haspopup="dialog"><Icon name="gate" />{x.ctaHelp}</button>
+            <button class="btn btn--primary" type="button" data-open-panel data-ask-intent="services" aria-haspopup="dialog"><Icon name="gate" />{x.ctaHelp}</button>
+            <Button variant="secondary" arrow data-open-drawer>{x.cta}</Button>
           </div>
           </div>
         </div>
@@ -102,22 +103,21 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
           <p class="sec-head__line" data-reveal="fade" data-reveal-delay="200">{x.pkgBody}</p>
         </div>
         <ul class="pteaser" data-count-group>
-          {c.packages.items.map((p, i) => (
+          {campaignDefs.map((p, i) => (
             <li class="pteaser__item" data-cms={cmsPkg(i)}>
               <a href={`/${lang}/packages/#${p.slug}`}>
-                <span class="pteaser__name">{p.name}</span>
-                <span class="pteaser__line">{p.line}</span>
-                {isQuote(pkgSamples[i].value.price)
-                  ? <span class="pteaser__price"><span class="pteaser__amount pteaser__amount--quote">{quoteLabel[lang]}</span></span>
-                  : <span class="pteaser__price"><span class="pteaser__from" data-ils={lang === 'en' ? c.packages.from.replace('AED', 'ILS') : undefined}>{c.packages.from}</span> <span class="pteaser__amount" data-count={SAMPLE ? pkgSamples[i].value.price : ''} data-ils={ils(pkgSamples[i].value.price)}>{SAMPLE ? pkgSamples[i].value.price : '—'}</span>{lang === 'ar' && <span data-ils={' ' + curLabel.ar.ils}> درهم</span>}</span>}
-                {SAMPLE && !isQuote(pkgSamples[i].value.price) && <span class="pteaser__meta">{pkgSamples[i].value.timeline[lang]}</span>}
+                <span class="pteaser__name">{p.name[lang]}</span>
+                <span class="pteaser__line">{p.short[lang]}</span>
+                <span class="pteaser__price">
+                  {offerOn && <span class="pteaser__offer"><span class="pteaser__amount">{campaignPrices[i].jan}</span> <span class="pteaser__from">{campaignCopy[lang].perMonth} · {campaignCopy[lang].jan}</span></span>}
+                  <span class={`pteaser__regular ${offerOn ? 'is-after-offer' : ''}`}><span class="pteaser__amount">{campaignPrices[i].price}</span> <span class="pteaser__from">{campaignCopy[lang].perMonth}</span></span>
+                </span>
               </a>
             </li>
           ))}
         </ul>
         <div class="pteaser__foot">
-          <SampleTag lang={lang} />
-          <span class="pteaser__vat">{c.packages.vat}</span>
+          <span class="pteaser__vat">{campaignCopy[lang].vat}</span>
           <Button variant="link" href={`/${lang}/packages/`} arrow>{x.pkgCta}</Button>
         </div>
       </div>
@@ -131,8 +131,8 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
         <div class="cta__row">
           <p class="cta__line">{x.ctaBody}</p>
           <div class="cta__actions">
-            <Button variant="light" arrow data-open-drawer>{x.ctaBrief}</Button>
-            <button class="btn btn--ghost" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{x.ctaAsk}</button>
+            <button class="btn btn--light" type="button" data-open-panel aria-haspopup="dialog"><Icon name="gate" />{x.ctaAsk}</button>
+            <Button variant="ghost" arrow data-open-drawer>{x.ctaBrief}</Button>
           </div>
         </div>
       </div>

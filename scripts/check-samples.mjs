@@ -10,7 +10,7 @@ const items = m.sampleItems();
 const bar = '!'.repeat(78);
 if (!m.SAMPLE || items.length === 0) { console.log('[samples] SAMPLE = false: no sample data in this build.'); process.exit(0); }
 const out = prod ? console.error : console.warn;
-out(`\n${bar}\n!! ${items.length} items are still marked sample in src/content/cms/*.json (shown with a "Sample / نموذج تجريبي" marker).\n!! Shifaa replaces them in edit mode (/login/) and switches "Sample" off.\n${bar}`);
+out(`\n${bar}\n!! ${items.length} items are still marked sample in src/content/cms/*.json (not shown on the site).\n!! They are hidden on the site until Shifaa replaces them in edit mode (/login/) and switches "Sample" off.\n${bar}`);
 items.forEach((i) => out(`   - ${i}`));
 out(bar + '\n');
 // 17 Dec (Ahmed): figures are approved; remaining samples (testimonials) are edited by Shifaa later, so this only warns.

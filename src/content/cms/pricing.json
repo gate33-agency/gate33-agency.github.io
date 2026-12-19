@@ -1,52 +1,30 @@
 {
-  "packages": [
+  "offer": {
+    "remaining": "10",
+    "total": "10"
+  },
+  "campaigns": [
     {
-      "id": "brand-starter",
-      "name": "Brand Starter",
-      "price": "4,500",
-      "price_ils": "3,700",
-      "timeline_en": "2–3 weeks",
-      "timeline_ar": "2–3 أسابيع",
-      "revisions_en": "2 revision rounds",
-      "revisions_ar": "جولتا تعديل"
+      "id": "content-strategy",
+      "price_jan": "1,200",
+      "price": "2,800"
     },
     {
-      "id": "brand-system",
-      "name": "Brand System",
-      "price": "12,000",
-      "price_ils": "9,800",
-      "timeline_en": "4–6 weeks",
-      "timeline_ar": "4–6 أسابيع",
-      "revisions_en": "2 revision rounds",
-      "revisions_ar": "جولتا تعديل"
+      "id": "monthly-production",
+      "price_jan": "3,800",
+      "price": "6,000"
     },
     {
-      "id": "ecommerce-launch",
-      "name": "E-commerce Launch",
-      "price": "9,500",
-      "price_ils": "7,800",
-      "timeline_en": "5–8 weeks",
-      "timeline_ar": "5–8 أسابيع",
-      "revisions_en": "2 revision rounds",
-      "revisions_ar": "جولتا تعديل"
-    },
-    {
-      "id": "content-production",
-      "name": "Content Production",
-      "price": "quote",
-      "price_ils": "",
-      "timeline_en": "Set per project",
-      "timeline_ar": "تُحدَّد لكل مشروع",
-      "revisions_en": "",
-      "revisions_ar": ""
+      "id": "full-launch",
+      "price_jan": "6,500",
+      "price": "8,500"
     }
   ],
-  "scope": {
-    "products": "40",
-    "shootDays": "1",
-    "filmSeconds": "60",
-    "cuts": "5",
-    "photos": "20"
+  "addons": {
+    "discount": "20",
+    "visit": "300",
+    "referral": "10",
+    "cap": "20"
   },
   "service_from": [
     {

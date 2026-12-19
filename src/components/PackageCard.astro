@@ -1,45 +1,38 @@
 ---
+// One monthly campaign card (19 Dec: the three campaigns replaced the four packages). Used on Home and /packages/.
+// While the founding offer runs: the January 2027 price, the regular price struck next to it, and "from February".
+// After it ends (no places left at build time, or the date has passed in the browser): the regular price only.
 import Icon from './Icon.astro';
-import Tag from './Tag.astro';
-import Button from './Button.astro';
-import SampleTag from './SampleTag.astro';
-import type { Pkg } from '../data/types';
-import { isTodo } from '../data/clients';
 import { tail } from '../data/text';
-import { SAMPLE, isQuote, quoteLabel, quoteNote, ils, curLabel, type PkgSample } from '../data/placeholders';
-// sample: indicative price / timeline / revisions from placeholders.ts (shown with the Sample marker while SAMPLE is true)
-interface Props { cms?: string; pkg: Pkg; popular: string; from: string; price: string; priceNote: string; vat: string; buy: string; delay?: number; sample?: PkgSample; lang?: 'en' | 'ar'; service?: string }
-const { cms, pkg, popular, from, price, priceNote, vat, buy, delay = 0, sample, lang = 'en', service } = Astro.props;
-const amount = SAMPLE && sample ? sample.price : price;
-const quoted = isQuote(sample?.price); // Content Production: quoted per project (Shifaa, 19 Nov)
-const meta = SAMPLE && sample && !quoted ? [sample.timeline[lang], sample.revisions?.[lang]].filter(Boolean) : [];
+import type { Pkg } from '../data/types';
+import { campaignCopy, offerOn } from '../data/packages';
+interface Props { cms?: string; pkg: Pkg; i: number; price: { jan: string; price: string }; lang?: 'en' | 'ar'; id?: string }
+const { cms, pkg, i, price, lang = 'en', id } = Astro.props;
+const cc = campaignCopy[lang];
+const per = `${cc.perMonth} · ${cc.vat}`;
 ---
-<article class={`pkg ${pkg.popular ? 'pkg--popular' : ''}`} data-cms={cms}>
-  <div class="pkg__top"><h3 class="pkg__name">{tail(pkg.name)}</h3>{pkg.popular && <Tag>{popular}</Tag>}</div>
+<article class="pkg" data-cms={cms} id={id}>
+  <p class="pkg__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+  <h3 class="pkg__name">{tail(pkg.name)}</h3>
   <p class="pkg__line">{pkg.line}</p>
   <ul class="pkg__list">
-    {pkg.items.map((i) => <li><span class="tick"><Icon name="tick" /></span><span>{i}</span></li>)}
+    {pkg.items.map((x) => <li><span class="tick"><Icon name="tick" /></span><span>{x}</span></li>)}
   </ul>
+  {pkg.excludes && <p class="pkg__excl"><span class="visually-hidden">{cc.excludesLabel}: </span>{pkg.excludes}</p>}
   <div class="pkg__price">
-    {quoted ? (
-      <>
-        <p class="pkg__amount pkg__amount--quote">{quoteLabel[lang]}</p>
-        <p class="pkg__vat">{quoteNote[lang]}</p>
-      </>
-    ) : (
-      <>
-        <p class="pkg__from"><span data-ils={lang === 'en' ? from.replace('AED', 'ILS') : undefined}>{from}</span>{SAMPLE && sample && <SampleTag lang={lang} />}</p>
-        {isTodo(amount) ? <p class="pkg__amount pkg__amount--todo"><span aria-hidden="true">—</span><span class="visually-hidden">{priceNote}</span></p> : <p class="pkg__amount"><span data-count={amount} data-ils={ils(amount)}>{amount}</span>{lang === 'ar' && <span class="pkg__cur" data-ils={curLabel.ar.ils}>درهم</span>}</p>}
-        <p class="pkg__vat">{isTodo(amount) ? priceNote : vat}</p>
-      </>
+    {offerOn && (
+      <div class="pkg__p pkg__p--offer">
+        <p class="pkg__from">{cc.jan}</p>
+        <p class="pkg__amount"><span>{price.jan}</span> <del class="pkg__was"><span class="visually-hidden">{lang === 'en' ? 'Regular price ' : 'السعر المعتاد '}</span>{price.price}</del></p>
+        <p class="pkg__vat">{per}</p>
+        <p class="pkg__then">{lang === 'en' ? `${price.price} ${cc.cur} ${cc.after}` : `${price.price} ${cc.cur} ${cc.after}`}</p>
+      </div>
     )}
-    {meta.length > 0 && <p class="pkg__meta">{meta.map((m) => <span>{m}</span>)}</p>}
+    <div class={`pkg__p pkg__p--regular ${offerOn ? 'is-after-offer' : ''}`}>
+      <p class="pkg__from">{cc.regular}</p>
+      <p class="pkg__amount"><span>{price.price}</span></p>
+      <p class="pkg__vat">{per}</p>
+    </div>
   </div>
-  <!-- TODO: checkout is out of scope; opens the proposal drawer for now -->
-  {/* 13 Nov (Ahmed "go" on the CEO's recommendation): Buy now goes to the package's checkout everywhere (Home, service pages, packages page). */}
-  {quoted
-    ? <Button variant={pkg.popular ? 'light' : 'secondary'} block arrow data-open-drawer data-service={service ?? pkg.service} data-package={pkg.name}>{lang === 'en' ? 'Get a quote' : 'اطلب عرض سعر'}</Button>
-    : pkg.slug
-    ? <Button variant={pkg.popular ? 'light' : 'secondary'} block arrow href={`/${lang}/checkout/${pkg.slug}/`}>{buy}<span class="visually-hidden">: {pkg.name}</span></Button>
-    : <Button variant={pkg.popular ? 'light' : 'secondary'} block arrow data-open-drawer data-service={service ?? pkg.service} data-package={pkg.name}>{buy}</Button>}
+  <button class="btn btn--secondary btn--block" type="button" data-open-panel data-ask-intent={`order:${i}`} aria-haspopup="dialog">{cc.order}<span class="visually-hidden">: {pkg.name}</span><Icon name="arrow" /></button>
 </article>
