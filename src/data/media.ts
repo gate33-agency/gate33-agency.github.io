@@ -8,7 +8,7 @@ export const images = {
   cyrinPlate: img('cyrin/p07', 'Sushi plated in the shape of the Cyrin C', 'طبق سوشي مقدّم على هيئة حرف C من هوية سيرين'),
   zakharefFlagBlue: img('zakharef/p15', 'Zakharef pattern flag on the brand blue', 'علم بنمط زخارف على الأزرق الخاص بالهوية', 1700, 1214),
   pointAr: img('video/the-point-ar-poster', 'The Point Arabic logo animation, final frame', 'الإطار الأخير من حركة شعار نقطة بالعربية', 1280, 720, [800, 1280]),
-  hero: img('video/hero-poster', 'Production reel: coffee roasting, olives and pastry', 'مقتطفات إنتاج: تحميص القهوة والزيتون والحلويات', 1280, 720, [800, 1280]),
+  hero: img('video/hero-film-poster', 'Campaign film: fashion, fragrance and lifestyle shoots by the team', 'فيلم من حملات الفريق: الأزياء والعطور وأسلوب الحياة', 1280, 720, [800, 1280]),
   cyrinInterior: img('cyrin/p01', 'Cyrin restaurant interior with the navy brand palette', 'المساحة الداخلية لمطعم سيرين بألوان الهوية الكحلية'),
   cyrinBag: img('cyrin/p12', 'Cyrin shopping bag mockup', 'تصميم حقيبة تسوق لعلامة سيرين'),
   cyrinBook: img('cyrin/p13', 'Cyrin embossed menu book on a stone table', 'قائمة طعام سيرين بطباعة بارزة'),
@@ -27,7 +27,7 @@ export const videos = {
   coffee: { src: '/video/coffee-film.mp4', loop: '/video/coffee-loop.mp4' },
   pointEn: { src: '/video/the-point-en.mp4' },
   pointAr: { src: '/video/the-point-ar.mp4' },
-  hero: { desktop: '/video/hero/hero-reel-1280.mp4', mobile: '/video/hero/hero-reel-mobile.mp4', poster: '/video/hero/hero-reel-poster.jpg' },
+  hero: { desktop: '/video/hero/hero-film-1280.mp4', mobile: '/video/hero/hero-film-mobile.mp4', poster: '/video/hero/hero-film-poster.jpg' },
 };
 
 export const logoArchive: { slug: string; name: { en: string; ar: string }; w: number }[] = [
