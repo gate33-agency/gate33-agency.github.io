@@ -27,7 +27,7 @@ export const videos = {
   coffee: { src: '/video/coffee-film.mp4', loop: '/video/coffee-loop.mp4' },
   pointEn: { src: '/video/the-point-en.mp4' },
   pointAr: { src: '/video/the-point-ar.mp4' },
-  hero: { desktop: '/video/hero/hero-film-1280.mp4', mobile: '/video/hero/hero-film-mobile.mp4', poster: '/video/hero/hero-film-poster.jpg' },
+  hero: { desktop: '/video/hero/hero-film-1280.mp4', mobile: '/video/hero/hero-film-mobile-540.mp4', poster: '/video/hero/hero-film-poster.jpg' },
 };
 
 export const logoArchive: { slug: string; name: { en: string; ar: string }; w: number }[] = [
