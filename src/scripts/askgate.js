@@ -1,7 +1,9 @@
 // Ask Gate (Stage 3.6): launcher that emerges on scroll, a chat window that grows out of it, typing + streamed mock replies.
 // Copy and facts arrive as JSON from src/data/askgate.ts (#ag-data). Motion: GSAP (shared chunk with the motion system).
-// Reduced motion: no bubble morph, no streaming, instant text. No network calls anywhere in this file.
+// Reduced motion: no bubble morph, no streaming, instant text. Typed questions go to the AI through the site API once it
+// is set (site-api.js); chips, and any failure, use the built-in replies below.
 import { gsap } from 'gsap';
+import { askAI } from './site-api.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -251,8 +253,23 @@ function init() {
   // Swap this one function for the Cloudflare Worker (Claude API) call later. It must resolve to
   // { text, attach?, intent? } where attach is one of: {kind:'services'} {kind:'service', i} {kind:'package', i, others}
   // {kind:'work', film} {kind:'routes', only?}. Typing dots, streaming, cards and accessibility stay as they are.
+  const history = []; // typed questions and the AI's answers, for follow-up questions
   async function getReply(question, intent) {
-    return mockReply(question, intent);
+    if (intent) { history.push({ role: 'user', content: question }); return mockReply(question, intent); }
+    history.push({ role: 'user', content: question });
+    const ai = await askAI(history.slice(-10));
+    if (!ai) return mockReply(question, intent);
+    history.push({ role: 'assistant', content: ai.text });
+    return { text: ai.text, attach: cardFor(ai.card) };
+  }
+  function cardFor(card) {
+    if (!card) return null;
+    if (card === 'services') return { kind: 'services' };
+    if (card === 'work') return { kind: 'work' };
+    if (card === 'routes') return { kind: 'routes' };
+    if (card.startsWith('service:')) { const i = D.services.findIndex((x) => x.slug === card.slice(8)); return i < 0 ? null : { kind: 'service', i }; }
+    if (card.startsWith('campaign:')) { const i = +card.slice(9); return D.packages[i] ? { kind: 'package', i, others: true } : null; }
+    return null;
   }
 
   const norm = (s) => s.toLowerCase().replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');

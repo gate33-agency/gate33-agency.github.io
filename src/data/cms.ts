@@ -2,3 +2,9 @@
 // Set it here once the Worker is deployed (cms-worker/README.md). While empty, /login/ says the dashboard is not
 // connected yet and no page loads the editor. PUBLIC_CMS_API overrides it for local tests.
 export const CMS_API: string = import.meta.env.PUBLIC_CMS_API || '';
+
+// Site API (site-api/ Worker): sends the forms to the team by email and gives Ask Gate its AI replies.
+// While empty, the forms stay in preview (nothing is sent; the Academy form opens WhatsApp) and Ask Gate uses its
+// built-in replies. PUBLIC_SITE_API / PUBLIC_TURNSTILE_SITE_KEY override them for local tests.
+export const SITE_API: string = import.meta.env.PUBLIC_SITE_API || '';
+export const TURNSTILE_KEY: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';

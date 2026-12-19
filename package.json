@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-samples.mjs && astro build",
+    "build": "node scripts/check-samples.mjs && astro build && node scripts/build-askgate-kb.mjs",
     "preview": "astro preview",
     "assets": "node scripts/build-assets.mjs",
     "logos": "node scripts/build-client-logos.mjs",
@@ -23,6 +23,7 @@
     "sharp": "^0.35.5"
   },
   "devDependencies": {
+    "node-html-parser": "^6.1.13",
     "playwright": "^1.65.0",
     "wawoff2": "^2.0.1"
   }

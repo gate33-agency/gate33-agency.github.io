@@ -17,6 +17,9 @@ const d = c.drawer;
 const lang = c.lang;
 const ui = pagesCopy(lang).ui;
 const id = (i: number) => `pq-${i + 1}`;
+import FormGuard from './FormGuard.astro';
+import { formCopy } from '../data/forms';
+const fc = formCopy[lang];
 ---
 <div class="scrim" data-scrim></div>
 <aside class="sheet" id="proposal-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" data-sheet="drawer" tabindex="-1">
@@ -24,7 +27,7 @@ const id = (i: number) => `pq-${i + 1}`;
     <div><h2 class="sheet__title" id="drawer-title">{d.title}</h2><p class="sheet__sub">{d.line}</p></div>
     <button class="sheet__close" type="button" data-close aria-label={d.close}><Icon name="close" /></button>
   </div>
-  <form class="drawer-form" data-proposal-form novalidate data-lenis-prevent>
+  <form class="drawer-form" data-proposal-form novalidate data-lenis-prevent data-sending={fc.sending} data-sent={fc.proposalSent} data-fail={fc.fail} data-missing={fc.missing}>
     <!-- Package triggers (data-package) fill this in (ui.js); hidden otherwise -->
     <input type="hidden" name="package" value="" data-package-input />
     <p class="drawer-pkg" data-package-note hidden><span>{lang === 'en' ? 'Campaign' : 'الحملة'}</span><strong data-package-name></strong></p>
@@ -58,7 +61,7 @@ const id = (i: number) => `pq-${i + 1}`;
       const type = q.type === 'url' ? 'url' : q.type === 'number' ? 'number' : q.type === 'date' ? 'date' : 'text';
       return <label class="field">{q.label}<input name={id(i)} type={type} inputmode={type === 'number' ? 'numeric' : undefined} dir={type === 'url' ? 'ltr' : undefined} /></label>;
     })}
-    <!-- TODO(security): Cloudflare Turnstile widget + POST to a Cloudflare Worker. No endpoint in Phase 1. -->
+    <FormGuard />
     <p class="sheet-consent">{sheetConsent[c.lang].a}<a href={`/${c.lang}/privacy/`}>{sheetConsent[c.lang].link}</a>{sheetConsent[c.lang].b}</p>
     <p class="todo-note">{d.todo}</p>
     <Button variant="primary" type="submit" arrow>{d.submit}</Button>

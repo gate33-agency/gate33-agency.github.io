@@ -1,7 +1,8 @@
-// Contact form (Stage 5-3). Same validation pattern as the checkout (checkout.js): inline errors with aria-invalid +
-// aria-describedby, a short alert naming how many fields need attention, focus on the first one. NOTHING is sent or
-// stored: there is no action, no fetch, and the data never leaves the page. A valid form shows the inline
-// "Preview: messages are not sent yet" confirmation. The button ships as type="button", so without JS nothing submits.
+// Contact form: inline errors with aria-invalid + aria-describedby, a short alert naming how many fields need attention,
+// focus on the first one. Once the site API is set (site-api.js) a valid form is emailed to the team and the "sent"
+// confirmation shows; until then nothing leaves the page and the preview confirmation shows.
+// The button ships as type="button", so without JS nothing submits.
+import { API, sendForm, answers, prepare } from './site-api.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -12,6 +13,7 @@ if (form) {
   const status = $('[data-ct-status]', form);
   const done = $('[data-ct-done]', form);
   submit.type = 'submit';
+  form.addEventListener('focusin', () => prepare(form), { once: true });
   form.noValidate = true;
   let tried = false;
 
@@ -57,11 +59,18 @@ if (form) {
     summary.hidden = true; summary.textContent = '';
     status.textContent = submit.dataset.working || '';
     submit.disabled = true; submit.setAttribute('aria-busy', 'true');
-    setTimeout(() => {
-      status.textContent = '';
+    if (!API) {
+      setTimeout(() => { status.textContent = ''; submit.disabled = false; submit.removeAttribute('aria-busy'); done.hidden = false; done.focus(); }, 350);
+      return;
+    }
+    const v = (n) => (form.elements[n] ? form.elements[n].value.trim() : '');
+    sendForm('contact', form, { name: v('name'), email: v('email'), phone: v('phone') }, answers(form, ['name', 'email', 'phone', 'consent'])).then((ok) => {
       submit.disabled = false; submit.removeAttribute('aria-busy');
-      done.hidden = false;
-      done.focus();
-    }, 350);
+      if (!ok) { status.textContent = form.dataset.fail; return; }
+      status.textContent = '';
+      $('.ct-done__title', done).textContent = form.dataset.sentTitle;
+      $('.ct-done__line', done).textContent = form.dataset.sentLine;
+      form.reset(); done.hidden = false; done.focus();
+    });
   });
 }

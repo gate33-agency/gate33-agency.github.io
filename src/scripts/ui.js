@@ -1,4 +1,5 @@
 // Small vanilla JS: reveals, video-on-tap, drawers (focus trap, Esc). Ask Gate lives in askgate.js. No third-party code.
+import { API, sendForm, answers, prepare } from './site-api.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lang = document.documentElement.lang;
@@ -137,11 +138,23 @@ document.addEventListener('keydown', (e) => {
 // Ask Gate opening closes any open sheet
 document.addEventListener('g33:ag-open', () => close(false));
 
-// Proposal form is an inert shell in Phase 1
-$('[data-proposal-form]').addEventListener('submit', (e) => {
-  e.preventDefault();
-  $('[data-form-status]').textContent = lang === 'ar' ? 'النموذج غير مفعَّل في نسخة المعاينة، ولم يُرسَل أي شيء.' : 'This form is not connected in the preview. Nothing was sent.';
-});
+// Proposal form: emailed to the team once the site API is set (site-api.js); until then an inert preview.
+{
+  const pf = $('[data-proposal-form]'); const st = $('[data-form-status]');
+  pf.addEventListener('focusin', () => prepare(pf), { once: true });
+  pf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!API) { st.textContent = lang === 'ar' ? 'النموذج غير مفعَّل في نسخة المعاينة، ولم يُرسَل أي شيء.' : 'This form is not connected in the preview. Nothing was sent.'; return; }
+    const name = pf.elements.name.value.trim(), email = pf.elements.email.value.trim();
+    if (name.length < 2 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email)) { st.textContent = pf.dataset.missing; (name.length < 2 ? pf.elements.name : pf.elements.email).focus(); return; }
+    const btn = pf.querySelector('[type="submit"]'); btn.disabled = true; st.textContent = pf.dataset.sending;
+    const pkg = pf.elements.package.value.trim();
+    const fields = answers(pf, ['name', 'email']); if (pkg) fields.unshift([lang === 'ar' ? 'الحملة' : 'Campaign', pkg]);
+    const ok = await sendForm('proposal', pf, { name, email }, fields);
+    btn.disabled = false; st.textContent = ok ? pf.dataset.sent : pf.dataset.fail;
+    if (ok) pf.reset();
+  });
+}
 
 // FAQ accordion (service pages): button[aria-expanded] + region. One open at a time; height eases open in CSS (grid rows).
 // Without JS (no .faq--js) every answer stays visible.

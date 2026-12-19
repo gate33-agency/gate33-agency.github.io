@@ -1,0 +1,6 @@
+---
+// Spam guards for a form that the site API sends: a hidden "website" field people never see or fill in, and the box
+// where Cloudflare Turnstile renders its check (only when the site API is set; see src/scripts/site-api.js).
+---
+<div class="form-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+<div class="form-ts" data-ts></div>

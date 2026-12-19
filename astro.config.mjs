@@ -5,7 +5,8 @@ export default defineConfig({
   site: 'https://gate-33.com',
   output: 'static',
   trailingSlash: 'always',
-  redirects: { '/': '/en/' },
+  // Old checkout pages (removed 19 Dec) send visitors to the campaigns page; on Cloudflare Pages public/_redirects makes them 301s.
+  redirects: { '/': '/en/', '/en/checkout/brand-starter': '/en/packages/', '/en/checkout/brand-system': '/en/packages/', '/en/checkout/ecommerce-launch': '/en/packages/', '/en/checkout/content-production': '/en/packages/', '/en/checkout/success': '/en/packages/', '/en/checkout/failed': '/en/packages/', '/ar/checkout/brand-starter': '/ar/packages/', '/ar/checkout/brand-system': '/ar/packages/', '/ar/checkout/ecommerce-launch': '/ar/packages/', '/ar/checkout/content-production': '/ar/packages/', '/ar/checkout/success': '/ar/packages/', '/ar/checkout/failed': '/ar/packages/' },
   build: { inlineStylesheets: 'never' }, // keeps the CSP free of 'unsafe-inline'
   vite: { build: { assetsInlineLimit: 0 } },
 });

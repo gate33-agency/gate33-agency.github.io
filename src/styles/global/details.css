@@ -1,0 +1,85 @@
+/* Later refinements: rounded controls, line breaks, performance layers, brand touches, form guards. */
+/* Ahmed 9 Nov: rounded controls everywhere (small radius links them to the 16px cards) */
+.ag-composer, .ag-send, .ag-routes a, .ag-actions a, .ag-mini-chips > *, .ag-pkg__badge, .lang-switch, .menu-btn, .filter-btn { border-radius: var(--radius-sm); }
+.ag-send { border-radius: 6px; }
+
+/* Ahmed 9 Nov: clean line breaks — no dangling short words at line ends (EN + AR). */
+h1, h2, h3, h4, .display, .h2, .h3, .h4, .hero__title, .cta__title, .work-card__title, .pkg__name { text-wrap: balance; }
+p, li, .lede, .statement, figcaption { text-wrap: pretty; }
+
+/* Scroll performance (Ahmed 10 Nov, Mac): keep the moving work stage and its frames on their own compositor layers while pinned. */
+.work-sec.is-pinned [data-works] { will-change: transform; }
+.work-sec.is-pinned .work__frame { transform: translateZ(0); backface-visibility: hidden; }
+.work-sec.is-pinned .work__frame img { will-change: transform; }
+
+/* Hero (12 Nov, Ahmed): full-bleed reel, no side leaves, no rounded corners. The gate entry opens the site instead. */
+
+/* Home selected work (12 Nov): frame "gate" leaves, added by sections.js on desktop only. Same lavender as the page. */
+.work__leaf { position: absolute; inset-block: -1px; width: calc(50% + 1px); z-index: 2; background: var(--lavender); pointer-events: none; will-change: transform; }
+.work__leaf--l { left: -1px; }
+.work__leaf--r { right: -1px; }
+.work__frame:has(> .work__leaf) { background: transparent; }
+/* Final 2: any in-page target clears the sticky header when reached by an anchor link */
+:target { scroll-margin-top: calc(var(--header-h) + 24px); }
+
+/* boot.js: held invisible for a moment inside a framed preview while the page is placed at the top (13 Nov). */
+html.g33-placing body { visibility: hidden; }
+
+
+
+/* QA 15 Nov: service cards share their rows (subgrid): names, promises, lists and "Explore" line up across a row. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 600px) {
+    .svcs { grid-auto-rows: auto auto 1fr auto; }
+    .svcs > li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+    .svcs > li > .svc { grid-row: span 4; }
+    .svcs > li > .svc:not(.svc--ask) { display: grid; grid-template-rows: subgrid; row-gap: 0; }
+  }
+}
+
+/* 19 Nov (Shifaa): packages quoted per project show words in the price slot. */
+.pkg__amount--quote { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+
+
+/* Brand touches (Ahmed, 16 Dec): small details taken from the logo's two pieces — the bar and the slanted block */
+:root{
+  --blk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220.8 214.2'%3E%3Cpath d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3C/svg%3E");
+  --blk2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 214.2'%3E%3Cpath d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3Cpath transform='translate(239 0)' d='M90.7 214.2H0v-88L130.1 0h90.7v88z'/%3E%3C/svg%3E");
+}
+
+/* 1. Overline: a small slanted block before every section label */
+.overline{display:inline-flex;align-items:center;gap:10px}
+.overline::before{content:'';width:11px;height:11px;background:var(--purple);-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat;flex:none}
+[dir='rtl'] .overline::before{transform:scaleX(-1)}
+
+/* 2. Header: hover/active marker is the logo's bar, not a thin underline */
+/* 19 Dec (Ahmed): a thin lavender line the full width of the word, drawn from the reading start on hover; stays under the current page */
+.header__nav a::after{inset-inline:0;bottom:10px;width:auto;height:1.5px;background:var(--purple);border-radius:0;transform:scaleX(0);transform-origin:left center;transition:transform 420ms var(--ease-gate)}
+[dir='rtl'] .header__nav a::after{transform-origin:right center}
+.header__nav a:hover::after,.header__nav a[aria-current]::after,[dir='rtl'] .header__nav a:hover::after,[dir='rtl'] .header__nav a[aria-current]::after{transform:scaleX(1)}
+
+/* 3. Quote mark = two slanted blocks (the 33 already reads like a quote mark) */
+.quote__mark{font-size:0!important;display:block;width:46px;height:22px;background:var(--purple);-webkit-mask:var(--blk2) left/contain no-repeat;mask:var(--blk2) left/contain no-repeat}
+
+/* 4. Numbers: the bar under each figure */
+.num__value{position:relative;padding-bottom:16px}
+.num__value::after{content:'';position:absolute;inset-inline-start:0;bottom:0;width:22px;height:8px;background:var(--purple)}
+
+/* 5. "Not sure where to start?" card: one big block, tone on tone, cropped by the card */
+.svc--ask{position:relative;overflow:hidden;isolation:isolate}
+.svc--ask::after{content:'';position:absolute;z-index:-1;width:260px;height:252px;inset-inline-end:-70px;bottom:-60px;background:#6568aa;-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat}
+
+
+/* 6. Background: final CTA — one huge block, dark on dark, cropped at the edge */
+.cta-sec{position:relative;overflow:hidden}
+.cta-sec::before{content:'';position:absolute;inset-inline-end:-160px;top:-80px;width:760px;height:737px;background:#191919;-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat;pointer-events:none}
+.cta-sec > *{position:relative}
+[dir='rtl'] .quote__mark,[dir='rtl'] .svc--ask::after,[dir='rtl'] .cta-sec::before{transform:scaleX(-1)}
+
+/* Form spam guards (FormGuard.astro): the honeypot stays out of sight and out of reach; the Turnstile box takes no space until it needs the visitor. */
+.form-hp { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-ts:empty { display: none; }
+.form-ts { margin-block: 8px; }
+/* Once the site API is connected, the drawer's "not connected" note goes. */
+html[data-site-api] .todo-note { display: none; }
+

@@ -11,7 +11,7 @@ import '../styles/contact.css';
 import '../styles/academy.css';
 import '../styles/legal.css';
 import GateEntry from '../components/GateEntry.astro';
-import { CMS_API } from '../data/cms';
+import { CMS_API, SITE_API, TURNSTILE_KEY } from '../data/cms';
 import { OFFER_ENDS } from '../data/packages';
 import type { Lang } from '../data/types';
 // path: the page path after /<lang>/ (e.g. 'services/' or 'services/creative-production/'); same path in both languages.
@@ -28,7 +28,7 @@ const ogImage = ogImg.src;
 const preload = lang === 'ar' ? ['readexpro-regular', 'readexpro-bold'] : ['montserrat-regular', 'montserrat-bold'];
 ---
 <!doctype html>
-<html lang={lang} dir={dir}>
+<html lang={lang} dir={dir} data-offer-ends={OFFER_ENDS} data-cms-api={CMS_API || undefined} data-site-api={SITE_API || undefined} data-ts-key={(SITE_API && TURNSTILE_KEY) || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -57,14 +57,6 @@ const preload = lang === 'ar' ? ['readexpro-regular', 'readexpro-bold'] : ['mont
     </>)}
     {preload.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
     <script is:inline src="/boot.js"></script>
-    <script is:inline define:vars={{ ends: OFFER_ENDS }}>
-      // The founding offer ends on its date even without a rebuild: the strip and the January prices hide (global.css).
-      try { if (Date.now() > Date.parse(ends)) document.documentElement.classList.add('offer-ended'); } catch (e) {}
-    </script>
-    {CMS_API && <script is:inline define:vars={{ api: CMS_API }}>
-      // Edit mode: only for a signed-in editor (session saved by /login/). Visitors load nothing.
-      try { var g = JSON.parse(localStorage.getItem('g33cms') || 'null'); if (g && g.exp > Date.now()) { window.G33_CMS_API = api; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/edit/edit.css'; document.head.appendChild(l); var s = document.createElement('script'); s.src = '/edit/edit.js'; document.head.appendChild(s); } } catch (e) {}
-    </script>}
     <slot name="head" />
   </head>
   <body id="top">
@@ -72,8 +64,7 @@ const preload = lang === 'ar' ? ['readexpro-regular', 'readexpro-bold'] : ['mont
     <GateEntry />
     <script>import '../scripts/ui.js';</script>
     <script>import '../scripts/motion/index.js';</script>
-    <!-- Currency by location (Shifaa Q15, Ahmed 19 Nov): built in AED; visitors whose time zone is Israel's see ILS.
-         ?cur=ils / ?cur=aed overrides (testing). Runs before the deferred modules, so count-ups use the swapped value. -->
-    <script is:inline>(function(){try{var q=(new URLSearchParams(location.search).get('cur')||'').toLowerCase();var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'';var on=q!=='aed';if(!on)return;document.documentElement.dataset.cur='ILS';document.querySelectorAll('[data-ils]').forEach(function(e){var v=e.getAttribute('data-ils');if(!v)return;e.textContent=v;if(e.hasAttribute('data-count'))e.setAttribute('data-count',v);});}catch(e){}})();</script>
+    <!-- Shekel prices for every visitor (Ahmed 19 Dec); ?cur=aed shows AED for checks. Runs before the deferred modules, so count-ups use the swapped value. -->
+    <script is:inline src="/cur.js"></script>
   </body>
 </html>

@@ -12,7 +12,7 @@ const t = data.t;
 const icon = '/images/logo/gate33-icon-purple.svg';
 ---
 <div class="ag" data-ag>
-  <script type="application/json" id="ag-data" set:html={JSON.stringify(data)} />
+  <script type="application/json" id="ag-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
   <button class="ag-teaser" type="button" data-ag-teaser hidden tabindex="-1">{t.teaser}</button>
   <button class="ag-launcher" type="button" data-ag-launcher aria-haspopup="dialog" aria-expanded="false" aria-controls="ag-panel" aria-label={t.launcher} data-label-open={t.launcher} data-label-close={t.closeLauncher}>
     <span class="ag-launcher__icon"><img src={icon} alt="" width="28" height="29" /></span>

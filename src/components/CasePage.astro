@@ -69,7 +69,7 @@ const ld = JSON.stringify({
   ],
 }).replace(/</g, '\\u003c');
 ---
-<BaseLayout lang={lang} title={raw(k.meta.title)} description={raw(k.meta.description)} path={path} ogImage={{ src: `/images/${k.cover.base}-1200.webp`, w: 1200, h: Math.round((1200 * k.cover.h) / k.cover.w), alt: raw(k.cover.alt) }}>
+<BaseLayout lang={lang} title={raw(k.meta.title)} description={raw(k.meta.description)} path={path} ogImage={{ src: `/share/work-${k.slug}.jpg`, w: 1200, h: 630, alt: raw(k.cover.alt) }}>
   <script type="application/ld+json" set:html={ld} slot="head" />
   <a class="skip" href="#main">{c.ui.skip}</a>
   <Header c={c} other={other} ink />

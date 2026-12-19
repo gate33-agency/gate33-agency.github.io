@@ -21,6 +21,10 @@ const x = academyPage(lang);
 const ui = pagesCopy(lang).ui;
 const other = lang === 'en' ? '/ar/academy/' : '/en/academy/';
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
+import FormGuard from './FormGuard.astro';
+import { formCopy } from '../data/forms';
+import { SITE_API } from '../data/cms';
+const fc = formCopy[lang];
 ---
 <BaseLayout lang={lang} title={x.meta.title} description={x.meta.description} path="academy/">
   <a class="skip" href="#main">{c.ui.skip}</a>
@@ -75,7 +79,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
 
     <section class="section ac-reg-sec" id="register" aria-labelledby="ac-reg-title">
       <div class="container">
-        <form class="ac-reg" data-ac-form data-wa={contact.whatsapp.url} data-head={x.msgHead} novalidate>
+        <form class="ac-reg" data-ac-form data-sending={fc.sending} data-sent={fc.academySent} data-fail={fc.fail} data-wa={contact.whatsapp.url} data-head={x.msgHead} novalidate>
           <div class="ac-reg__head">
             <p class="overline">{x.formOver}</p>
             <h2 class="h2" id="ac-reg-title">{x.formTitle}</h2>
@@ -120,9 +124,11 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
               <textarea id="ac-note" name="note" rows="3"></textarea>
             </div>
           </div>
+          <FormGuard />
           <div class="ac-reg__send">
-            <button class="btn btn--primary" type="submit">{x.send}<Icon name="arrow" /></button>
-            <p class="ac-reg__note">{x.sendNote}</p>
+            <button class="btn btn--primary" type="submit">{SITE_API ? fc.academySend : x.send}<Icon name="arrow" /></button>
+            <p class="ac-reg__note">{SITE_API ? fc.academyNote : x.sendNote}</p>
+            <p class="ac-reg__status" role="status" data-ac-status></p>
           </div>
         </form>
       </div>
@@ -132,12 +138,14 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
   <AskGate c={c} />
   <Drawer c={c} />
   <script>
+    import { API, sendForm, answers, prepare } from '../scripts/site-api.js';
     const form = document.querySelector('[data-ac-form]') as HTMLFormElement | null;
     if (form) {
       const course = form.querySelector('#ac-course') as HTMLSelectElement;
       const org = [...form.querySelectorAll('[data-org]')] as HTMLElement[];
       const sync = () => org.forEach((o) => { o.hidden = course.value !== 'organisations'; });
       course.addEventListener('change', sync);
+      form.addEventListener('focusin', () => prepare(form), { once: true });
       // "Register" on a course picks that course in the form
       document.querySelectorAll('[data-course]').forEach((a) => a.addEventListener('click', () => { course.value = (a as HTMLElement).dataset.course || ''; sync(); }));
       const setErr = (el: HTMLInputElement | HTMLSelectElement, on: boolean) => {
@@ -152,12 +160,20 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
         req.forEach((el) => { const bad = !el.value.trim(); setErr(el, bad); if (bad && !first) first = el; });
         if (first) { (first as HTMLElement).focus(); return; }
         const label = course.options[course.selectedIndex].text;
-        const lines = [form.dataset.head, '', label, ...[...form.querySelectorAll('label')].map((l) => {
-          const f = form.querySelector('#' + l.htmlFor) as HTMLInputElement | null;
+        const lines = [form.dataset.head, '', label, ...[...form.querySelectorAll('label[for]')].map((l) => {
+          const f = form.querySelector('#' + (l as HTMLLabelElement).htmlFor) as HTMLInputElement | null;
           if (!f || f === course || !f.value.trim() || (f.closest('[data-org]') as HTMLElement | null)?.hidden) return '';
           return `${l.childNodes[0].textContent!.trim()}: ${f.value.trim()}`;
         }).filter(Boolean)];
-        window.open(`${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+        if (!API) { window.open(`${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener'); return; }
+        // Site API set: the registration is emailed to the team.
+        const st = form.querySelector('[data-ac-status]') as HTMLElement; const btn = form.querySelector('[type="submit"]') as HTMLButtonElement;
+        const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value || '').trim();
+        btn.disabled = true; st.textContent = form.dataset.sending || '';
+        sendForm('academy', form, { name: v('name'), email: v('email'), phone: v('phone') }, answers(form, ['name', 'email', 'phone'])).then((ok: boolean) => {
+          btn.disabled = false; st.textContent = (ok ? form.dataset.sent : form.dataset.fail) || '';
+          if (ok) { form.reset(); sync(); }
+        });
       });
     }
   </script>

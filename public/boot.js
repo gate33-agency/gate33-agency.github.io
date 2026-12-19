@@ -37,3 +37,18 @@
     if (!d.classList.contains('motion-on')) { d.classList.remove('motion-intro'); d.classList.remove('reveal-ready'); }
   }, 2500);
 })();
+// Founding offer: ends on its date even without a rebuild (the strip and the January prices hide via global.css).
+// Edit mode: loaded only for a signed-in editor (session saved by /login/) and only when the build has an API (data-cms-api). Visitors load nothing.
+(function () {
+  var d = document.documentElement;
+  try { var ends = d.getAttribute('data-offer-ends'); if (ends && Date.now() > Date.parse(ends)) d.classList.add('offer-ended'); } catch (e) {}
+  try {
+    var api = d.getAttribute('data-cms-api'); if (!api) return;
+    var g = JSON.parse(localStorage.getItem('g33cms') || 'null');
+    if (g && g.exp > Date.now()) {
+      window.G33_CMS_API = api;
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/edit/edit.css'; document.head.appendChild(l);
+      var s = document.createElement('script'); s.src = '/edit/edit.js'; document.head.appendChild(s);
+    }
+  } catch (e) {}
+})();

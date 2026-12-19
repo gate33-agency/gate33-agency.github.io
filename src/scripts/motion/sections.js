@@ -17,6 +17,9 @@ export function statementFill(gsap, SplitText) {
   const el = document.querySelector('[data-fill]');
   if (!el || passed(el)) return;
   const split = SplitText.create(el, { type: 'words', wordsClass: 'g-word', aria: 'auto' });
+  // A <p> may not carry aria-label: screen readers get the sentence from a hidden copy instead (the words stay aria-hidden).
+  const said = el.getAttribute('aria-label');
+  if (said) { el.removeAttribute('aria-label'); const sr = document.createElement('span'); sr.className = 'visually-hidden'; sr.textContent = said; el.append(sr); }
   gsap.fromTo(split.words, { opacity: 0.18 }, { opacity: 1, ease: 'none', stagger: 0.12,
     scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 42%', scrub: scrubLag() } });
 }
