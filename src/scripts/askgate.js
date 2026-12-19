@@ -154,9 +154,12 @@ function init() {
     e.preventDefault(); open(b, b.dataset.askIntent);
   });
   // Click outside the window closes it (the page behind is inert, so the click lands on <body>).
-  // Mobile full-screen only: a tap outside closes it. On desktop the page stays usable, so clicks outside don't close Gate.
+  // 19 Dec (Ahmed): on every screen size, a click or tap anywhere outside the window closes it (no need to reach the ×).
+  // Another "Ask Gate" button is the exception: it keeps the window open and passes its question in.
   document.addEventListener('pointerdown', (e) => {
-    if (isOpen && modal && !shape.contains(e.target) && !launcher.contains(e.target)) close();
+    if (!isOpen || shape.contains(e.target) || launcher.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('[data-open-panel], .g33e-bar, .g33e-panel')) return;
+    close();
   });
   // A route inside the window opens the proposal drawer: ui.js tells us, we step aside without animation.
   document.addEventListener('g33:sheet', () => close(false, true));
