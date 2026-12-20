@@ -241,6 +241,9 @@
       var p = parseKey(el.getAttribute('data-cms')); openItem(p[0], p[1], e.target);
     }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) closePanel(); });
+    // Keep Ask Gate above the bar (the bar wraps to two rows on phones).
+    var lift = function () { var r = bar.getBoundingClientRect(); document.documentElement.style.setProperty('--g33e-lift', Math.round(innerHeight - r.top + 20) + 'px'); };
+    lift(); addEventListener('resize', lift);
     window.addEventListener('beforeunload', function () { if (state.data && countChanges()) store.set(DRAFT, { head: state.data.head, files: changedFiles() }); });
   }
   function setStatus(t, kind) { statusEl.textContent = t; statusEl.className = 'g33e-status' + (kind ? ' is-' + kind : ''); }

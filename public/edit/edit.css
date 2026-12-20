@@ -74,3 +74,10 @@
   .g33e-open .g33e-bar { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .g33e-panel { transition: none; } }
+
+/* Ask Gate sits above the edit bar while editing (lift = bar height + gap, set by edit.js) */
+.g33-edit { --g33e-lift: 96px; }
+.g33-edit .ag-launcher, .g33-edit .ag-panel { bottom: calc(var(--ag-edge) + var(--g33e-lift)); }
+.g33-edit .ag-teaser { bottom: calc(var(--ag-edge) + var(--ag-size) / 2 - 22px + var(--g33e-lift)); }
+.g33-edit .ag-panel { max-height: calc(100dvh - 2 * var(--ag-edge) - var(--g33e-lift)); }
+.g33-edit.g33e-viewing { --g33e-lift: 0px; }

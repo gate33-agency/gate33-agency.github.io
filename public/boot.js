@@ -47,8 +47,8 @@
     var g = JSON.parse(localStorage.getItem('g33cms') || 'null');
     if (g && g.exp > Date.now()) {
       window.G33_CMS_API = api;
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/edit/edit.css'; document.head.appendChild(l);
-      var s = document.createElement('script'); s.src = '/edit/edit.js'; document.head.appendChild(s);
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/edit/edit.css?v=4'; document.head.appendChild(l);
+      var s = document.createElement('script'); s.src = '/edit/edit.js?v=4'; document.head.appendChild(s);
     }
   } catch (e) {}
 })();
