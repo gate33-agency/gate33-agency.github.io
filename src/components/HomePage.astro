@@ -19,6 +19,7 @@ import Testimonial from './Testimonial.astro';
 import { SAMPLE, cmsPkg } from '../data/placeholders';
 import { campaignPrices, campaignCopy } from '../data/packages';
 import contactData from '../content/cms/contact.json';
+import { SITE, ORG_ID, WEBSITE_ID, ld } from '../data/seo';
 interface Props { c: HomeCopy }
 const { c } = Astro.props;
 const lang = c.lang;
@@ -32,13 +33,15 @@ const logoSize = (w: number, h: number) => {
   return { w: Math.round(dw), h: Math.round(dh) };
 };
 // Search engines and AI tools: who Gate33 is (schema.org Organization), from the same contact data the site shows.
-const orgLd = JSON.stringify({
-  '@context': 'https://schema.org', '@type': 'Organization', name: 'Gate33', alternateName: 'Gate 33',
-  url: 'https://gate33.net/', logo: 'https://gate33.net/images/logo/gate33-icon-purple.svg', foundingDate: '2016',
-  description: c.meta.description, email: contactData.email, telephone: contactData.phone_tel,
-  sameAs: [contactData.instagram_url], areaServed: [{ '@type': 'Country', name: 'Israel' }, { '@type': 'Country', name: 'United Arab Emirates' }, { '@type': 'Place', name: 'GCC' }],
-  knowsLanguage: ['ar', 'en'],
-}).replace(/</g, '\\u003c');
+const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
+  { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, name: 'Gate33', alternateName: ['Gate 33', 'Gate33 Agency', 'جيت 33'],
+    url: `${SITE}/`, logo: `${SITE}/images/logo/gate33-icon-purple.svg`, image: `${SITE}/share/gate33-share-en.jpg`, foundingDate: '2016',
+    description: c.meta.description, email: contactData.email, telephone: contactData.phone_tel,
+    sameAs: [contactData.instagram_url], knowsLanguage: ['ar', 'en'],
+    areaServed: [{ '@type': 'Country', name: 'Israel' }, { '@type': 'Country', name: 'United Arab Emirates' }, { '@type': 'Place', name: 'Gulf Cooperation Council (GCC)' }],
+    contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: contactData.email, telephone: contactData.phone_tel, availableLanguage: ['Arabic', 'English', 'Hebrew'] } },
+  { '@type': 'WebSite', '@id': WEBSITE_ID, url: `${SITE}/`, name: 'Gate33', inLanguage: ['en', 'ar'], publisher: { '@id': ORG_ID } },
+] });
 ---
 <BaseLayout lang={lang} title={c.meta.title} description={c.meta.description}>
   <script type="application/ld+json" set:html={orgLd} slot="head" />
@@ -58,7 +61,7 @@ const orgLd = JSON.stringify({
       </div>
       <div class="container hero__content">
         <p class="hero__eyebrow">{c.hero.eyebrow}</p>
-        <h1 class="hero__title" id="hero-title">{c.hero.headline.map((l) => <span>{l}</span>)}</h1>
+        <h1 class="hero__title" id="hero-title">{c.hero.headline.map((l, i) => <span>{l}{i < c.hero.headline.length - 1 ? ' ' : ''}</span>)}</h1>
         <div class="hero__row">
           <p class="hero__lede">{c.hero.lede}</p>
           <div class="hero__actions">

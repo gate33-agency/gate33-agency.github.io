@@ -24,7 +24,7 @@ export interface AboutCopy {
 const en: AboutCopy = {
   meta: {
     title: 'About Gate33 | Creative & Marketing Agency',
-    description: 'Gate33 is a multidisciplinary creative agency, founded in 2016, helping businesses in Israel, the UAE and the GCC build their identity, produce meaningful content and grow.',
+    description: 'Gate33, a creative agency founded in 2016, helps businesses in Israel, the UAE and the GCC build their identity, produce strong content and grow.',
   },
   crumb: 'About',
   overline: 'About Gate33',

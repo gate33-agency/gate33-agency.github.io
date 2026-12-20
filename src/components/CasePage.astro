@@ -60,12 +60,7 @@ const ld = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'CreativeWork', name: raw(k.meta.title).replace(/ \| Gate33$/, ''), description: raw(k.meta.description), inLanguage: lang,
-      url: `${site}/${lang}/${path}`, image: `${site}/images/${k.cover.base}-1200.webp`, creator: { '@type': 'Organization', name: 'Gate33', url: site } },
-    { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: raw(U.home), item: `${site}/${lang}/` },
-      { '@type': 'ListItem', position: 2, name: raw(U.work), item: `${site}/${lang}/work/` },
-      { '@type': 'ListItem', position: 3, name: raw(k.facts.client) },
-    ] },
+      url: `${site}/${lang}/${path}`, image: `${site}/images/${k.cover.base}-1200.webp`, creator: { '@id': `${site}/#organization` } },
   ],
 }).replace(/</g, '\\u003c');
 ---

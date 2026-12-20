@@ -18,7 +18,7 @@ import type { Lang } from '../data/types';
 // noindex: pages that stay out of search for good (checkout, success, failed), also after launch.
 interface Props { lang: Lang; title: string; description: string; path?: string; error?: boolean; noindex?: boolean; ogImage?: { src: string; w: number; h: number; alt?: string } } // error: 404 page (no canonical / hreflang / share tags)
 const { lang, title, description, path = '', error = false, noindex = false, ogImage: og } = Astro.props;
-const PHASE1 = true; // not published yet: every page is noindex. At launch set false; noindex pages keep their tag.
+const PHASE1 = false; // launched 20 Dec 2026 on gate33.net (Ahmed): pages are indexable; noindex pages keep their tag.
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
 const site = 'https://gate33.net';
 // Designed 1200x630 share image per language (case pages pass their own cover). Shows in link previews once gate33.net serves the site.

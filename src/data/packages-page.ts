@@ -20,7 +20,7 @@ export interface PackagesPageCopy {
 const a = pricing.addons;
 const en: PackagesPageCopy = {
   meta: {
-    title: 'Monthly Campaigns: Content, Production and Full Launch | Gate33',
+    title: 'Monthly Campaigns: Content, Production & Launch | Gate33',
     description: 'Three monthly campaigns from Gate33: Content + Strategy, Monthly Production and Full Launch. Prices in shekels a month, excl. VAT.',
   },
   crumb: 'Campaigns',

@@ -13,7 +13,8 @@ import Drawer from './Drawer.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import Faq from './Faq.astro';
 import PackageCard from './PackageCard.astro';
-import { campaignPrices, campaignCopy, offer, offerOn } from '../data/packages';
+import { campaignPrices, campaignCopy, offer, offerOn, campaignDefs } from '../data/packages';
+import { SITE, org, ld, plain } from '../data/seo';
 import { packagesPage } from '../data/packages-page';
 import { pagesCopy } from '../data/service-pages';
 import { cmsPkg, cmsOffer } from '../data/placeholders';
@@ -26,8 +27,16 @@ const x = packagesPage(lang);
 const cc = campaignCopy[lang];
 const ui = pagesCopy(lang).ui;
 const other = lang === 'en' ? '/ar/packages/' : '/en/packages/';
+const num = (v: string) => String(v).replace(/[^0-9.]/g, '');
+const campaignsLd = ld({ '@context': 'https://schema.org', '@type': 'Service', '@id': `${SITE}/${lang}/packages/#campaigns`,
+  name: lang === 'ar' ? 'الحملات الشهرية' : 'Monthly marketing campaigns', url: `${SITE}/${lang}/packages/`, inLanguage: lang, provider: org,
+  description: x.meta.description, areaServed: ['Israel', 'United Arab Emirates', 'GCC'],
+  offers: campaignDefs.map((d, i) => ({ '@type': 'Offer', name: plain(d.name[lang]), description: plain(d.short[lang]), priceCurrency: 'ILS',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: num(campaignPrices[i].price), priceCurrency: 'ILS', unitText: 'MONTH', valueAddedTaxIncluded: false },
+    url: `${SITE}/${lang}/packages/` })) });
 ---
 <BaseLayout lang={lang} title={x.meta.title} description={x.meta.description} path="packages/">
+  <script type="application/ld+json" set:html={campaignsLd} slot="head" />
   <a class="skip" href="#main">{c.ui.skip}</a>
   <Header c={c} other={other} ink />
   <main id="main">

@@ -85,7 +85,7 @@ export const courses: Course[] = [
 
 const en = {
   meta: {
-    title: 'GATE33 Academy: AI courses for business owners and teams | Gate33',
+    title: 'GATE33 Academy: AI Courses for Businesses and Teams | Gate33',
     description: 'Two live AI courses from Gate33: marketing your own business with AI, and AI training for companies, schools and organisations.',
   },
   crumb: 'Academy',
@@ -112,7 +112,7 @@ const en = {
 
 const ar: typeof en = {
   meta: {
-    title: 'أكاديمية GATE33: دورات الذكاء الاصطناعي لأصحاب المشاريع والفرق | Gate33',
+    title: 'أكاديمية GATE33: دورات الذكاء الاصطناعي للمشاريع والفرق',
     description: 'دورتان مباشرتان من Gate33: تسويق مشروعك بمساعدة الذكاء الاصطناعي، وتدريب الشركات والمدارس والمؤسسات على الذكاء الاصطناعي.',
   },
   crumb: 'الأكاديمية',

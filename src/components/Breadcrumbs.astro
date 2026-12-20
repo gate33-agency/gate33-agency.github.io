@@ -1,9 +1,14 @@
 ---
-// Home › Services › Name. Plain HTML breadcrumb (nav + ordered list + aria-current); schema comes in the SEO stage.
+// Home › Services › Name. Plain HTML breadcrumb (nav + ordered list + aria-current) plus its schema.org BreadcrumbList.
 import Icon from './Icon.astro';
+import { SITE, ld, plain } from '../data/seo';
 interface Props { label: string; items: { name: string; href?: string }[] }
 const { label, items } = Astro.props;
+const data = ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({
+  '@type': 'ListItem', position: i + 1, name: plain(it.name), item: SITE + (it.href ?? Astro.url.pathname),
+})) });
 ---
+<script type="application/ld+json" set:html={data} />
 <nav class="crumbs" aria-label={label}>
   <ol>
     {items.map((it, i) => (

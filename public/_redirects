@@ -1,3 +1,4 @@
 # Cloudflare Pages: permanent redirects (GitHub Pages ignores this file; astro.config.mjs makes meta-refresh pages for it)
+/  /en/  301
 /en/checkout/*  /en/packages/  301
 /ar/checkout/*  /ar/packages/  301

@@ -10,6 +10,7 @@ import AskGate from './AskGate.astro';
 import Drawer from './Drawer.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import { courses, academyPage } from '../data/academy';
+import { SITE, org, ld, plain } from '../data/seo';
 import { pagesCopy } from '../data/service-pages';
 import { contact } from '../data/placeholders';
 import { fitClass } from '../data/text';
@@ -25,8 +26,12 @@ import FormGuard from './FormGuard.astro';
 import { formCopy } from '../data/forms';
 import { SITE_API } from '../data/cms';
 const fc = formCopy[lang];
+const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k) => ({ '@type': 'Course', '@id': `${SITE}/${lang}/academy/#${k.id}`,
+  name: plain(k.title[lang]), description: plain(k.forWho[lang]), inLanguage: lang, provider: org, url: `${SITE}/${lang}/academy/`,
+  offers: { '@type': 'Offer', category: 'Paid', priceCurrency: 'ILS', price: (k.price.en.match(/[\d,]+/) || ['0'])[0].replace(/,/g, '') } })) });
 ---
 <BaseLayout lang={lang} title={x.meta.title} description={x.meta.description} path="academy/">
+  <script type="application/ld+json" set:html={courseLd} slot="head" />
   <a class="skip" href="#main">{c.ui.skip}</a>
   <Header c={c} other={other} ink />
   <main id="main">

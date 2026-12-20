@@ -1,3 +1,8 @@
-# Phase 1 build, not published. Remove Disallow when the site goes live.
+# Gate33 (gate33.net). Everything public is open to search engines and AI search tools.
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /login/
+Disallow: /edit/
+Disallow: /admin/
+
+Sitemap: https://gate33.net/sitemap.xml

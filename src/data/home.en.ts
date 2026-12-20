@@ -6,7 +6,7 @@ import { packageItems } from './packages';
 const en: HomeCopy = {
   lang: 'en',
   meta: {
-    title: 'Gate33 Agency | Branding, Production &\u00A0Growth',
+    title: 'Gate33 | Creative & Marketing Agency in Israel, UAE & GCC',
     description: 'A creative and marketing agency for brands in Israel, the UAE and the GCC: branding, production, websites, marketing and events, in Arabic and English.',
   },
   nav: [
