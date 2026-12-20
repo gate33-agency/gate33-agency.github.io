@@ -136,3 +136,4 @@ main > [data-sec]:first-child > .g33e-sectools { top: 132px; }
 .g33e-warn { color: var(--g33e-yel) !important; }
 .g33e-status.is-warn { color: var(--g33e-yel); }
 .g33e-field .g33e-warn { display: block; }
+.g33e-gone { display: none !important; }

@@ -155,6 +155,7 @@
       Object.keys(y).forEach(function (k) { if (!(k in x)) n++; });
     });
     if ((a.header || '') !== (b.header || '')) n++;
+    if ((a.heroMedia || '') !== (b.heroMedia || '')) n++;
     return n;
   }
   function countChanges() {
@@ -237,7 +238,7 @@
     if (!site()) return;
     [state.data.files.site, state.orig.files.site].forEach(function (x) {
       if (!x.hideText) x.hideText = { en: [], ar: [] }; ['en', 'ar'].forEach(function (l) { if (!x.hideText[l]) x.hideText[l] = []; });
-      if (!x.theme) x.theme = {}; if (!x.bg) x.bg = {}; if (!x.order) x.order = {}; if (x.header == null) x.header = '';
+      if (!x.theme) x.theme = {}; if (!x.bg) x.bg = {}; if (!x.order) x.order = {}; if (x.header == null) x.header = ''; if (x.heroMedia == null) x.heroMedia = '';
     });
     applyTheme();
     fetch('/edit/pairs.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.en) PAIRS = j; }).catch(function () {});
@@ -254,13 +255,19 @@
       if (getComputedStyle(sec).position === 'static') sec.classList.add('g33e-rel');
       var id = sec.getAttribute('data-sec'), first = sec.parentNode.tagName === 'MAIN' && sec === sec.parentNode.querySelector(':scope > [data-sec]');
       var t = document.createElement('div'); t.className = 'g33e-sectools'; t.setAttribute('role', 'group'); t.setAttribute('aria-label', L('أدوات القسم', 'Section tools')); t.dir = AR ? 'rtl' : 'ltr';
-      t.innerHTML = (first ? '' : '<button type="button" class="g33e-tool" data-g33e-move="-1" aria-label="' + L('نقل القسم لأعلى', 'Move section up') + '">↑</button><button type="button" class="g33e-tool" data-g33e-move="1" aria-label="' + L('نقل القسم لأسفل', 'Move section down') + '">↓</button>') +
-        '<select class="g33e-tool g33e-bgsel" data-g33e-bg aria-label="' + L('خلفية القسم', 'Section background') + '">' + BG.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+      var isHero = sec.hasAttribute('data-hero');
+      t.innerHTML = (isHero ? '<select class="g33e-tool g33e-bgsel" data-g33e-hero aria-label="' + L('خلفية الواجهة', 'Hero background') + '"><option value="">' + L('الخلفية: فيديو', 'Background: video') + '</option><option value="image">' + L('الخلفية: صورة', 'Background: photo') + '</option></select>' +
+        '<button type="button" class="g33e-tool" data-g33e-heroimg>' + L('تغيير صورة الخلفية', 'Change the photo') + '</button>' : '') + (first ? '' : '<button type="button" class="g33e-tool" data-g33e-move="-1" aria-label="' + L('نقل القسم لأعلى', 'Move section up') + '">↑</button><button type="button" class="g33e-tool" data-g33e-move="1" aria-label="' + L('نقل القسم لأسفل', 'Move section down') + '">↓</button>') +
+        (isHero ? '' : '<select class="g33e-tool g33e-bgsel" data-g33e-bg aria-label="' + L('خلفية القسم', 'Section background') + '">' + BG.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>') +
         '<button type="button" class="g33e-tool g33e-secbtn" data-g33e-sec="' + esc(id) + '"></button>';
-      t.querySelector('select').value = site().bg[id] || '';
+      var bs = t.querySelector('[data-g33e-bg]'); if (bs) bs.value = site().bg[id] || '';
+      var hs = t.querySelector('[data-g33e-hero]'); if (hs) hs.value = site().heroMedia || '';
       sec.appendChild(t);
     });
+    applyHero();
     document.addEventListener('change', function (e) {
+      var hsel = e.target.closest && e.target.closest('[data-g33e-hero]');
+      if (hsel) { site().heroMedia = hsel.value; applyHero(); refresh(); return; }
       var sel = e.target.closest && e.target.closest('[data-g33e-bg]'); if (!sel) return;
       var sec = sel.closest('[data-sec]'), id = sec.getAttribute('data-sec');
       if (sel.value) site().bg[id] = sel.value; else delete site().bg[id];
@@ -305,6 +312,12 @@
     if (ids.join() === natural.join()) delete site().order[route]; else site().order[route] = ids;
     window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + scrollY - (innerWidth <= 760 ? 110 : 140)), behavior: 'smooth' });
     refresh();
+  }
+  // Hero film or photo: the photo is the film's poster, already under the film.
+  function applyHero() {
+    var v = document.querySelector('[data-hero-video]'), tg = document.querySelector('[data-hero-toggle]'), img = site().heroMedia === 'image';
+    if (v) { v.classList.toggle('g33e-gone', img); if (img) v.pause(); else v.play().catch(function () {}); }
+    if (tg) tg.classList.toggle('g33e-gone', img);
   }
   function applyHiddenText() {
     var list = site().hideText[LANG];
@@ -513,6 +526,7 @@
     document.addEventListener('click', function (e) {
       if (state.preview || !state.data || !e.target.closest) return;
       if (e.target.closest('.g33e-panel,.g33e-bar')) return;
+      if (e.target.closest('[data-g33e-heroimg]')) { e.preventDefault(); e.stopPropagation(); var pi = document.querySelector('[data-hero] img[data-img]'); if (pi) openImage(pi); return; }
       var mv = e.target.closest('[data-g33e-move]');
       if (mv) { e.preventDefault(); e.stopPropagation(); moveSection(mv.closest('[data-sec]'), +mv.getAttribute('data-g33e-move')); return; }
       if (e.target.closest('.g33e-sectools')) return; // the background list works by itself

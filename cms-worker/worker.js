@@ -281,6 +281,7 @@ function checkSite(next, problems) {
     out.order[k] = [...new Set(v)];
   }
   out.header = /^(start|end)$/.test(next.header || '') ? next.header : '';
+  out.heroMedia = next.heroMedia === 'image' ? 'image' : '';
   return out;
 }
 

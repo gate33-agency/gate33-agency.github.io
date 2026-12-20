@@ -91,6 +91,11 @@ export function applyTo(html, file, site) {
       }
     }
   }
+  // Home hero: a photo instead of the film (the poster image, which can itself be replaced from the dashboard).
+  if (site.heroMedia === 'image') {
+    body.querySelectorAll('[data-hero-video], [data-hero-toggle]').forEach((n) => n.remove());
+    const hero = body.querySelector('[data-hero]'); if (hero) hero.setAttribute('class', `${hero.getAttribute('class') || ''} no-video`.trim());
+  }
   if (site.header && /^(start|end)$/.test(site.header)) body.querySelector('[data-header]')?.setAttribute('data-hdr', site.header);
   // Brand colours: a small stylesheet after the others, so the tokens take the new values everywhere.
   if (site.theme && Object.keys(site.theme).length) {
