@@ -29,7 +29,7 @@ const oc = campaignCopy[c.lang];
       {c.nav.map((n) => <a href={n.href} aria-current={!n.href.includes('#') && here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
     </nav>
     <div class="header__utils">
-      <a class="lang-switch" href={other} hreflang={c.lang === 'en' ? 'ar' : 'en'} lang={c.lang === 'en' ? 'ar' : 'en'}>{c.switchLabel}</a>
+      <a class="lang-switch" data-no-edit href={other} hreflang={c.lang === 'en' ? 'ar' : 'en'} lang={c.lang === 'en' ? 'ar' : 'en'}>{c.switchLabel}</a>
       {/* Ahmed 9 Nov: no "Ask Gate" in the header — the floating launcher is always there. */}
       <button class="menu-btn" type="button" data-open-nav aria-label={c.ui.openMenu} aria-haspopup="dialog"><Icon name="menu" /></button>
     </div>

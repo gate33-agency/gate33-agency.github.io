@@ -132,3 +132,7 @@ main > [data-sec]:first-child > .g33e-sectools { top: 132px; }
   main > [data-sec]:first-child > .g33e-sectools { top: 112px; }
   .g33e-bgsel { max-width: 120px; }
 }
+.g33e-lang { display: inline-flex; align-items: center; text-decoration: none; }
+.g33e-warn { color: var(--g33e-yel) !important; }
+.g33e-status.is-warn { color: var(--g33e-yel); }
+.g33e-field .g33e-warn { display: block; }

@@ -4,7 +4,7 @@
 //   hidden — section ids (route:index:class); the section stays in the page with data-off and is hidden by CSS.
 // It also marks every editable text block (data-t) and every page section (data-sec) for edit mode.
 // Images are swapped earlier, in Picture.astro.
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'node-html-parser';
@@ -42,8 +42,11 @@ export function applyTo(html, file, site) {
   const all = new Set(body.querySelectorAll('*').filter(isBlock));
   const blocks = [...all].filter((el) => { for (let p = el.parentNode; p && p.tagName; p = p.parentNode) if (all.has(p)) return false; return true; });
   const hideText = new Set(((site.hideText || {})[lang]) || []);
+  const sig = (el) => { const out = []; for (let p = el; p && p.tagName && p.tagName.toLowerCase() !== 'body'; p = p.parentNode) out.push(p.tagName.toLowerCase() + '.' + ((p.getAttribute('class') || '').split(/\s+/)[0] || '')); return out.join('<'); };
+  const keys = [];
   for (const el of blocks) {
     const orig = norm(el.textContent);
+    keys.push([orig, sig(el)]);
     el.setAttribute('data-t', '');
     if (hideText.has(orig)) {
       // A menu link sits alone in its list item: hide the item, so no empty bullet or gap is left.
@@ -94,7 +97,7 @@ export function applyTo(html, file, site) {
     const head = root.querySelector('head');
     if (head) head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="/theme.css?v=${site.__themeV || 1}">`);
   }
-  return root.toString();
+  return { html: root.toString(), keys };
 }
 
 export default function siteOverrides() {
@@ -109,15 +112,35 @@ export default function siteOverrides() {
         if (css) { writeFileSync(join(root, 'theme.css'), `/* Brand colours set from the dashboard (site.json theme). */\n:root { ${css} }\n`); site.__themeV = Buffer.from(css).toString('base64').replace(/[^a-z0-9]/gi, '').slice(-10); }
         else site.theme = {};
         let n = 0;
+        const byRoute = {};
         for (const f of walk(root)) {
           const rel = f.slice(root.length).replace(/\\/g, '/');
-          if (!/^\/?(en|ar)\//.test(rel)) continue; // site pages only (not login, edit, 404)
-          // route without the language: /en/academy/index.html -> academy
+          const m = /^\/?(en|ar)\//.exec(rel);
+          if (!m) continue; // site pages only (not login, edit, 404)
           const html = readFileSync(f, 'utf8');
-          const out = applyTo(html, rel.replace(/^\/?(en|ar)\//, '/x/'), site);
-          if (out !== html) { writeFileSync(f, out); n++; }
+          const route = rel.replace(/^\/?(en|ar)\//, '/x/');
+          const out = applyTo(html, route, site);
+          (byRoute[route] = byRoute[route] || {})[m[1]] = out.keys;
+          if (out.html !== html) { writeFileSync(f, out.html); n++; }
         }
-        console.log(`site overrides: ${n} pages marked`);
+        // Arabic <-> English pairs: the same block on the two versions of a page (same position, same structure).
+        const pairs = { en: {}, ar: {} };
+        for (const r of Object.values(byRoute)) {
+          if (!r.en || !r.ar) continue;
+          const sigs = (l) => r[l].map((k) => k[1]);
+          // Align by structure: walk both lists, pair blocks whose structure matches.
+          let i = 0, j = 0;
+          while (i < r.en.length && j < r.ar.length) {
+            if (r.en[i][1] === r.ar[j][1]) {
+              const e = r.en[i][0], a = r.ar[j][0];
+              if (e !== a) { if (!(e in pairs.en)) pairs.en[e] = a; if (!(a in pairs.ar)) pairs.ar[a] = e; }
+              i++; j++;
+            } else if (sigs('ar').indexOf(r.en[i][1], j) < 0) i++; else j++;
+          }
+        }
+        mkdirSync(join(root, 'edit'), { recursive: true });
+        writeFileSync(join(root, 'edit', 'pairs.json'), JSON.stringify(pairs));
+        console.log(`site overrides: ${n} pages marked, ${Object.keys(pairs.en).length} text pairs`);
       },
     },
   };

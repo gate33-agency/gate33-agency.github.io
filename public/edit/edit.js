@@ -222,7 +222,7 @@
   }
 
   // ---------- free edits: any text block, any photo, any section (site.json) ----------
-  var LANG = AR ? 'ar' : 'en', uploads = {};
+  var LANG = AR ? 'ar' : 'en', OTHER = AR ? 'en' : 'ar', uploads = {}, PAIRS = { en: {}, ar: {} };
   var NORM = function (t) { return String(t).replace(/[\u00A0\u2009\u202F]/g, ' ').replace(/\u00AD|[\u2066-\u2069\u200B-\u200D\u2063]/g, '').replace(/\s+/g, ' ').trim(); };
   var site = function () { return state.data.files.site; };
   function draftFiles() {
@@ -240,6 +240,7 @@
       if (!x.theme) x.theme = {}; if (!x.bg) x.bg = {}; if (!x.order) x.order = {}; if (x.header == null) x.header = '';
     });
     applyTheme();
+    fetch('/edit/pairs.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.en) PAIRS = j; }).catch(function () {});
     // Keys come from the page as it was built: scripts may later split headings into words.
     fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -322,20 +323,39 @@
     if (innerWidth <= 760) { if (r.top < 70 || r.bottom > innerHeight * 0.36) window.scrollTo({ top: Math.max(0, r.top + scrollY - 90), behavior: 'smooth' }); }
     else if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
+  function otherKey(key) { return PAIRS[LANG] && PAIRS[LANG][key]; }
   function openText(el) {
     var key = keyOfEl(el), map = site().text[LANG], cur = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key, els = textEls(key);
-    state.open = { kind: 'text', key: key };
+    var ok2 = otherKey(key), map2 = site().text[OTHER], cur2 = ok2 ? (Object.prototype.hasOwnProperty.call(map2, ok2) ? map2[ok2] : ok2) : null;
+    state.open = { kind: 'text', key: key, key2: ok2 };
     markActive(els);
     var rich = el.tagName !== 'A' && el.querySelector('a,strong,em,b,i,br');
-    var h = head(L('تعديل نص', 'Edit text'), false) + '<div class="g33e-body">' +
-      '<p class="g33e-note">' + (AR ? 'يُعدَّل النص العربي فقط. لتعديل النص الإنجليزي افتح الصفحة بالإنجليزية.' : 'Only the English text changes. To edit the Arabic text, open the page in Arabic.') + '</p>' +
-      '<div class="g33e-field"><label for="g33e-free">' + L('النص', 'Text') + '</label><textarea id="g33e-free" data-free dir="' + (AR ? 'rtl' : 'ltr') + '" rows="' + Math.min(10, Math.max(2, Math.ceil(cur.length / 38))) + '">' + esc(cur) + '</textarea>' +
-      '<small class="g33e-hint" data-hint="free">' + L('لا يمكن ترك النص فارغاً؛ لإخفاء الجزء كله استخدم «إخفاء القسم».', 'The text cannot be empty; to remove the whole part, use "Hide section".') + '</small></div>' +
-      '<label class="g33e-switch"><input type="checkbox" data-free-hide' + (site().hideText[LANG].indexOf(key) > -1 ? ' checked' : '') + '><span class="g33e-sw" aria-hidden="true"></span><span>' + L('إخفاء هذا النص عن الزوار (في هذه اللغة)', 'Hide this text from visitors (in this language)') + '</span></label>' +
+    var rows = function (t) { return Math.min(10, Math.max(2, Math.ceil(t.length / 38))); };
+    var f1 = '<div class="g33e-field"><label for="g33e-free">' + L('النص العربي (هذه الصفحة)', 'English text (this page)') + '</label><textarea id="g33e-free" data-free dir="' + (AR ? 'rtl' : 'ltr') + '" rows="' + rows(cur) + '">' + esc(cur) + '</textarea>' +
+      '<small class="g33e-hint" data-hint="free">' + L('لا يمكن ترك النص فارغاً؛ للإخفاء استخدم الخيار أدناه.', 'The text cannot be empty; to hide it, use the option below.') + '</small></div>';
+    var f2 = ok2 ? '<div class="g33e-field"><label for="g33e-free2">' + L('النص الإنجليزي (الصفحة الإنجليزية)', 'Arabic text (the Arabic page)') + '</label><textarea id="g33e-free2" data-free2 dir="' + (AR ? 'ltr' : 'rtl') + '" rows="' + rows(cur2) + '">' + esc(cur2) + '</textarea>' +
+      '<small class="g33e-hint g33e-warn" data-hint="free2"></small></div>'
+      : '<p class="g33e-note">' + L('لم يُعثر على النص المقابل في الصفحة الإنجليزية؛ عدّله من هناك.', 'The matching text on the Arabic page was not found; edit it there.') + '</p>';
+    var h = head(L('تعديل نص', 'Edit text'), false) + '<div class="g33e-body">' + f1 + f2 +
+      '<label class="g33e-switch"><input type="checkbox" data-free-hide' + (site().hideText[LANG].indexOf(key) > -1 ? ' checked' : '') + '><span class="g33e-sw" aria-hidden="true"></span><span>' + L('إخفاء هذا النص عن الزوار باللغتين', 'Hide this text from visitors in both languages') + '</span></label>' +
       (rich ? '<p class="g33e-note">' + L('هذا النص فيه رابط أو تنسيق، وسيصبح نصاً عادياً بعد التعديل.', 'This text has a link or formatting inside; it becomes plain text after editing.') + '</p>' : '') +
-      '<p class="g33e-foot">' + (els.length > 1 ? L('يظهر هذا النص في ' + els.length + ' أماكن في هذه الصفحة، ويتغيّر في كل مكان يظهر فيه في الموقع. ', 'This text appears ' + els.length + ' times on this page and changes everywhere it appears on the site. ') : L('يتغيّر هذا النص في كل مكان يظهر فيه في الموقع. ', 'This text changes everywhere it appears on the site. ')) + L('تظهر التعديلات فور كتابتها.', 'Changes show as you type.') + '</p>' +
-      (cur !== key ? '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع النص الأصلي', 'Restore the original text') + '</button>' : '') + '</div>';
-    openPanel(h); keepInView(el);
+      '<p class="g33e-foot">' + (els.length > 1 ? L('يظهر هذا النص في ' + els.length + ' أماكن في هذه الصفحة، ويتغيّر في كل مكان يظهر فيه في الموقع. ', 'This text appears ' + els.length + ' times on this page and changes everywhere it appears on the site. ') : L('يتغيّر هذا النص في كل مكان يظهر فيه في الموقع. ', 'This text changes everywhere it appears on the site. ')) + L('تظهر تعديلات هذه الصفحة فور كتابتها.', 'Changes on this page show as you type.') + '</p>' +
+      (cur !== key || (ok2 && cur2 !== ok2) ? '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع النصين الأصليين', 'Restore both original texts') + '</button>' : '') + '</div>';
+    openPanel(h); keepInView(el); warnPair();
+  }
+  // Remind when only one language was changed.
+  function warnPair() {
+    var w = panel.querySelector('[data-hint=free2]'); if (!w || !state.open || state.open.kind !== 'text') return;
+    var k = state.open.key, k2 = state.open.key2;
+    var c1 = Object.prototype.hasOwnProperty.call(site().text[LANG], k), c2 = Object.prototype.hasOwnProperty.call(site().text[OTHER], k2);
+    w.textContent = c1 && !c2 ? L('عدّلت النص العربي فقط؛ راجع النص الإنجليزي ليطابقه.', 'Only the English text was changed; check the Arabic text so they match.')
+      : !c1 && c2 ? L('عدّلت النص الإنجليزي فقط؛ راجع النص العربي ليطابقه.', 'Only the Arabic text was changed; check the English text so they match.') : '';
+  }
+  function setText2(inp) {
+    var k2 = state.open.key2, v = inp.value.replace(/\r/g, ''), ok = NORM(v).length > 0 && v.length <= 3000, map = site().text[OTHER];
+    inp.closest('.g33e-field').classList.toggle('is-bad', !ok);
+    if (ok) { if (NORM(v) === k2) delete map[k2]; else map[k2] = v.trim(); }
+    warnPair(); refresh();
   }
   function setText(inp) {
     var key = state.open.key, v = inp.value.replace(/\r/g, ''), ok = NORM(v).length > 0 && v.length <= 3000, map = site().text[LANG];
@@ -344,11 +364,11 @@
       if (NORM(v) === key) delete map[key]; else map[key] = v.trim();
       textEls(key).forEach(function (x) { x.textContent = ok ? v.trim() : key; });
     }
-    refresh();
+    warnPair(); refresh();
   }
   function revertFree() {
     if (state.open.kind === 'theme') { site().theme = {}; applyTheme(); refresh(); openTheme(); return; }
-    if (state.open.kind === 'text') { delete site().text[LANG][state.open.key]; textEls(state.open.key).forEach(function (x) { x.textContent = state.open.key; }); var el = textEls(state.open.key)[0]; refresh(); if (el) openText(el); return; }
+    if (state.open.kind === 'text') { delete site().text[LANG][state.open.key]; if (state.open.key2) delete site().text[OTHER][state.open.key2]; textEls(state.open.key).forEach(function (x) { x.textContent = state.open.key; }); var el = textEls(state.open.key)[0]; refresh(); if (el) openText(el); return; }
     if (state.open.kind === 'image') {
       var b = state.open.base, ov = site().images[b];
       if (ov) Object.keys(uploads).forEach(function (p) { if (p.indexOf('public/images/' + ov.base + '-') === 0) delete uploads[p]; });
@@ -460,6 +480,7 @@
     bar.className = 'g33e-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', L('وضع التعديل', 'Edit mode')); bar.dir = AR ? 'rtl' : 'ltr';
     bar.innerHTML = '<span class="g33e-mk">' + BLK + '</span><b class="g33e-title">' + L('وضع التعديل', 'Edit mode') + '</b><span class="g33e-status" aria-live="polite"></span><span class="g33e-sp"></span>' +
       '<button type="button" class="g33e-btn" data-a="all">' + L('كل البيانات', 'All data') + '</button>' +
+      '<a class="g33e-btn g33e-lang" data-a="lang" href="#">' + L('English', 'العربية') + '</a>' +
       '<button type="button" class="g33e-btn" data-a="view">' + L('معاينة كزائر', 'View as visitor') + '</button>' +
       '<button type="button" class="g33e-btn" data-a="undo">' + L('تراجع', 'Undo') + '</button>' +
       '<button type="button" class="g33e-btn g33e-btn--p" data-a="save">' + L('حفظ ونشر', 'Save and publish') + '</button>';
@@ -468,6 +489,7 @@
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
+      if (a === 'lang') { e.preventDefault(); var sw = document.querySelector('.lang-switch'); location.href = sw ? sw.getAttribute('href') : (AR ? '/en/' : '/ar/'); return; }
       if (a === 'all') openIndex();
       if (a === 'view') toggleView();
       if (a === 'undo') undo(b);
@@ -514,10 +536,26 @@
       if (Object.keys(uploads).length && !state.saving) { e.preventDefault(); e.returnValue = ''; } // new photos live only on this page until saved
     });
   }
+  // Texts changed in one language while the matching text in the other language was left as it was.
+  function oneSided() {
+    var sd = state.data.files.site, so = state.orig.files.site; if (!sd || !so || typeof PAIRS === 'undefined') return 0;
+    var n = 0;
+    ['en', 'ar'].forEach(function (l) {
+      var o = l === 'en' ? 'ar' : 'en';
+      Object.keys(sd.text[l]).forEach(function (k) {
+        if (sd.text[l][k] === so.text[l][k]) return;
+        var k2 = PAIRS[l] && PAIRS[l][k]; if (!k2) return;
+        if (sd.text[o][k2] === so.text[o][k2]) n++;
+      });
+    });
+    return n;
+  }
   function setStatus(t, kind) { statusEl.textContent = t; statusEl.className = 'g33e-status' + (kind ? ' is-' + kind : ''); }
   function refresh() {
     var n = countChanges();
-    if (!state.saving) setStatus(n ? (AR ? (n === 1 ? 'تعديل واحد لم يُحفظ' : n === 2 ? 'تعديلان لم يُحفظا' : n + ' تعديلات لم تُحفظ') : n + (n === 1 ? ' unsaved change' : ' unsaved changes')) : L('لا توجد تعديلات غير محفوظة', 'No unsaved changes'));
+    var one = n ? oneSided() : 0;
+    if (!state.saving) setStatus((n ? (AR ? (n === 1 ? 'تعديل واحد لم يُحفظ' : n === 2 ? 'تعديلان لم يُحفظا' : n + ' تعديلات لم تُحفظ') : n + (n === 1 ? ' unsaved change' : ' unsaved changes')) : L('لا توجد تعديلات غير محفوظة', 'No unsaved changes')) +
+      (one ? L(' · ' + one + ' نص معدّل بلغة واحدة فقط', ' · ' + one + ' text(s) changed in one language only') : ''), one ? 'warn' : '');
     saveBtn.disabled = !n || state.saving || !!panel.querySelector('.is-bad') || (state.data.files.site && state.data.files.site.theme && !themeOk());
     undoBtn.disabled = !n || state.saving;
     if (n) store.set(DRAFT, { head: state.data.head, files: draftFiles() }); else store.del(DRAFT);
@@ -602,11 +640,15 @@
   function onInput(e) {
     var el = e.target;
     if (state.open && state.open.kind === 'text' && el.hasAttribute('data-free-hide')) {
-      var hl = site().hideText[LANG], hk = state.open.key, hi = hl.indexOf(hk);
-      if (el.checked && hi < 0) hl.push(hk); if (!el.checked && hi > -1) hl.splice(hi, 1);
+      [[LANG, state.open.key], [OTHER, state.open.key2]].forEach(function (x) {
+        if (!x[1]) return;
+        var hl = site().hideText[x[0]], hi = hl.indexOf(x[1]);
+        if (el.checked && hi < 0) hl.push(x[1]); if (!el.checked && hi > -1) hl.splice(hi, 1);
+      });
       applyHiddenText(); refresh(); return;
     }
     if (state.open && state.open.kind === 'theme' && el.hasAttribute('data-theme')) return setTheme(el);
+    if (state.open && state.open.kind === 'text' && el.hasAttribute('data-free2')) return setText2(el);
     if (state.open && state.open.kind === 'text' && el.hasAttribute('data-free')) return setText(el);
     if (state.open && state.open.kind === 'image' && el.hasAttribute('data-free') && e.type === 'change') return pickImage(el);
     if (!state.open || !el.hasAttribute('data-k')) return;
