@@ -105,3 +105,23 @@
 .mp__sn { grid-row: span 2; font-size: 13px; font-weight: 700; color: var(--purple); line-height: 1.6; }
 .mp__st { font-size: 16px; font-weight: 600; color: #fff; }
 .mp__so { font-size: 14px; color: #a9a3c9; }
+
+/* Phones (20 Dec, Ahmed: the page is too long on mobile): long lists become side-scrolling card rows that bleed to
+   the screen edge and snap card by card. Desktop is unchanged. */
+@media (max-width: 899px) {
+  .ac > *, .mp__top > *, .mp__grid > *, .ac-sec .container, .mp .container { min-width: 0; }
+  .ac__topics, .mp__pillars, .mp__sessions {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+    padding-bottom: 6px; scrollbar-width: none;
+  }
+  .ac__topics::-webkit-scrollbar, .mp__pillars::-webkit-scrollbar, .mp__sessions::-webkit-scrollbar { display: none; }
+  .ac__topics > li, .mp__pillars > *, .mp__sessions > li { flex: 0 0 78%; scroll-snap-align: start; }
+  .ac__body { padding: 0; border: 0; background: none !important; }
+  .ac__topics > li { flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--white); }
+  .ac-sec--alt .ac__topics > li { background: var(--lavender); border-color: transparent; }
+  .mp__sessions > li { flex: 0 0 64%; padding: 16px; border: 1px solid rgba(239, 233, 220, 0.1); border-radius: 16px; background: rgba(239, 233, 220, 0.05); }
+  .mp__list { gap: 8px; }
+  .mp__list li, .ac__gets li { font-size: 14px; }
+  .ac__gets { gap: 8px; }
+}
