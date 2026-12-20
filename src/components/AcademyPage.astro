@@ -1,5 +1,5 @@
 ---
-// GATE33 Academy (/<lang>/academy/), 19 Dec 2026. Two live AI courses (data: academy.ts) and a short sign-up form.
+// MOR33 Academy (/<lang>/academy/): renamed from GATE33 Academy 20 Dec 2026; navy MOR33 hero, course photos (AI placeholders), Brand Director Program. 19 Dec 2026: Two live AI courses (data: academy.ts) and a short sign-up form.
 // The form sends nothing to a server: until its email is connected (Cloudflare), "Send" opens WhatsApp with the
 // details filled in, and the team confirms the place. Without JS the form stays inert and the WhatsApp link still works.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -9,7 +9,7 @@ import Icon from './Icon.astro';
 import AskGate from './AskGate.astro';
 import Drawer from './Drawer.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
-import { courses, academyPage } from '../data/academy';
+import { courses, academyPage, mor33 } from '../data/academy';
 import { SITE, org, ld, plain } from '../data/seo';
 import { pagesCopy } from '../data/service-pages';
 import { contact } from '../data/placeholders';
@@ -28,30 +28,33 @@ import { SITE_API } from '../data/cms';
 const fc = formCopy[lang];
 const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k) => ({ '@type': 'Course', '@id': `${SITE}/${lang}/academy/#${k.id}`,
   name: plain(k.title[lang]), description: plain(k.forWho[lang]), inLanguage: lang, provider: org, url: `${SITE}/${lang}/academy/`,
-  offers: { '@type': 'Offer', category: 'Paid', priceCurrency: 'ILS', price: (k.price.en.match(/[\d,]+/) || ['0'])[0].replace(/,/g, '') } })) });
+  offers: { '@type': 'Offer', category: 'Paid', priceCurrency: 'ILS', price: (k.price.en.match(/[\d,]+/) || ['0'])[0].replace(/,/g, '') } })).concat([{ '@type': 'Course', '@id': `${SITE}/${lang}/academy/#${mor33.id}`, name: plain(mor33.title[lang]), description: plain(mor33.sub[lang]), inLanguage: lang, provider: org, url: `${SITE}/${lang}/academy/` } as any]) });
 ---
 <BaseLayout lang={lang} title={x.meta.title} description={x.meta.description} path="academy/">
   <script type="application/ld+json" set:html={courseLd} slot="head" />
   <a class="skip" href="#main">{c.ui.skip}</a>
   <Header c={c} other={other} ink />
   <main id="main">
-    <section class="page-hero page-hero--index" aria-labelledby="page-title" data-page-hero>
+    <section class="page-hero mh" aria-labelledby="page-title" data-page-hero>
       <div class="container">
         <div class="ph-part"><Breadcrumbs label={ui.breadcrumb} items={[{ name: ui.home, href: `/${lang}/` }, { name: x.crumb }]} /></div>
-        <div class="page-hero__grid">
-          <div class="page-hero__text">
-            <p class="overline ph-part">{x.overline}</p>
-            <h1 class={`page-hero__title ${fitClass(x.headline)}`} id="page-title">{x.headline}</h1>
+        <div class="mh__panel">
+          <div class="mh__glow" aria-hidden="true"></div>
+          <div class="mh__brand">
+            <img class="mh__logo" src="/images/mor33/mor33-logo-520.png" width="520" height="164" alt="MOR33" />
           </div>
-        </div>
-        <div class="page-hero__row">
-          <p class="page-hero__intro ph-part">{x.intro}</p>
-          <div class="page-hero__side">
-            <p class="page-hero__count ph-part" aria-hidden="true"><span>02</span></p>
-            <div class="page-hero__actions ph-part">
-              <a class="btn btn--primary" href="#register">{x.register}<Icon name="arrow" /></a>
+          <div class="mh__text">
+            <p class="mh__over">{x.overline}</p>
+            <h1 class={`mh__title ${fitClass(x.headline)}`} id="page-title">{x.headline}</h1>
+            <p class="mh__intro">{x.intro}</p>
+            <div class="mh__actions">
+              <a class="btn btn--light" href="#register">{x.register}<Icon name="arrow" /></a>
             </div>
           </div>
+          <nav class="mh__progs" aria-label={x.programs}>
+            {courses.map((k, i) => <a href={`#${k.id}`}><span>{n2(i)}</span>{k.label[lang]}</a>)}
+            <a href={`#${mor33.id}`}><span>03</span>{mor33.title[lang]}</a>
+          </nav>
         </div>
       </div>
     </section>
@@ -59,6 +62,7 @@ const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k
     {courses.map((k, i) => (
       <section class={`section ac-sec ${i % 2 ? 'ac-sec--alt' : ''}`} id={k.id} aria-labelledby={`ac-${k.id}`}>
         <div class="container">
+          <figure class="ac__fig"><img src={`/images/mor33/${k.image}-1400.webp`} srcset={`/images/mor33/${k.image}-800.webp 800w, /images/mor33/${k.image}-1400.webp 1400w`} sizes="(min-width: 1280px) 1200px, 92vw" width="1400" height="1050" alt={k.alt[lang]} loading="lazy" decoding="async" /></figure>
           <div class="ac">
             <div class="ac__head">
               <p class="ac__num" aria-hidden="true">{n2(i)}</p>
@@ -81,6 +85,42 @@ const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k
         </div>
       </section>
     ))}
+
+    <section class="section mp" id={mor33.id} aria-labelledby="mp-title">
+      <div class="container">
+        <div class="mp__top">
+          <div>
+            <img class="mp__logo" src="/images/mor33/mor33-logo-520.png" width="260" height="82" alt="MOR33" loading="lazy" />
+            <p class="mp__over">{mor33.over[lang]}</p>
+            <h2 class="mp__title" id="mp-title">{mor33.title[lang]}</h2>
+            <p class="mp__sub">{mor33.sub[lang]}</p>
+            <p class="mp__about">{mor33.about[lang]}</p>
+            <div class="mp__actions">
+              <a class="btn btn--light" href="#register" data-course={mor33.id}>{x.apply}<Icon name="arrow" /></a>
+              <button class="btn btn--ghost mp__ask" type="button" data-open-panel data-ask-intent={lang === 'ar' ? 'كم سعر برنامج مدير البراند من MOR33؟' : 'What is the price of The Brand Director Program by MOR33?'} aria-haspopup="dialog"><Icon name="gate" />{x.askPrice}</button>
+            </div>
+          </div>
+          <figure class="mp__fig"><img src={`/images/mor33/${mor33.image}-1400.webp`} srcset={`/images/mor33/${mor33.image}-800.webp 800w, /images/mor33/${mor33.image}-1400.webp 1400w`} sizes="(min-width: 900px) 50vw, 92vw" width="1400" height="1050" alt={mor33.alt[lang]} loading="lazy" decoding="async" /></figure>
+        </div>
+        <blockquote class="mp__quote"><p>{mor33.quote[lang]}</p><p class="mp__promise">{mor33.promise[lang]}</p></blockquote>
+        <div class="mp__grid">
+          <div class="mp__card">
+            <h3 class="mp__h">{x.forWhoList}</h3>
+            <ul class="mp__list">{mor33.forWho.map((g) => <li><Icon name="tick" /><span>{g[lang]}</span></li>)}</ul>
+          </div>
+          <div class="mp__card">
+            <h3 class="mp__h">{x.factsT}</h3>
+            <dl class="mp__facts">{mor33.facts.map((f) => <div><dt>{f.k[lang]}</dt><dd>{f.v[lang]}</dd></div>)}</dl>
+            <p class="mp__price">{x.priceVia}</p>
+          </div>
+        </div>
+        <h3 class="mp__h mp__h--gap">{x.pillarsT}</h3>
+        <div class="mp__pillars">{mor33.pillars.map((pl, i) => <div class="mp__pillar"><span>{n2(i)}</span><h4>{pl.title[lang]}</h4><p>{pl.text[lang]}</p></div>)}</div>
+        <h3 class="mp__h mp__h--gap">{x.sessionsT}</h3>
+        <p class="mp__line">{x.sessionsLine}</p>
+        <ol class="mp__sessions">{mor33.sessions.map((se, i) => <li><span class="mp__sn">{n2(i)}</span><span class="mp__st">{se.topic[lang]}</span><span class="mp__so">{se.output[lang]}</span></li>)}</ol>
+      </div>
+    </section>
 
     <section class="section ac-reg-sec" id="register" aria-labelledby="ac-reg-title">
       <div class="container">
@@ -111,6 +151,7 @@ const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k
                 <select id="ac-course" name="course" required aria-describedby="ac-course-err" data-err={x.errCourse}>
                   <option value="">{x.coursePick}</option>
                   {courses.map((k) => <option value={k.id}>{k.label[lang]}</option>)}
+                  <option value={mor33.id}>{mor33.label[lang]}</option>
                 </select>
                 <Icon name="chevron" class="co-select__icon" />
               </span>

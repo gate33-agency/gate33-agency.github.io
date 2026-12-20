@@ -1,4 +1,4 @@
-// GATE33 Academy (/<lang>/academy/): two live AI courses (Shifaa, GATE33_Academy_upload.docx, 19 Dec 2026).
+// MOR33 Academy (/<lang>/academy/), renamed from GATE33 Academy on 20 Dec 2026 (Ahmed). Two live AI courses + The Brand Director Program (Shifaa, GATE33_Academy_upload.docx, 19 Dec 2026).
 // Arabic is her text, lightly edited for consistency; English is a faithful translation. Prices in shekels.
 // Sign-up: a short form. Until the form's email is connected (Cloudflare), sending opens WhatsApp with the details filled in.
 import type { Lang } from './types';
@@ -17,6 +17,8 @@ export interface Course {
   format: T;
   price: T;
   priceNote?: T;
+  image: string;     // /images/mor33/<name>-{800,1400}.webp (AI-generated placeholders until real photos arrive)
+  alt: T;
 }
 
 export const courses: Course[] = [
@@ -50,6 +52,8 @@ export const courses: Course[] = [
       '4 جلسات مباشرة أونلاين، مدة كل جلسة 3 ساعات، أي 12 ساعة في المجموع. والحد الأقصى 15 مشاركاً في الدفعة.',
     ),
     price: t('1,800 ILS per participant', '1,800 شيكل للمشارك الواحد'),
+    image: 'shop',
+    alt: t('A shop owner planning social media content on a laptop and phone in her shop.', 'صاحبة متجر تخطّط محتوى التواصل الاجتماعي على الحاسوب والهاتف داخل متجرها.'),
   },
   {
     id: 'organisations',
@@ -80,18 +84,71 @@ export const courses: Course[] = [
     ),
     price: t('3,500 ILS for a group of up to 8 participants', '3,500 شيكل لمجموعة حتى 8 مشاركين'),
     priceNote: t('The price increases for groups of more than 8 participants.', 'إذا تجاوز العدد 8 مشاركين، يزيد السعر.'),
+    image: 'team',
+    alt: t('A trainer leading a hands-on AI workshop for a company team around a meeting table.', 'مدرّبة تقود ورشة عملية على الذكاء الاصطناعي لفريق شركة حول طاولة الاجتماعات.'),
   },
 ];
 
+// The Brand Director Program | MOR33 (Shifaa, MOR33_Brand_Director_Program_upload.docx, 20 Dec 2026). Arabic is her text.
+const pair = (en: string, ar: string) => t(en, ar);
+export const mor33 = {
+  id: 'brand-director',
+  label: t('The Brand Director Program (fashion brands)', 'برنامج مدير البراند (براندات الأزياء)'),
+  over: t('MOR33 · Executive program', 'MOR33 · برنامج تنفيذي'),
+  title: t('The Brand Director Program', 'برنامج مدير البراند'),
+  sub: t('An executive program for building a fashion brand run with a founder’s mindset.', 'برنامج تنفيذي لبناء براند أزياء يُدار بعقلية مؤسِّس.'),
+  about: t(
+    'This is not an information course. It builds a founder’s mindset: understanding the market, managing money, making decisions, launching a collection and treating the brand as a complete system.',
+    'البرنامج ليس دورة معلومات، بل يبني عقلية مؤسِّس قادرة على فهم السوق، وإدارة المال، واتخاذ القرار، وإطلاق كولكشن، والتعامل مع البراند كمنظومة كاملة.',
+  ),
+  quote: t('A brand is not a logo, a collection or an Instagram account. A brand is a system.', 'البراند ليس لوجو، وليس كولكشن، وليس حساب إنستغرام. البراند نظام.'),
+  promise: t('We don’t promise quick profit. We promise a clear map and a system that protects you from guesswork.', 'لا نعدك بربح سريع. نعدك بخارطة واضحة ونظام يحميك من العشوائية.'),
+  forWho: [
+    pair('Fashion shop owners and business owners in the field', 'أصحاب محلات الأزياء وأصحاب المشاريع في المجال'),
+    pair('Anyone with a brand idea who wants to launch it', 'من لديه فكرة براند ويريد إطلاقه'),
+    pair('Traders who want to move from selling to producing', 'التجّار الراغبون بالانتقال من البيع إلى الإنتاج'),
+    pair('Founders of a young brand', 'مؤسسو براند ناشئ'),
+    pair('People working in production in Turkey or locally', 'من يعمل في الإنتاج في تركيا أو محلياً'),
+    pair('Anyone who feels they work without a system and wants a clear one', 'من يشعر أنه يعمل بعشوائية ويريد نظاماً واضحاً'),
+  ],
+  pillars: [
+    { title: pair('Commercial and financial control', 'التحكم التجاري والمالي'), text: pair('Where real profit comes from, sales versus profit, inventory, true cost, pricing, cash flow and break-even.', 'فهم مصدر الربح الحقيقي، والفرق بين المبيعات والربح، وإدارة المخزون، وحساب التكلفة الحقيقية، والتسعير، والكاش فلو، ونقطة التعادل.') },
+    { title: pair('Product and production leadership', 'قيادة المنتج والإنتاج'), text: pair('Collection planning, how many styles, choosing the factory, managing suppliers, quality control and reducing risk.', 'تخطيط الكولكشن، وتحديد عدد الموديلات، واختيار المصنع، وإدارة الموردين، وضبط الجودة، وتقليل المخاطرة.') },
+    { title: pair('Brand and market leadership', 'قيادة البراند والسوق'), text: pair('Defining the customer, building the positioning, running the shoot as a project, content as a system and a complete launch plan.', 'تحديد العميل، وبناء الـ Positioning، وإدارة التصوير كمشروع، وبناء المحتوى كنظام، وخطة إطلاق كاملة.') },
+  ],
+  sessions: [
+    ['Business model logic', 'منطق نموذج العمل', 'Business Model Map', 'خريطة نموذج العمل'],
+    ['Frozen cash: inventory', 'المخزون المجمّد', 'Inventory Decision Rules', 'قواعد اتخاذ القرار بالمخزون'],
+    ['True cost and pricing', 'التكلفة الحقيقية والتسعير', 'Pricing Blueprint', 'نظام التسعير الإداري'],
+    ['Cash flow and break-even', 'التدفق النقدي ونقطة التعادل', 'Financial Dashboard', 'لوحة التحكم المالي'],
+    ['Drop strategy', 'استراتيجية الدروب', 'Drop Plan', 'خطة الدروب'],
+    ['Factory selection', 'اختيار المصنع', 'Production Pack', 'ملف إدارة الإنتاج'],
+    ['Supplier evaluation and negotiation', 'تقييم المورد والتفاوض', 'Supplier Scorecard', 'قائمة تقييم المورد'],
+    ['Quality', 'ضبط الجودة', 'QC System', 'نظام ضبط الجودة'],
+    ['Customer and value', 'تحديد العميل والقيمة', 'Brand Platform', 'وثيقة منصة البراند'],
+    ['Creative concept for the shoot', 'فكرة التصوير', 'Creative Brief', 'ملف إدارة التصوير'],
+    ['Content strategy', 'استراتيجية المحتوى', 'Content System', 'نظام إدارة المحتوى'],
+    ['Launch week', 'أسبوع الإطلاق', '30-day Launch Plan', 'خطة الإطلاق 30 يوماً'],
+  ].map(([en, ar, oen, oar]) => ({ topic: pair(en, ar), output: pair(oen, oar) })),
+  facts: [
+    { k: pair('Length', 'المدة'), v: pair('3 months (12 weeks)', '3 أشهر (12 أسبوعاً)') },
+    { k: pair('Sessions', 'اللقاءات'), v: pair('One 4-hour session a week, 48 hours in total', 'لقاء أسبوعي مدته 4 ساعات، 48 ساعة تدريبية') },
+    { k: pair('Seats', 'المقاعد'), v: pair('15 participants only, for close follow-up of every project', '15 مشاركاً فقط، لضمان متابعة مكثفة لكل مشروع') },
+    { k: pair('Admission', 'القبول'), v: pair('Through a short personal interview', 'عبر مقابلة شخصية قصيرة') },
+  ],
+  image: 'fashion',
+  alt: t('A fashion brand founder at her studio table with fabric swatches, sketches and a cost sheet.', 'مؤسِّسة براند أزياء في مشغلها، أمامها عيّنات أقمشة ورسومات وجدول تكاليف.'),
+};
+
 const en = {
   meta: {
-    title: 'GATE33 Academy: AI Courses for Businesses and Teams | Gate33',
-    description: 'Two live AI courses from Gate33: marketing your own business with AI, and AI training for companies, schools and organisations.',
+    title: 'MOR33 Academy: AI Courses and The Brand Director Program | Gate33',
+    description: 'MOR33 Academy by Gate33: live AI courses for business owners and teams, and The Brand Director Program for fashion brands.',
   },
   crumb: 'Academy',
-  overline: 'GATE33 Academy',
-  headline: 'Practical AI training for business owners and teams.',
-  intro: 'Two live courses from the Gate33 team: one for shop and business owners who run their own marketing, and one for companies, schools and organisations training their people.',
+  overline: 'MOR33 Academy',
+  headline: 'Practical programs for business owners, teams and fashion brands.',
+  intro: 'MOR33 is the Gate33 academy: two live AI courses for business owners and for teams, and an executive program for founders of fashion brands.',
   register: 'Register',
   forWho: 'Who it is for',
   gets: 'What you get',
@@ -107,18 +164,19 @@ const en = {
   send: 'Send by WhatsApp',
   sendNote: 'Sending opens WhatsApp with your details ready to send.',
   errName: 'Enter your name.', errPhone: 'Enter a phone number we can reach you on.', errCourse: 'Choose a course.',
-  msgHead: 'Registration request, GATE33 Academy',
+  msgHead: 'Registration request, MOR33 Academy',
+  programs: 'Programs', apply: 'Apply now', askPrice: 'Ask Gate about the price', priceVia: 'For the price, ask Gate.', forWhoList: 'Who it is for', pillarsT: 'Program pillars', sessionsT: 'Curriculum: 12 sessions', sessionsLine: 'Every 4-hour session ends with a practical output you take with you.', sCol: 'Session', tCol: 'Topic', oCol: 'Output', factsT: 'Length and format', tagline: 'Where business meets brand systems',
 };
 
 const ar: typeof en = {
   meta: {
-    title: 'أكاديمية GATE33: دورات الذكاء الاصطناعي للمشاريع والفرق',
-    description: 'دورتان مباشرتان من Gate33: تسويق مشروعك بمساعدة الذكاء الاصطناعي، وتدريب الشركات والمدارس والمؤسسات على الذكاء الاصطناعي.',
+    title: 'أكاديمية MOR33: دورات الذكاء الاصطناعي وبرنامج مدير البراند',
+    description: 'أكاديمية MOR33 من Gate33: دورات مباشرة في الذكاء الاصطناعي لأصحاب المشاريع والفرق، وبرنامج مدير البراند لبراندات الأزياء.',
   },
   crumb: 'الأكاديمية',
-  overline: 'أكاديمية GATE33',
-  headline: 'تدريب عملي على الذكاء الاصطناعي لأصحاب المشاريع والفرق.',
-  intro: 'دورتان مباشرتان يقدّمهما فريق Gate33: الأولى لأصحاب المحلات والمشاريع الذين يديرون تسويقهم بأنفسهم، والثانية للشركات والمدارس والمؤسسات التي تدرّب فرقها.',
+  overline: 'أكاديمية MOR33',
+  headline: 'برامج عملية لأصحاب المشاريع والفرق وبراندات الأزياء.',
+  intro: 'MOR33 أكاديمية Gate33: دورتان مباشرتان في الذكاء الاصطناعي لأصحاب المشاريع وللفرق، وبرنامج تنفيذي لمؤسسي براندات الأزياء.',
   register: 'سجّل الآن',
   forWho: 'لمن؟',
   gets: 'ماذا ستحصل',
@@ -134,9 +192,10 @@ const ar: typeof en = {
   send: 'أرسل عبر واتساب',
   sendNote: 'يفتح الإرسال واتساب وبياناتك جاهزة للإرسال.',
   errName: 'اكتب اسمك.', errPhone: 'اكتب رقم هاتف يمكننا التواصل معك عليه.', errCourse: 'اختر الدورة.',
-  msgHead: 'طلب تسجيل، أكاديمية GATE33',
+  msgHead: 'طلب تسجيل، أكاديمية MOR33',
+  programs: 'البرامج', apply: 'قدّم طلبك الآن', askPrice: 'اسأل Gate عن السعر', priceVia: 'للاستفسار عن السعر، اسأل Gate.', forWhoList: 'لمن البرنامج؟', pillarsT: 'محاور البرنامج', sessionsT: 'منهج البرنامج: 12 جلسة', sessionsLine: 'كل جلسة مدتها 4 ساعات، وتنتهي بمخرج عملي تأخذه معك.', sCol: 'الجلسة', tCol: 'الموضوع', oCol: 'المخرج', factsT: 'مدة البرنامج وشكله', tagline: 'Where business meets brand systems',
 };
 
-const skip = ['meta', 'intro', 'formLine', 'sendNote', 'dates'];
+const skip = ['meta', 'intro', 'formLine', 'sendNote', 'dates', 'sessionsLine', 'priceVia', 'tagline'];
 const bound = { en: bindAll(en, 'en', skip), ar: bindAll(ar, 'ar', skip) };
 export const academyPage = (lang: Lang) => bound[lang];

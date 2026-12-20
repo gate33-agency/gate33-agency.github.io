@@ -32,3 +32,76 @@
 .ac-reg__note { font-size: 13px; color: var(--muted); }
 @media (max-width: 899px) { .ac { grid-template-columns: 1fr; } .ac__facts { grid-template-columns: 1fr; gap: 0; } }
 .ac-reg [hidden] { display: none !important; }
+
+/* ── MOR33 Academy (20 Dec 2026): navy brand panel, course photos, The Brand Director Program ──
+   MOR33 colours from its logo: navy #020B19, cream #EFE9DC, Gate33 purple for the 33. */
+.mh { padding-bottom: clamp(40px, 5vw, 72px); }
+.mh__panel { position: relative; overflow: hidden; display: grid; gap: 32px; margin-top: 20px; padding: clamp(28px, 5vw, 64px); border-radius: 28px; background: #020b19; color: #efe9dc; }
+.mh__glow { position: absolute; inset: -30% -10% auto auto; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(116, 119, 184, 0.45), rgba(116, 119, 184, 0) 68%); pointer-events: none; }
+[dir='rtl'] .mh__glow { inset: -30% auto auto -10%; }
+.mh__panel > :not(.mh__glow) { position: relative; }
+.mh__logo { width: clamp(220px, 30vw, 380px); height: auto; }
+.mh__over { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #a9a3c9; }
+[lang='ar'] .mh__over { letter-spacing: 0; text-transform: none; font-size: 15px; }
+.mh__title { margin-top: 12px; max-width: 18ch; font-size: clamp(34px, 4.6vw, 68px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: #fff; text-wrap: balance; }
+[lang='ar'] .mh__title { line-height: 1.45; letter-spacing: 0; }
+.mh__intro { margin-top: 18px; max-width: 60ch; font-size: 17px; line-height: 1.65; color: #cfcbe0; }
+[lang='ar'] .mh__intro { line-height: 1.9; }
+.mh__actions { margin-top: 28px; }
+.mh__progs { display: grid; gap: 10px; padding-top: 24px; border-top: 1px solid rgba(239, 233, 220, 0.14); }
+@media (min-width: 900px) { .mh__progs { grid-template-columns: repeat(3, 1fr); } }
+.mh__progs a { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(239, 233, 220, 0.06); border: 1px solid rgba(239, 233, 220, 0.1); font-size: 15px; font-weight: 600; color: #efe9dc; text-decoration: none; transition: background var(--t-hover); }
+.mh__progs a:hover { background: rgba(239, 233, 220, 0.12); }
+.mh__progs span { font-size: 12px; font-weight: 700; color: var(--purple); }
+
+.ac__fig { margin: 0 0 clamp(32px, 4vw, 56px); border-radius: 24px; overflow: hidden; aspect-ratio: 21 / 8; background: var(--lavender); }
+.ac__fig img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+@media (max-width: 599px) { .ac__fig { aspect-ratio: 4 / 3; } }
+
+.mp { background: #020b19; color: #efe9dc; scroll-margin-top: var(--header-h); }
+.mp__top { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 900px) { .mp__top { grid-template-columns: 1fr 1fr; gap: 56px; } }
+.mp__logo { width: 200px; height: auto; }
+.mp__over { margin-top: 24px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #a9a3c9; }
+[lang='ar'] .mp__over { letter-spacing: 0; text-transform: none; font-size: 15px; }
+.mp__title { margin-top: 10px; font-size: clamp(34px, 4vw, 58px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: #fff; }
+[lang='ar'] .mp__title { line-height: 1.4; letter-spacing: 0; }
+.mp__sub { margin-top: 12px; font-size: 19px; line-height: 1.5; color: #efe9dc; }
+.mp__about { margin-top: 14px; font-size: 16px; line-height: 1.7; color: #b9b5cc; }
+[lang='ar'] .mp__sub, [lang='ar'] .mp__about { line-height: 1.9; }
+.mp__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.mp__ask { color: #efe9dc; border-color: rgba(239, 233, 220, 0.35); }
+.mp__fig { margin: 0; border-radius: 24px; overflow: hidden; aspect-ratio: 4 / 3; }
+.mp__fig img { width: 100%; height: 100%; object-fit: cover; }
+.mp__quote { margin: clamp(48px, 6vw, 88px) 0 0; padding: clamp(28px, 4vw, 48px); border-radius: 24px; background: rgba(116, 119, 184, 0.14); border: 1px solid rgba(116, 119, 184, 0.3); }
+.mp__quote p:first-child { font-size: clamp(22px, 2.6vw, 36px); line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+[lang='ar'] .mp__quote p:first-child { line-height: 1.6; letter-spacing: 0; }
+.mp__promise { margin-top: 14px; font-size: 16px; color: #cfcbe0; }
+.mp__grid { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 900px) { .mp__grid { grid-template-columns: 1fr 1fr; } }
+.mp__card { padding: clamp(22px, 3vw, 32px); border-radius: 24px; background: rgba(239, 233, 220, 0.05); border: 1px solid rgba(239, 233, 220, 0.1); }
+.mp__h { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #a9a3c9; }
+[lang='ar'] .mp__h { letter-spacing: 0; text-transform: none; font-size: 16px; }
+.mp__h--gap { margin-top: clamp(40px, 5vw, 64px); }
+.mp__list { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.mp__list li { display: flex; gap: 12px; font-size: 15px; line-height: 1.6; }
+[lang='ar'] .mp__list li { line-height: 1.85; }
+.mp__list svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--purple); }
+.mp__facts { display: grid; gap: 0; margin: 16px 0 0; }
+.mp__facts div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding-block: 12px; border-top: 1px solid rgba(239, 233, 220, 0.1); font-size: 15px; line-height: 1.6; }
+.mp__facts dt { color: #a9a3c9; }
+.mp__price { margin-top: 16px; font-weight: 600; color: #fff; }
+.mp__pillars { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 900px) { .mp__pillars { grid-template-columns: repeat(3, 1fr); } }
+.mp__pillar { padding: 24px; border-radius: 20px; background: rgba(239, 233, 220, 0.05); border: 1px solid rgba(239, 233, 220, 0.1); }
+.mp__pillar span { font-size: 12px; font-weight: 700; color: var(--purple); }
+.mp__pillar h4 { margin-top: 10px; font-size: 20px; line-height: 1.35; color: #fff; }
+.mp__pillar p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: #b9b5cc; }
+[lang='ar'] .mp__pillar p { line-height: 1.9; }
+.mp__line { margin-top: 8px; font-size: 15px; color: #b9b5cc; }
+.mp__sessions { display: grid; gap: 0; margin: 16px 0 0; padding: 0; list-style: none; }
+@media (min-width: 900px) { .mp__sessions { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+.mp__sessions li { display: grid; grid-template-columns: 34px 1fr; gap: 2px 12px; padding-block: 14px; border-top: 1px solid rgba(239, 233, 220, 0.1); }
+.mp__sn { grid-row: span 2; font-size: 13px; font-weight: 700; color: var(--purple); line-height: 1.6; }
+.mp__st { font-size: 16px; font-weight: 600; color: #fff; }
+.mp__so { font-size: 14px; color: #a9a3c9; }
