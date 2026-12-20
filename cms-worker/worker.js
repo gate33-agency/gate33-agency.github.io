@@ -15,8 +15,9 @@ const FILES = {
   testimonials: 'src/content/cms/testimonials.json',
   cases: 'src/content/cms/cases.json',
   contact: 'src/content/cms/contact.json',
+  site: 'src/content/cms/site.json',
 };
-const FILE_LABEL = { pricing: 'prices and timelines', testimonials: 'testimonials', cases: 'project details', contact: 'contact details' };
+const FILE_LABEL = { pricing: 'prices and timelines', testimonials: 'testimonials', cases: 'project details', contact: 'contact details', site: 'texts, images and sections' };
 const SESSION_DAYS = 30;
 const LOCKED = new Set(['id', 'name', 'service', 'page', 'slug']); // identify an item: never changed from the dashboard
 const RULES = {
@@ -157,14 +158,32 @@ async function save(req, env, user) {
       if (JSON.stringify(then) !== JSON.stringify(now)) return [{ error: 'conflict', file: n }, 409];
     }
     const problems = [];
-    const clean = check(now, body.files[n], [], problems);
+    const clean = n === 'site' ? checkSite(body.files[n], problems) : check(now, body.files[n], [], problems);
     if (problems.length) return [{ error: 'invalid', file: n, problems: problems.slice(0, 20) }, 422];
     if (JSON.stringify(clean) !== JSON.stringify(now)) changes.push({ n, clean });
   }
-  if (!changes.length) return [{ ok: true, commit: cur, unchanged: true }, 200];
+  // New images (already resized to WebP in the editor's browser): checked, then stored as blobs in the same commit.
+  const ups = Array.isArray(body.uploads) ? body.uploads : [];
+  if (ups.length > 16) return [{ error: 'invalid', problems: ['too many images at once'] }, 422];
+  const blobs = [];
+  let total = 0;
+  for (const u of ups) {
+    if (!u || typeof u.path !== 'string' || !/^public\/images\/uploads\/[a-z0-9-]{1,100}-[0-9]{2,4}\.webp$/.test(u.path) || typeof u.data !== 'string') return [{ error: 'invalid', problems: ['image name'] }, 422];
+    let bytes; try { bytes = b64d(u.data); } catch { return [{ error: 'invalid', problems: ['image data'] }, 422]; }
+    total += bytes.length;
+    const riff = String.fromCharCode(...bytes.slice(0, 4)), webp = String.fromCharCode(...bytes.slice(8, 12));
+    if (riff !== 'RIFF' || webp !== 'WEBP' || bytes.length > 3e6 || total > 24e6) return [{ error: 'invalid', problems: ['image must be a WebP under 3 MB'] }, 422];
+    blobs.push({ path: u.path, data: u.data });
+  }
+  if (!changes.length && !blobs.length) return [{ ok: true, commit: cur, unchanged: true }, 200];
+  const entries = changes.map(({ n, clean }) => ({ path: FILES[n], mode: '100644', type: 'blob', content: JSON.stringify(clean, null, 2) + '\n' }));
+  for (const b of blobs) {
+    const blob = await g('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b.data, encoding: 'base64' }) });
+    entries.push({ path: b.path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
   const base = await g(`/git/commits/${cur}`);
-  const tree = await g('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree: changes.map(({ n, clean }) => ({ path: FILES[n], mode: '100644', type: 'blob', content: JSON.stringify(clean, null, 2) + '\n' })) }) });
-  const message = `Dashboard (${user.name}): update ${changes.map((c) => FILE_LABEL[c.n]).join(', ')}`;
+  const tree = await g('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree: entries }) });
+  const message = `Dashboard (${user.name}): update ${changes.map((c) => FILE_LABEL[c.n]).concat(blobs.length ? [`${blobs.length} image file(s)`] : []).join(', ')}`;
   const commit = await g('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [cur], author: { name: `${user.name} (Gate33 dashboard)`, email: user.email } }) });
   await g(`/git/refs/heads/${env.BRANCH || 'main'}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
   return [{ ok: true, commit: commit.sha }, 200];
@@ -206,6 +225,37 @@ function text(v, path, problems) {
   const rule = RULES[path[path.length - 1]];
   if (rule && !rule.test(s)) problems.push(`${where}: format`);
   return s;
+}
+
+// site.json: free text (original -> new, per language), replaced images (original base -> uploaded files), hidden sections.
+const ctl = (v) => String(v).replace(/[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+function checkSite(next, problems) {
+  const out = { text: { en: {}, ar: {} }, images: {}, hidden: [] };
+  if (!next || typeof next !== 'object' || Array.isArray(next)) { problems.push('site: object expected'); return out; }
+  let n = 0;
+  for (const lang of ['en', 'ar']) {
+    const m = next.text && next.text[lang];
+    if (m == null) continue;
+    if (typeof m !== 'object' || Array.isArray(m)) { problems.push(`text.${lang}: object expected`); continue; }
+    for (const [k, v] of Object.entries(m)) {
+      if (++n > 4000) { problems.push('text: too many entries'); break; }
+      const kk = ctl(k), vv = typeof v === 'string' ? ctl(v) : '';
+      if (!kk || kk.length > 1500 || !vv || vv.length > 3000) { problems.push(`text.${lang}: empty or too long`); continue; }
+      out.text[lang][kk] = vv;
+    }
+  }
+  const imgs = next.images || {};
+  if (typeof imgs !== 'object' || Array.isArray(imgs)) problems.push('images: object expected');
+  else for (const [k, v] of Object.entries(imgs).slice(0, 500)) {
+    const ok = /^[a-z0-9][a-z0-9/_-]{0,120}$/i.test(k) && v && /^uploads\/[a-z0-9-]{1,100}$/.test(v.base) && Array.isArray(v.widths) && v.widths.length >= 1 && v.widths.length <= 6
+      && v.widths.every((w) => Number.isInteger(w) && w >= 16 && w <= 2400) && Number.isInteger(v.w) && Number.isInteger(v.h) && v.w > 0 && v.h > 0 && v.w <= 10000 && v.h <= 10000;
+    if (!ok) { problems.push(`images.${k}: invalid`); continue; }
+    out.images[k] = { base: v.base, widths: v.widths.slice().sort((a, b) => a - b), w: v.w, h: v.h };
+  }
+  const hid = next.hidden || [];
+  if (!Array.isArray(hid) || hid.length > 500 || !hid.every((x) => typeof x === 'string' && /^\/[a-z0-9/_-]*:[0-9]{1,3}:[a-z0-9_-]{1,60}$/i.test(x))) problems.push('hidden: invalid');
+  else out.hidden = [...new Set(hid)];
+  return out;
 }
 
 // ---------- base64 ----------

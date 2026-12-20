@@ -73,7 +73,7 @@ const campaignsLd = ld({ '@context': 'https://schema.org', '@type': 'Service', '
               <h2 class="pk-offer__title">{x.offerTitle}</h2>
               <p class="pk-offer__line">{x.offerLine}</p>
             </div>
-            <p class="pk-offer__left"><strong data-cms={cmsOffer}>{offer.remaining}</strong><span>{lang === 'en' ? `of ${offer.total} places left` : `من ${offer.total} أماكن متبقية`}</span></p>
+            <p class="pk-offer__left"><strong data-cms={cmsOffer}>{offer.remaining}</strong><span data-no-edit>{lang === 'en' ? `of ${offer.total} places left` : `من ${offer.total} أماكن متبقية`}</span></p>
           </div>
         )}
         <div class="sec-head">

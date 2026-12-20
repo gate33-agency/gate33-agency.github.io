@@ -3,6 +3,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; /* no sideways drift on phones: off-canvas panels and wide cards never widen the page; clip keeps sticky sections working */ scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { overflow-x: clip; }
+/* A section hidden from the dashboard (site.json "hidden"); edit mode shows it dimmed instead. */
+[data-off] { display: none !important; }
 body { margin: 0; background: var(--lavender); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 26px; -webkit-font-smoothing: antialiased; }
 [lang='ar'] body { line-height: 30px; }
 img, video, svg { display: block; max-width: 100%; }

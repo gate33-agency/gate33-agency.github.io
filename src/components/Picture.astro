@@ -1,10 +1,15 @@
 ---
 import { existsSync } from 'node:fs';
 import type { Img } from '../data/media';
+import site from '../content/cms/site.json';
 interface Props { img: Img; lang: 'en' | 'ar'; sizes?: string; loading?: 'lazy' | 'eager'; class?: string; fetchpriority?: 'high' | 'auto' }
-const { img, lang, sizes = '100vw', loading = 'lazy', class: cls, fetchpriority } = Astro.props;
+const { img: orig, lang, sizes = '100vw', loading = 'lazy', class: cls, fetchpriority } = Astro.props;
+// An image replaced from the dashboard (site.json images[<original base>]) is used when its files are in public/images.
+const ov = (site.images as Record<string, { base: string; widths: number[]; w: number; h: number }>)[orig.base];
+const swap = ov && ov.widths.some((w) => existsSync(`public/images/${ov.base}-${w}.webp`));
+const img = swap ? { ...orig, base: ov.base, widths: ov.widths, w: ov.w, h: ov.h } : orig;
 const ws = img.widths.filter((w) => existsSync(`public/images/${img.base}-${w}.webp`));
 const srcset = ws.map((w) => `/images/${img.base}-${w}.webp ${w}w`).join(', ');
 const src = `/images/${img.base}-${ws[ws.length - 1]}.webp`;
 ---
-<img class={cls} src={src} srcset={srcset} sizes={sizes} width={img.w} height={img.h} alt={img.alt[lang]} loading={loading} decoding="async" fetchpriority={fetchpriority} />
+<img class={cls} src={src} srcset={srcset} sizes={sizes} width={img.w} height={img.h} alt={img.alt[lang]} loading={loading} decoding="async" fetchpriority={fetchpriority} data-img={orig.base} />

@@ -17,6 +17,7 @@ export function pageIntro(gsap, SplitText) {
   if (!hero || window.scrollY > hero.offsetHeight * 0.5) { done(); return null; }
   const header = document.querySelector('[data-header]');
   const title = hero.querySelector('.page-hero__title');
+  if (!title) { done(); return null; } // a hero with its own layout (MOR33 Academy): no title intro, just show it
   const parts = [...hero.querySelectorAll('.ph-part')];
   const hex = hero.querySelector('[data-hex]');
   markFlow(title);
@@ -45,6 +46,7 @@ export function pageIntro(gsap, SplitText) {
 // the content below jumps back when the masks go. Measure the next element before and after the split and cancel the
 // difference with a temporary margin. Returns the undo function.
 export function keepFlow(el) {
+  if (!el) return () => {};
   const next = el.nextElementSibling;
   const probe = () => (next ? next.getBoundingClientRect().top : el.parentElement.getBoundingClientRect().bottom);
   const before = el.__flowBefore;
@@ -55,7 +57,7 @@ export function keepFlow(el) {
   el.style.marginBottom = `${mb - delta}px`;
   return () => { el.style.marginBottom = ''; };
 }
-export const markFlow = (el) => { const next = el.nextElementSibling; el.__flowBefore = next ? next.getBoundingClientRect().top : el.parentElement.getBoundingClientRect().bottom; };
+export const markFlow = (el) => { if (!el) return; const next = el.nextElementSibling; el.__flowBefore = next ? next.getBoundingClientRect().top : el.parentElement.getBoundingClientRect().bottom; };
 
 // INDEX LIST: each row wipes in from the reading edge (left in EN, right in AR) with its hairline, in sequence.
 export function rowsWipe(gsap) {

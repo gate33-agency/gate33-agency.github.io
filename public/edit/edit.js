@@ -133,13 +133,27 @@
     Object.keys(state.data.files).forEach(function (f) { if (JSON.stringify(state.data.files[f]) !== JSON.stringify(state.orig.files[f])) out[f] = state.data.files[f]; });
     return out;
   }
+  function siteChanges() {
+    var a = state.data.files.site, b = state.orig.files.site, n = 0;
+    if (!a || !b) return 0;
+    ['en', 'ar'].forEach(function (l) {
+      var x = a.text[l] || {}, y = b.text[l] || {};
+      Object.keys(x).forEach(function (k) { if (x[k] !== y[k]) n++; });
+      Object.keys(y).forEach(function (k) { if (!(k in x)) n++; });
+    });
+    Object.keys(a.images).forEach(function (k) { if (JSON.stringify(a.images[k]) !== JSON.stringify(b.images[k])) n++; });
+    Object.keys(b.images).forEach(function (k) { if (!(k in a.images)) n++; });
+    a.hidden.forEach(function (k) { if (b.hidden.indexOf(k) < 0) n++; });
+    b.hidden.forEach(function (k) { if (a.hidden.indexOf(k) < 0) n++; });
+    return n;
+  }
   function countChanges() {
-    var n = 0;
+    var n = siteChanges();
     (function walk(a, b) {
       if (Array.isArray(a) && a.every(function (x) { return typeof x === 'string'; })) { if (JSON.stringify(a) !== JSON.stringify(b)) n++; return; }
       if (a && typeof a === 'object') { Object.keys(a).forEach(function (k) { walk(a[k], b && b[k]); }); return; }
       if (a !== b) n++;
-    })(state.data.files, state.orig.files);
+    })(Object.assign({}, state.data.files, { site: 0 }), Object.assign({}, state.orig.files, { site: 0 }));
     return n;
   }
   function api(path, body) {
@@ -197,6 +211,158 @@
     }
   }
 
+  // ---------- free edits: any text block, any photo, any section (site.json) ----------
+  var LANG = AR ? 'ar' : 'en', uploads = {};
+  var NORM = function (t) { return String(t).replace(/[\u00A0\u2009\u202F]/g, ' ').replace(/\u00AD|[\u2066-\u2069\u200B-\u200D\u2063]/g, '').replace(/\s+/g, ' ').trim(); };
+  var site = function () { return state.data.files.site; };
+  function draftFiles() {
+    var f = changedFiles();
+    if (f.site && Object.keys(uploads).length) {
+      f.site = clone(f.site);
+      Object.keys(f.site.images).forEach(function (k) { var b = f.site.images[k].base; if (Object.keys(uploads).some(function (p) { return p.indexOf('public/images/' + b + '-') === 0; })) { if (state.orig.files.site.images[k]) f.site.images[k] = state.orig.files.site.images[k]; else delete f.site.images[k]; } });
+    }
+    return f;
+  }
+  function initFree() {
+    if (!site()) return;
+    // Keys come from the page as it was built: scripts may later split headings into words.
+    fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var built = doc.querySelectorAll('[data-t]'), live = document.querySelectorAll('[data-t]'), same = built.length === live.length;
+      live.forEach(function (el, i) { var src = same ? built[i] : el; el.setAttribute('data-tk', src.getAttribute('data-ot') || NORM(src.textContent)); });
+      previewFree();
+    }).catch(function () { document.querySelectorAll('[data-t]').forEach(function (el) { el.setAttribute('data-tk', el.getAttribute('data-ot') || NORM(el.textContent)); }); previewFree(); });
+    document.querySelectorAll('[data-sec]').forEach(function (sec) {
+      sec.removeAttribute('data-off');
+      if (getComputedStyle(sec).position === 'static') sec.classList.add('g33e-rel');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'g33e-secbtn'; b.setAttribute('data-g33e-sec', sec.getAttribute('data-sec'));
+      sec.appendChild(b);
+    });
+    applyHidden();
+  }
+  // Some page scripts rebuild a heading after its intro animation, which drops data-tk: the key is then worked out again.
+  function keyOfEl(el) {
+    var k = el.getAttribute('data-tk') || el.getAttribute('data-ot');
+    if (!k) {
+      var t = NORM(el.textContent), map = site().text[LANG] || {};
+      k = Object.keys(map).filter(function (x) { return NORM(map[x]) === t; })[0] || t;
+    }
+    el.setAttribute('data-tk', k);
+    return k;
+  }
+  function textEls(key) { return [].filter.call(document.querySelectorAll('[data-t]'), function (x) { return keyOfEl(x) === key; }); }
+  function previewFree() {
+    var map = site().text[LANG] || {};
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      var k = keyOfEl(el), want = Object.prototype.hasOwnProperty.call(map, k) ? map[k] : k;
+      if (NORM(el.textContent) !== NORM(want)) el.textContent = want;
+    });
+  }
+  function applyHidden() {
+    var off = site().hidden;
+    document.querySelectorAll('[data-sec]').forEach(function (sec) {
+      var is = off.indexOf(sec.getAttribute('data-sec')) > -1, b = sec.querySelector(':scope > .g33e-secbtn');
+      sec.classList.toggle('g33e-off', is);
+      if (b) { b.textContent = is ? L('مخفي عن الزوار · إظهار القسم', 'Hidden from visitors · Show section') : L('إخفاء القسم', 'Hide section'); b.setAttribute('aria-pressed', is ? 'true' : 'false'); }
+    });
+  }
+  function toggleSection(id) {
+    var off = site().hidden, i = off.indexOf(id);
+    if (i > -1) off.splice(i, 1); else off.push(id);
+    applyHidden(); refresh();
+  }
+  function markActive(els) { document.querySelectorAll('.g33e-active').forEach(function (x) { x.classList.remove('g33e-active'); }); els.forEach(function (x) { x.classList.add('g33e-active'); }); }
+  // Keep the item in sight next to the panel (phones: the panel covers the lower part of the screen).
+  function keepInView(el) {
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    if (innerWidth <= 760) { if (r.top < 70 || r.bottom > innerHeight * 0.36) window.scrollTo({ top: Math.max(0, r.top + scrollY - 90), behavior: 'smooth' }); }
+    else if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function openText(el) {
+    var key = keyOfEl(el), map = site().text[LANG], cur = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key, els = textEls(key);
+    state.open = { kind: 'text', key: key };
+    markActive(els);
+    var rich = el.tagName !== 'A' && el.querySelector('a,strong,em,b,i,br');
+    var h = head(L('تعديل نص', 'Edit text'), false) + '<div class="g33e-body">' +
+      '<p class="g33e-note">' + (AR ? 'يُعدَّل النص العربي فقط. لتعديل النص الإنجليزي افتح الصفحة بالإنجليزية.' : 'Only the English text changes. To edit the Arabic text, open the page in Arabic.') + '</p>' +
+      '<div class="g33e-field"><label for="g33e-free">' + L('النص', 'Text') + '</label><textarea id="g33e-free" data-free dir="' + (AR ? 'rtl' : 'ltr') + '" rows="' + Math.min(10, Math.max(2, Math.ceil(cur.length / 38))) + '">' + esc(cur) + '</textarea>' +
+      '<small class="g33e-hint" data-hint="free">' + L('لا يمكن ترك النص فارغاً؛ لإخفاء الجزء كله استخدم «إخفاء القسم».', 'The text cannot be empty; to remove the whole part, use "Hide section".') + '</small></div>' +
+      (rich ? '<p class="g33e-note">' + L('هذا النص فيه رابط أو تنسيق، وسيصبح نصاً عادياً بعد التعديل.', 'This text has a link or formatting inside; it becomes plain text after editing.') + '</p>' : '') +
+      '<p class="g33e-foot">' + (els.length > 1 ? L('يظهر هذا النص في ' + els.length + ' أماكن في هذه الصفحة، ويتغيّر في كل مكان يظهر فيه في الموقع. ', 'This text appears ' + els.length + ' times on this page and changes everywhere it appears on the site. ') : L('يتغيّر هذا النص في كل مكان يظهر فيه في الموقع. ', 'This text changes everywhere it appears on the site. ')) + L('تظهر التعديلات فور كتابتها.', 'Changes show as you type.') + '</p>' +
+      (cur !== key ? '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع النص الأصلي', 'Restore the original text') + '</button>' : '') + '</div>';
+    openPanel(h); keepInView(el);
+  }
+  function setText(inp) {
+    var key = state.open.key, v = inp.value.replace(/\r/g, ''), ok = NORM(v).length > 0 && v.length <= 3000, map = site().text[LANG];
+    inp.closest('.g33e-field').classList.toggle('is-bad', !ok);
+    if (ok) {
+      if (NORM(v) === key) delete map[key]; else map[key] = v.trim();
+      textEls(key).forEach(function (x) { x.textContent = ok ? v.trim() : key; });
+    }
+    refresh();
+  }
+  function revertFree() {
+    if (state.open.kind === 'text') { delete site().text[LANG][state.open.key]; textEls(state.open.key).forEach(function (x) { x.textContent = state.open.key; }); var el = textEls(state.open.key)[0]; refresh(); if (el) openText(el); return; }
+    if (state.open.kind === 'image') {
+      var b = state.open.base, ov = site().images[b];
+      if (ov) Object.keys(uploads).forEach(function (p) { if (p.indexOf('public/images/' + ov.base + '-') === 0) delete uploads[p]; });
+      delete site().images[b];
+      imgEls(b).forEach(function (im) { if (im.dataset.g33eSrc) { im.src = im.dataset.g33eSrc; im.srcset = im.dataset.g33eSrcset; } });
+      refresh(); openImage(imgEls(b)[0]);
+    }
+  }
+  function imgEls(base) { return [].filter.call(document.querySelectorAll('img[data-img]'), function (x) { return x.getAttribute('data-img') === base; }); }
+  function openImage(im) {
+    var base = im.getAttribute('data-img'), ov = site().images[base], els = imgEls(base);
+    state.open = { kind: 'image', base: base };
+    markActive(els);
+    var h = head(L('تغيير صورة', 'Change image'), false) + '<div class="g33e-body">' +
+      '<div class="g33e-imgprev"><img alt="" src="' + esc(im.currentSrc || im.src) + '"></div>' +
+      '<label class="g33e-btn g33e-btn--p g33e-btn--full g33e-file">' + L('اختيار صورة جديدة', 'Choose a new image') + '<input type="file" accept="image/*" data-free></label>' +
+      '<p class="g33e-note">' + L('تُصغَّر الصورة وتُضغط تلقائياً قبل الرفع. الأفضل صورة عرضها 1600 بكسل على الأقل وبنفس اتجاه الصورة الحالية (أفقية أو طولية)، ويجب الحفظ قبل الانتقال إلى صفحة أخرى.', 'The image is resized and compressed before upload. Best: at least 1600 px wide, in the same orientation as the current one; save before moving to another page.') + '</p>' +
+      '<p class="g33e-foot" data-g33e-imgstate>' + (els.length > 1 ? L('تظهر هذه الصورة في ' + els.length + ' أماكن في هذه الصفحة، وتتغيّر في كل مكان تظهر فيه. ', 'This image appears ' + els.length + ' times on this page and changes everywhere it appears. ') : L('تتغيّر الصورة في كل مكان تظهر فيه في الموقع.', 'The image changes everywhere it appears on the site.')) + '</p>' +
+      (ov ? '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع الصورة الأصلية', 'Restore the original image') + '</button>' : '') + '</div>';
+    openPanel(h); keepInView(im);
+  }
+  function pickImage(inp) {
+    var file = inp.files && inp.files[0], base = state.open.base, info = panel.querySelector('[data-g33e-imgstate]');
+    if (!file) return;
+    if (!/^image\//.test(file.type) || file.size > 40e6) { info.textContent = L('يُرجى اختيار ملف صورة.', 'Please choose an image file.'); return; }
+    info.textContent = L('جارٍ تجهيز الصورة…', 'Preparing the image…');
+    var url = URL.createObjectURL(file), pic = new Image();
+    pic.onload = function () {
+      var W = pic.naturalWidth, H = pic.naturalHeight, widths = [480, 800, 1200, 1600].filter(function (w) { return w <= W; });
+      if (!widths.length) widths = [W];
+      var slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(-50) + '-' + Date.now().toString(36), done = 0, out = {}, big;
+      widths.forEach(function (w) {
+        var c = document.createElement('canvas'); c.width = w; c.height = Math.round(H * w / W);
+        var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(pic, 0, 0, c.width, c.height);
+        c.toBlob(function (blob) {
+          if (!blob || blob.type !== 'image/webp') { info.textContent = L('هذا المتصفح لا يدعم تجهيز الصور. يُرجى استخدام Chrome أو Edge.', 'This browser cannot prepare images. Please use Chrome or Edge.'); return; }
+          if (w === widths[widths.length - 1]) big = blob;
+          var rd = new FileReader();
+          rd.onload = function () {
+            out['public/images/uploads/' + slug + '-' + w + '.webp'] = String(rd.result).split(',')[1];
+            if (++done < widths.length) return;
+            var ov = site().images[base];
+            if (ov) Object.keys(uploads).forEach(function (p) { if (p.indexOf('public/images/' + ov.base + '-') === 0) delete uploads[p]; });
+            Object.keys(out).forEach(function (p) { uploads[p] = out[p]; });
+            site().images[base] = { base: 'uploads/' + slug, widths: widths, w: W, h: H };
+            var src = URL.createObjectURL(big);
+            imgEls(base).forEach(function (im) { if (!im.dataset.g33eSrc) { im.dataset.g33eSrc = im.src; im.dataset.g33eSrcset = im.srcset; } im.srcset = ''; im.src = src; });
+            var pv = panel.querySelector('.g33e-imgprev img'); if (pv) pv.src = src;
+            info.textContent = L('جاهزة. اضغط «حفظ ونشر» لرفعها.', 'Ready. Press "Save and publish" to upload it.');
+            URL.revokeObjectURL(url); refresh();
+          };
+          rd.readAsDataURL(blob);
+        }, 'image/webp', 0.82);
+      });
+    };
+    pic.onerror = function () { info.textContent = L('تعذّر فتح الصورة.', 'The image could not be opened.'); };
+    pic.src = url;
+  }
+
   // ---------- interface ----------
   var BLK = '<svg viewBox="0 0 220.8 214.2" aria-hidden="true"><path d="M90.7 214.2H0v-88L130.1 0h90.7v88z"/></svg>';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -224,27 +390,38 @@
     panel.className = 'g33e-panel'; panel.dir = AR ? 'rtl' : 'ltr'; panel.setAttribute('data-lenis-prevent', ''); panel.setAttribute('aria-hidden', 'true');
     document.body.appendChild(panel);
     panel.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-g33e-go],[data-g33e-close],[data-g33e-back],[data-g33e-logout],[data-g33e-quote]'); if (!b) return;
+      var b = e.target.closest('[data-g33e-go],[data-g33e-close],[data-g33e-back],[data-g33e-logout],[data-g33e-quote],[data-g33e-revert]'); if (!b) return;
       if (b.hasAttribute('data-g33e-close')) closePanel();
       if (b.hasAttribute('data-g33e-back')) openIndex();
       if (b.hasAttribute('data-g33e-go')) { var p = parseKey(b.getAttribute('data-g33e-go')); openItem(p[0], p[1]); }
       if (b.hasAttribute('data-g33e-logout')) { store.del(KEY); location.href = '/login/?out=1'; }
       if (b.hasAttribute('data-g33e-quote')) toggleQuote(b);
+      if (b.hasAttribute('data-g33e-revert')) revertFree();
     });
     panel.addEventListener('input', onInput);
     panel.addEventListener('change', onInput);
     document.addEventListener('click', function (e) {
-      if (state.preview || !state.data) return;
-      var el = e.target.closest && e.target.closest('[data-cms]');
-      if (!el || el.closest('.g33e-panel,.g33e-bar')) return;
-      e.preventDefault(); e.stopPropagation();
-      var p = parseKey(el.getAttribute('data-cms')); openItem(p[0], p[1], e.target);
+      if (state.preview || !state.data || !e.target.closest) return;
+      if (e.target.closest('.g33e-panel,.g33e-bar')) return;
+      var sb = e.target.closest('[data-g33e-sec]');
+      if (sb) { e.preventDefault(); e.stopPropagation(); toggleSection(sb.getAttribute('data-g33e-sec')); return; }
+      var free = !!state.data.files.site;
+      var tx = free && e.target.closest('[data-t]');
+      if (tx) { e.preventDefault(); e.stopPropagation(); openText(tx); return; }
+      // A photo may sit under a card's link layer: look through the layers at the pointer.
+      var im = free && (e.target.closest('img[data-img]') || (document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : []).filter(function (x) { return x.matches && x.matches('img[data-img]'); })[0]);
+      if (im) { e.preventDefault(); e.stopPropagation(); openImage(im); return; }
+      var el = e.target.closest('[data-cms]');
+      if (el) { e.preventDefault(); e.stopPropagation(); var p = parseKey(el.getAttribute('data-cms')); openItem(p[0], p[1], e.target); }
     }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) closePanel(); });
     // Keep Ask Gate above the bar (the bar wraps to two rows on phones).
     var lift = function () { var r = bar.getBoundingClientRect(); document.documentElement.style.setProperty('--g33e-lift', Math.round(innerHeight - r.top + 20) + 'px'); };
     lift(); addEventListener('resize', lift);
-    window.addEventListener('beforeunload', function () { if (state.data && countChanges()) store.set(DRAFT, { head: state.data.head, files: changedFiles() }); });
+    window.addEventListener('beforeunload', function (e) {
+      if (state.data && countChanges()) store.set(DRAFT, { head: state.data.head, files: draftFiles() });
+      if (Object.keys(uploads).length && !state.saving) { e.preventDefault(); e.returnValue = ''; } // new photos live only on this page until saved
+    });
   }
   function setStatus(t, kind) { statusEl.textContent = t; statusEl.className = 'g33e-status' + (kind ? ' is-' + kind : ''); }
   function refresh() {
@@ -252,7 +429,7 @@
     if (!state.saving) setStatus(n ? (AR ? (n === 1 ? 'تعديل واحد لم يُحفظ' : n === 2 ? 'تعديلان لم يُحفظا' : n + ' تعديلات لم تُحفظ') : n + (n === 1 ? ' unsaved change' : ' unsaved changes')) : L('لا توجد تعديلات غير محفوظة', 'No unsaved changes'));
     saveBtn.disabled = !n || state.saving || !!panel.querySelector('.is-bad');
     undoBtn.disabled = !n || state.saving;
-    if (n) store.set(DRAFT, { head: state.data.head, files: changedFiles() }); else store.del(DRAFT);
+    if (n) store.set(DRAFT, { head: state.data.head, files: draftFiles() }); else store.del(DRAFT);
   }
   function openPanel(html) {
     panel.innerHTML = html; panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false');
@@ -279,6 +456,12 @@
       });
       h += '</ul>';
     });
+    if (state.data.files.site) {
+      var sd = state.data.files.site, nt = Object.keys(sd.text.ar).length + Object.keys(sd.text.en).length;
+      h += '<h3 class="g33e-gt">' + L('النصوص والصور والأقسام', 'Texts, images and sections') + '</h3><p class="g33e-note">' +
+        L('اضغط على أي نص أو صورة في الصفحة لتعديلها، واستخدم زر «إخفاء القسم» أعلى كل قسم. للانتقال بين الصفحات استخدم «معاينة كزائر».', 'Click any text or image on the page to edit it, and use "Hide section" at the top of each section. To move between pages, use "View as visitor".') +
+        '</p><p class="g33e-foot">' + L('نصوص معدّلة: ', 'Edited texts: ') + nt + ' · ' + L('صور مستبدلة: ', 'Replaced images: ') + Object.keys(sd.images).length + ' · ' + L('أقسام مخفية: ', 'Hidden sections: ') + sd.hidden.length + '</p>';
+    }
     h += '<p class="g33e-who">' + esc(auth.name || auth.email || '') + ' · <button type="button" class="g33e-link" data-g33e-logout>' + L('تسجيل الخروج', 'Sign out') + '</button></p></div>';
     openPanel(h);
   }
@@ -325,7 +508,10 @@
     else { inp.disabled = false; inp.value = inp.dataset.prev || (at(state.orig.files[state.open.file], state.open.path)[k] !== 'quote' ? at(state.orig.files[state.open.file], state.open.path)[k] : ''); set(k, inp.value.trim(), inp); inp.focus(); }
   }
   function onInput(e) {
-    var el = e.target; if (!state.open || !el.hasAttribute('data-k')) return;
+    var el = e.target;
+    if (state.open && state.open.kind === 'text' && el.hasAttribute('data-free')) return setText(el);
+    if (state.open && state.open.kind === 'image' && el.hasAttribute('data-free') && e.type === 'change') return pickImage(el);
+    if (!state.open || !el.hasAttribute('data-k')) return;
     var k = el.getAttribute('data-k'), v;
     if (el.type === 'checkbox') v = el.checked;
     else if (el.hasAttribute('data-lines')) v = el.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -357,16 +543,17 @@
     store.del(DRAFT); location.reload();
   }
   function save() {
-    var files = changedFiles(); if (!Object.keys(files).length) return;
+    var files = changedFiles(); if (!Object.keys(files).length && !Object.keys(uploads).length) return;
     if (panel.querySelector('.is-bad')) { setStatus(L('يوجد حقل بصيغة غير صحيحة', 'A field has an invalid format'), 'bad'); return; }
     state.saving = true; saveBtn.disabled = undoBtn.disabled = true; setStatus(L('جارٍ الحفظ…', 'Saving…'));
-    api('/save', { base: state.data.head, files: files }).then(function (r) {
+    var ups = Object.keys(uploads).map(function (p) { return { path: p, data: uploads[p] }; });
+    api('/save', { base: state.data.head, files: files, uploads: ups }).then(function (r) {
       state.saving = false;
       if (r.status === 401) return signedOut();
       if (r.status === 409) { setStatus(L('عُدّلت البيانات من جهة أخرى. التعديلات محفوظة على هذا الجهاز؛ يُرجى تحديث الصفحة والمحاولة مجدداً.', 'The data was changed elsewhere. The edits are kept on this device; please reload the page and try again.'), 'bad'); store.set(DRAFT, { head: '', files: files }); refresh(); return; }
       if (r.status === 422) { setStatus(L('يوجد حقل بصيغة غير صحيحة', 'A field has an invalid format') + (r.problems ? ' (' + r.problems[0] + ')' : ''), 'bad'); refresh(); return; }
       if (!r.ok) { setStatus(L('تعذّر الحفظ حالياً. التعديلات ما زالت محفوظة على هذا الجهاز.', 'Saving is not possible right now. The edits are still kept on this device.'), 'bad'); refresh(); return; }
-      state.orig = clone(state.data); state.data.head = r.commit; store.del(DRAFT);
+      state.orig = clone(state.data); state.data.head = r.commit; store.del(DRAFT); uploads = {};
       refresh(); saveBtn.disabled = true;
       setStatus(L('تم الحفظ. جارٍ تحديث الموقع (نحو دقيقة)…', 'Saved. Updating the site (about a minute)…'), 'busy');
       waitLive(r.commit, 0);
@@ -392,7 +579,7 @@
       state.orig = { head: r.head, files: r.files }; state.data = clone(state.orig);
       var d = store.get(DRAFT);
       if (d && d.files) Object.keys(d.files).forEach(function (f) { if (state.data.files[f]) state.data.files[f] = d.files[f]; });
-      previewAll(); refresh();
+      previewAll(); initFree(); refresh();
     }).catch(function () { setStatus(L('تعذّر الاتصال بلوحة التحكم.', 'The dashboard cannot be reached.'), 'bad'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

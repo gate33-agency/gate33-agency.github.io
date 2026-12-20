@@ -61,7 +61,7 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
       </div>
       <div class="container hero__content">
         <p class="hero__eyebrow">{c.hero.eyebrow}</p>
-          <a class="hero__offer" href="#packages"><span class="hero__offer-dot" aria-hidden="true"></span>{lang === 'ar' ? <span>حملات يناير<span class="hero__offer-long"> التأسيسية</span> من {campaignPrices[0].jan} شيكل<span class="hero__offer-long"> شهرياً</span></span> : <span>January<span class="hero__offer-long"> founding</span> campaigns from ILS {campaignPrices[0].jan}<span class="hero__offer-long"> a month</span></span>}<Icon name="arrow" class="hero__offer-ic" /></a>
+          <a class="hero__offer" href="#packages" data-no-edit><span class="hero__offer-dot" aria-hidden="true"></span>{lang === 'ar' ? <span>حملات يناير<span class="hero__offer-long"> التأسيسية</span> من {campaignPrices[0].jan} شيكل<span class="hero__offer-long"> شهرياً</span></span> : <span>January<span class="hero__offer-long"> founding</span> campaigns from ILS {campaignPrices[0].jan}<span class="hero__offer-long"> a month</span></span>}<Icon name="arrow" class="hero__offer-ic" /></a>
         <h1 class="hero__title" id="hero-title">{c.hero.headline.map((l, i) => <span>{l}{i < c.hero.headline.length - 1 ? ' ' : ''}</span>)}</h1>
         <div class="hero__row">
           <p class="hero__lede">{c.hero.lede}</p>

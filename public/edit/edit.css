@@ -81,3 +81,29 @@
 .g33-edit .ag-teaser { bottom: calc(var(--ag-edge) + var(--ag-size) / 2 - 22px + var(--g33e-lift)); }
 .g33-edit .ag-panel { max-height: calc(100dvh - 2 * var(--ag-edge) - var(--g33e-lift)); }
 .g33-edit.g33e-viewing { --g33e-lift: 0px; }
+
+/* Free edits: any text, any photo, any section */
+.g33-edit:not(.g33e-viewing) [data-t] { cursor: text; border-radius: 3px; transition: outline-color .15s, background-color .15s; }
+.g33-edit:not(.g33e-viewing) [data-t]:hover { outline: 1.5px dashed rgba(116, 119, 184, .9); outline-offset: 3px; }
+.g33-edit:not(.g33e-viewing) img[data-img] { cursor: pointer; }
+.g33-edit:not(.g33e-viewing) img[data-img]:hover { outline: 3px solid var(--g33e-lav); outline-offset: -3px; }
+.g33-edit:not(.g33e-viewing) [data-t].g33e-active, .g33-edit:not(.g33e-viewing) img[data-img].g33e-active { outline: 2px solid var(--g33e-lav); outline-offset: 3px; background-color: rgba(116, 119, 184, .1); }
+.g33-edit:not(.g33e-viewing) img[data-img].g33e-active { outline-offset: -3px; }
+.g33e-rel { position: relative; }
+.g33e-secbtn { position: absolute; z-index: 40; top: 12px; inset-inline-start: 12px; min-height: 34px; padding: 6px 14px; border: 1px solid var(--g33e-line); border-radius: 999px; background: var(--g33e-ink); color: var(--g33e-paper); font: 500 13px/1.2 var(--font, system-ui), sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); opacity: .9; }
+.g33e-secbtn:hover { opacity: 1; border-color: var(--g33e-lav); }
+.g33e-secbtn:focus-visible { outline: 2px solid var(--g33e-lavhi); outline-offset: 2px; }
+.g33e-secbtn[aria-pressed="true"] { background: var(--g33e-yel); color: var(--g33e-ink); border-color: var(--g33e-yel); }
+.g33-edit .g33e-off { opacity: .4; filter: grayscale(.6); }
+.g33-edit .g33e-off > .g33e-secbtn { opacity: 1; }
+.g33e-viewing .g33e-secbtn { display: none; }
+.g33e-viewing .g33e-off { display: none !important; }
+.g33e-btn--full { display: flex; width: 100%; justify-content: center; margin-top: 12px; }
+.g33e-file { position: relative; overflow: hidden; cursor: pointer; }
+.g33e-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.g33e-imgprev { margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: var(--g33e-ink2); border: 1px solid var(--g33e-line); }
+.g33e-imgprev img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+@media (max-width: 760px) { .g33e-secbtn { top: 8px; inset-inline-start: 8px; font-size: 12px; min-height: 30px; padding: 5px 12px; } }
+.g33e-file { align-items: center; }
+main > [data-sec]:first-child > .g33e-secbtn { top: 132px; }
+@media (max-width: 760px) { main > [data-sec]:first-child > .g33e-secbtn { top: 112px; } }
