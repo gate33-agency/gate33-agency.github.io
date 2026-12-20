@@ -127,6 +127,13 @@ Rules:
 Answer with JSON only, exactly this shape: {"text": "<your reply>", "card": <null or one of: "services", "service:<slug>", "campaign:0", "campaign:1", "campaign:2", "work", "routes">}
 Choose a card only when it helps: "service:<slug>" for one service (slugs are listed in the content), "campaign:<n>" for one campaign (0, 1, 2 in the order listed), "routes" when the visitor wants to order, book, get a quote or talk to the team.`;
 
+// The reply language follows the script of the visitor's last message (falls back to the page language).
+function replyLang(messages, lang) {
+  const last = [...messages].reverse().find((m) => m.role === 'user');
+  const ar = last ? /[\u0600-\u06FF]/.test(last.content) : lang === 'ar';
+  return ar ? 'The visitor wrote in Arabic. Write your entire reply (the "text" value) in formal Modern Standard Arabic only, with no English sentences; keep Arabic names as the Arabic site writes them.'
+            : 'The visitor wrote in English. Write your entire reply in clear UK English.';
+}
 async function ask(body, env) {
   if (env.ASK_ON !== '1' || !env.ANTHROPIC_API_KEY) return [{ error: 'off' }, 503];
   const lang = body.lang === 'ar' ? 'ar' : 'en';
@@ -147,7 +154,7 @@ async function ask(body, env) {
     headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: env.ASK_MODEL || 'claude-haiku-5-5', max_tokens: 1200,
-      system: [{ type: 'text', text: RULES_TEXT }, { type: 'text', text: `Site content (${lang === 'ar' ? 'Arabic' : 'English'} site):\n\n${kb}`, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: RULES_TEXT }, { type: 'text', text: `Site content (${lang === 'ar' ? 'Arabic' : 'English'} site):\n\n${kb}`, cache_control: { type: 'ephemeral' } }, { type: 'text', text: replyLang(messages, lang) }],
       messages,
     }),
   });
