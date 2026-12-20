@@ -146,7 +146,7 @@ async function ask(body, env) {
     method: 'POST',
     headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: env.ASK_MODEL || 'claude-haiku-5-5', max_tokens: 500,
+      model: env.ASK_MODEL || 'claude-haiku-5-5', max_tokens: 1200,
       system: [{ type: 'text', text: RULES_TEXT }, { type: 'text', text: `Site content (${lang === 'ar' ? 'Arabic' : 'English'} site):\n\n${kb}`, cache_control: { type: 'ephemeral' } }],
       messages,
     }),
@@ -155,8 +155,8 @@ async function ask(body, env) {
   const j = await r.json();
   const raw = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
   let text = raw, card = null;
-  try { const p = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); text = String(p.text || ''); card = typeof p.card === 'string' && CARD.test(p.card) ? p.card : null; } catch { /* plain text answer */ }
+  try { const p = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); text = String(p.text || ''); card = typeof p.card === 'string' && CARD.test(p.card) ? p.card : null; } catch { const m = raw.match(/"text"\s*:\s*"((?:[^"\\]|\\.)*)/); if (m) { try { text = JSON.parse(`"${m[1]}"`); } catch { text = m[1]; } } } // cut-off or plain answer: keep what is readable
   text = text.replace(/[*_#`]/g, '').trim().slice(0, 1200);
-  if (!text) return [{ error: 'ai' }, 502];
+  if (!text) return [{ error: 'ai', stop: String(j.stop_reason || '').slice(0, 20) }, 502];
   return [{ text, card }, 200];
 }
