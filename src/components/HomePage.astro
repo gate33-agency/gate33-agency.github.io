@@ -81,6 +81,28 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
       </div>
     </section>
 
+    <!-- CAMPAIGNS: moved right under the hero for the January 2027 founding offer (Shifaa, 20 Dec). Goes back above PROCESS afterwards. -->
+    <section class="section offer-first" id="packages" aria-labelledby="packages-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="overline" data-reveal="fade">{c.packages.eyebrow}</p>
+            <h2 class="h2 sec-head__title" id="packages-title" data-reveal="fade">{c.packages.title}</h2>
+          </div>
+          <p class="sec-head__line" data-reveal="fade" data-reveal-delay="250">{c.packages.line}</p>
+        </div>
+        <div class="pkgs" data-pkgs>
+          {c.packages.items.map((p, i) => (
+            <PackageCard cms={cmsPkg(i)} pkg={p} i={i} price={campaignPrices[i]} lang={lang} />
+          ))}
+        </div>
+        <div class="pkgs__foot">
+          <p class="pkgs__note">{campaignCopy[lang].geo}</p>
+          <Button variant="link" href={`/${lang}/packages/#addons`} arrow>{campaignCopy[lang].addonsTitle}</Button>
+        </div>
+      </div>
+    </section>
+
     <!-- INTRO + CLIENTS -->
     <section class="clients-sec" aria-labelledby="clients-title">
       <div class="container">
@@ -139,6 +161,14 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
       </div>
     </section>
 
+    <!-- ASK GATE BAND (Shifaa, 20 Dec): one straight, direct line between the work and the services -->
+    <section class="ask-band" aria-label="Ask Gate">
+      <div class="container ask-band__in">
+        <p class="ask-band__q">{lang === 'ar' ? 'لديك مشروع تجاري ولا تعرف من أين تبدأ في تسويقه؟' : 'Running a business and not sure where to start with its marketing?'}</p>
+        <button class="ask-band__btn" type="button" data-open-panel data-ask-intent="services" aria-haspopup="dialog"><Icon name="gate" /><span>{lang === 'ar' ? 'اسأل Gate' : 'Ask Gate'}</span><Icon name="arrow" /></button>
+      </div>
+    </section>
+
     <!-- SERVICES (dark) -->
     <section class="section services-sec on-dark" id="services" aria-labelledby="services-title">
       <div class="container">
@@ -176,28 +206,6 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
           </li>
         </ul>
         <p class="swipe-note">{c.services.swipe}</p>
-      </div>
-    </section>
-
-    <!-- PACKAGES -->
-    <section class="section" id="packages" aria-labelledby="packages-title">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="overline" data-reveal="fade">{c.packages.eyebrow}</p>
-            <h2 class="h2 sec-head__title" id="packages-title" data-reveal="fade">{c.packages.title}</h2>
-          </div>
-          <p class="sec-head__line" data-reveal="fade" data-reveal-delay="250">{c.packages.line}</p>
-        </div>
-        <div class="pkgs" data-pkgs>
-          {c.packages.items.map((p, i) => (
-            <PackageCard cms={cmsPkg(i)} pkg={p} i={i} price={campaignPrices[i]} lang={lang} />
-          ))}
-        </div>
-        <div class="pkgs__foot">
-          <p class="pkgs__note">{campaignCopy[lang].geo}</p>
-          <Button variant="link" href={`/${lang}/packages/#addons`} arrow>{campaignCopy[lang].addonsTitle}</Button>
-        </div>
       </div>
     </section>
 
