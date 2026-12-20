@@ -29,7 +29,7 @@ export interface CampaignDef {
 export const campaignDefs: CampaignDef[] = [
   {
     slug: 'content-strategy',
-    name: t('Content + Strategy', 'المحتوى والاستراتيجية'),
+    name: t('Start', 'البداية'),
     short: t('Planned content and a paid ad every month.', 'محتوى مخطَّط له وإعلان ممول كل شهر.'),
     line: t(
       'The base every other campaign builds on. We decide what to post, why and for whom, so each month’s posts serve a clear goal and your time is saved because the content is planned ahead.',
@@ -44,7 +44,7 @@ export const campaignDefs: CampaignDef[] = [
   },
   {
     slug: 'monthly-production',
-    name: t('Monthly Production', 'الإنتاج الشهري'),
+    name: t('Presence', 'الحضور'),
     short: t('A monthly shoot, designs and two paid campaigns.', 'يوم تصوير وتصاميم وحملتان ممولتان كل شهر.'),
     line: t('Strategy, a monthly shoot and paid ads, produced for you every month.', 'استراتيجية، ويوم تصوير، وإعلانات ممولة، يُنتَج كل ذلك لك شهرياً.'),
     items: [
@@ -58,7 +58,7 @@ export const campaignDefs: CampaignDef[] = [
   },
   {
     slug: 'full-launch',
-    name: t('Full Launch', 'الانطلاقة الشاملة'),
+    name: t('Launch', 'الانطلاقة'),
     short: t('Identity, website and film, then monthly content.', 'هوية وموقع وفيلم، ثم محتوى كل شهر.'),
     line: t('A new or upgraded identity, a website and a film, then content every month.', 'هوية جديدة أو مطوَّرة، وموقع، وفيلم، ثم محتوى كل شهر.'),
     items: [

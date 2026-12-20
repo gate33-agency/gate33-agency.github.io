@@ -20,8 +20,8 @@ export interface PackagesPageCopy {
 const a = pricing.addons;
 const en: PackagesPageCopy = {
   meta: {
-    title: 'Monthly Campaigns: Content, Production & Launch | Gate33',
-    description: 'Three monthly campaigns from Gate33: Content + Strategy, Monthly Production and Full Launch. Prices in shekels a month, excl. VAT.',
+    title: 'Monthly Campaigns: Start, Presence and Launch | Gate33',
+    description: 'Three monthly campaigns from Gate33: Start, Presence and Launch. Prices in shekels a month, excl. VAT.',
   },
   crumb: 'Campaigns',
   overline: 'Monthly campaigns',
@@ -41,7 +41,7 @@ const en: PackagesPageCopy = {
     'Monthly, paid in advance. The first month is paid when you confirm, before work begins.',
     'The ad budget spent on the platforms is not included and is paid to the platforms directly.',
     'Cancel any time with 30 days’ written notice. A month already paid is not refunded.',
-    'Full Launch has a minimum term of 6 months.',
+    'Launch has a minimum term of 6 months.',
   ],
   termsLink: 'Full payment and cancellation terms',
   askOver: 'Not sure which one?',
@@ -55,8 +55,8 @@ const en: PackagesPageCopy = {
     { q: 'Are the prices monthly, and do they include VAT?', a: 'Every price is in shekels a month and excludes VAT.' },
     { q: 'What is the January 2027 founding offer?', a: `The founding prices are open to the first 10 clients and are valid until 31 January 2027. From February, the regular monthly price of each campaign applies.` },
     { q: 'Can I add a shoot, a website or a logo to my campaign?', a: `Yes. Any add-on to an active campaign, such as a shoot, a website design, a logo design or GEO, comes with a ${a.discount}% discount.` },
-    { q: 'Do you visit my shop or company?', a: `Yes, as an extra: each visit is ${a.visit} ILS. Content + Strategy does not include visits.` },
-    { q: 'Is there a referral discount?', a: `Yes. You get ${a.referral}% off for each new client you refer, on Monthly Production and Full Launch. Discounts add up to ${a.cap}% at most, and the founding offer is not combined with any other discount.` },
+    { q: 'Do you visit my shop or company?', a: `Yes, as an extra: each visit is ${a.visit} ILS. Start does not include visits.` },
+    { q: 'Is there a referral discount?', a: `Yes. You get ${a.referral}% off for each new client you refer, on Presence and Launch. Discounts add up to ${a.cap}% at most, and the founding offer is not combined with any other discount.` },
     { q: 'What is GEO?', a: 'GEO improves how your brand appears in AI search engines. It is an optional extra service and is not included in the three campaigns.' },
     { q: 'How do I order a campaign?', a: 'Press Order now on the campaign. Ask Gate takes it from there, or connects you with the team, and we confirm the start with you.' },
   ],
@@ -69,8 +69,8 @@ const en: PackagesPageCopy = {
 
 const ar: PackagesPageCopy = {
   meta: {
-    title: 'الحملات الشهرية: المحتوى والإنتاج والانطلاقة الشاملة | Gate33',
-    description: 'ثلاث حملات شهرية من Gate33: المحتوى والاستراتيجية، والإنتاج الشهري، والانطلاقة الشاملة. الأسعار بالشيكل شهرياً، غير شاملة ضريبة القيمة المضافة.',
+    title: 'الحملات الشهرية: البداية والحضور والانطلاقة | Gate33',
+    description: 'ثلاث حملات شهرية من Gate33: البداية، والحضور، والانطلاقة. الأسعار بالشيكل شهرياً، غير شاملة ضريبة القيمة المضافة.',
   },
   crumb: 'الحملات',
   overline: 'الحملات الشهرية',
@@ -90,7 +90,7 @@ const ar: PackagesPageCopy = {
     'اشتراك شهري يُدفع مقدماً، ويُدفع الشهر الأول عند تأكيد الطلب وقبل بدء العمل.',
     'لا تشمل الأسعار ميزانية الإعلانات التي تُصرف على المنصات، ويدفعها العميل للمنصات مباشرة.',
     'يمكن الإلغاء في أي وقت بإشعار مكتوب قبل 30 يوماً، ولا يُسترَد الشهر المدفوع.',
-    'لحملة الانطلاقة الشاملة حدٌّ أدنى للاشتراك مدته 6 أشهر.',
+    'لحملة الانطلاقة حدٌّ أدنى للاشتراك مدته 6 أشهر.',
   ],
   termsLink: 'شروط الدفع والإلغاء كاملة',
   askOver: 'لست متأكداً أيّها يناسبك؟',
@@ -104,8 +104,8 @@ const ar: PackagesPageCopy = {
     { q: 'هل الأسعار شهرية، وهل تشمل ضريبة القيمة المضافة؟', a: 'كل الأسعار بالشيكل شهرياً، وغير شاملة ضريبة القيمة المضافة.' },
     { q: 'ما العرض التأسيسي لشهر يناير 2027؟', a: 'الأسعار التأسيسية متاحة لأول 10 عملاء، وسارية حتى 31 يناير 2027. ومن فبراير يُطبَّق السعر الشهري المعتاد لكل حملة.' },
     { q: 'هل يمكن إضافة تصوير أو موقع أو شعار إلى حملتي؟', a: `نعم، أي إضافة لحملة قائمة، مثل التصوير أو تصميم موقع أو تصميم شعار أو GEO، تحصل على خصم ${a.discount}%.` },
-    { q: 'هل تزورون المحل أو الشركة؟', a: `نعم، كخدمة إضافية بقيمة ${a.visit} شيكل لكل زيارة، ولا تشمل حملة المحتوى والاستراتيجية الزيارات.` },
-    { q: 'هل يوجد خصم إحالة؟', a: `نعم، تحصل على خصم ${a.referral}% لكل عميل جديد تحيله، في حملتي الإنتاج الشهري والانطلاقة الشاملة. ولا يتجاوز مجموع الخصومات ${a.cap}%، ولا يُجمع العرض التأسيسي مع أي خصم آخر.` },
+    { q: 'هل تزورون المحل أو الشركة؟', a: `نعم، كخدمة إضافية بقيمة ${a.visit} شيكل لكل زيارة، ولا تشمل حملة البداية الزيارات.` },
+    { q: 'هل يوجد خصم إحالة؟', a: `نعم، تحصل على خصم ${a.referral}% لكل عميل جديد تحيله، في حملتي الحضور والانطلاقة. ولا يتجاوز مجموع الخصومات ${a.cap}%، ولا يُجمع العرض التأسيسي مع أي خصم آخر.` },
     { q: 'ما خدمة GEO؟', a: 'تحسّن GEO ظهور علامتك في محركات البحث بالذكاء الاصطناعي، وهي خدمة اختيارية غير مشمولة في الحملات الثلاث.' },
     { q: 'كيف أطلب حملة؟', a: 'اضغط «اطلب الآن» على الحملة، ويتابع معك «اسأل Gate» أو يوصلك بالفريق، ثم نؤكّد معك موعد البدء.' },
   ],
