@@ -146,12 +146,12 @@ async function ask(body, env) {
     method: 'POST',
     headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: env.ASK_MODEL || 'claude-haiku-5-5', max_tokens: 500, temperature: 0.3,
+      model: env.ASK_MODEL || 'claude-haiku-5-5', max_tokens: 500,
       system: [{ type: 'text', text: RULES_TEXT }, { type: 'text', text: `Site content (${lang === 'ar' ? 'Arabic' : 'English'} site):\n\n${kb}`, cache_control: { type: 'ephemeral' } }],
       messages,
     }),
   });
-  if (!r.ok) { let why = ''; try { const e = (await r.json())?.error; why = `${e?.type || ''}: ${e?.message || ''}`; } catch {} return [{ error: 'ai', upstream: r.status, why: why.slice(0, 160) }, 502]; } // status + error type only, for diagnosis
+  if (!r.ok) return [{ error: 'ai', upstream: r.status }, 502];
   const j = await r.json();
   const raw = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
   let text = raw, card = null;
