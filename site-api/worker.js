@@ -3,12 +3,12 @@
 // a chat question is answered from the site's own text and forgotten.
 //
 // Secrets (wrangler secret put …):
-//   RESEND_API_KEY      email sending (resend.com), domain gate33.net verified there
 //   TURNSTILE_SECRET    Cloudflare Turnstile secret key (spam check on every form)
 //   ANTHROPIC_API_KEY   Claude API key from Gate33's own Anthropic Console account (with a monthly spend limit)
 // Vars (wrangler.toml):
 //   SITE, ALLOWED_ORIGINS (comma separated), MAIL_TO, MAIL_FROM, ASK_MODEL, ASK_ON ("1" turns Ask Gate's AI on)
-//   ANTHROPIC_API, RESEND_API, TURNSTILE_API (optional, only for local tests)
+// Binding: MAILER (send_email) → MAIL_TO, which must be a verified Email Routing destination of the account.
+//   ANTHROPIC_API, MAIL_API, TURNSTILE_API (optional, only for local tests)
 
 // Every form sends name / email / phone (checked) plus its answers as [label, value] pairs, so the email reads like the form.
 const FORMS = {
@@ -70,12 +70,31 @@ async function form(body, env, ip) {
   const page = clean(body.page, 200).replace(/[^\w\-/]/g, '');
   const html = `<div style="font:15px/1.5 system-ui,sans-serif"><p><b>${def.title}</b> from gate33.net (${lang === 'ar' ? 'Arabic' : 'English'} site${page ? `, page ${esc(page)}` : ''})</p><table>${rows}</table></div>`;
   const text = `${def.title} from gate33.net (${lang})\n\n` + list.map(([k, v]) => `${k}: ${v}`).join('\n');
-  const r = await fetch(env.RESEND_API || 'https://api.resend.com/emails', {
-    method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: (env.MAIL_TO || '').split(',').map((s) => s.trim()), subject: `${def.title}: ${who.name}`.slice(0, 150), html, text, ...(who.email ? { reply_to: who.email } : {}) }),
-  });
-  if (!r.ok) return [{ error: 'send' }, 502];
+  const subject = `${def.title}: ${who.name}`.slice(0, 150);
+  const sent = await mail(env, { subject, html, text, replyTo: who.email });
+  if (!sent) return [{ error: 'send' }, 502];
   return [{ ok: true }, 200];
+}
+
+// Email goes out through Cloudflare Email Routing (send_email binding MAILER, wrangler.toml): from an address on
+// gate33.net to Gate33's verified inbox. No outside mail service, no key. Local tests post to MAIL_API instead.
+const b64 = (s) => { const u = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(bin); };
+const wrap = (s) => s.replace(/.{1,76}/g, '$&\r\n');
+const hdr = (s) => `=?UTF-8?B?${b64(s)}?=`;
+async function mail(env, { subject, html, text, replyTo }) {
+  const from = env.MAIL_FROM || 'forms@gate33.net'; const to = env.MAIL_TO;
+  if (env.MAIL_API) { const r = await fetch(env.MAIL_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from, to, subject, html, text, replyTo }) }); return r.ok; }
+  const id = crypto.randomUUID(); const cut = `b${id.replace(/-/g, '')}`;
+  const raw = [
+    `From: ${hdr('Gate33 website')} <${from}>`, `To: <${to}>`, ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
+    `Subject: ${hdr(subject)}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@gate33.net>`, 'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${cut}"`, '',
+    `--${cut}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap(b64(text)),
+    `--${cut}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap(b64(html)),
+    `--${cut}--`, '',
+  ].join('\r\n');
+  const { EmailMessage } = await import('cloudflare:email');
+  try { await env.MAILER.send(new EmailMessage(from, to, raw)); return true; } catch { return false; }
 }
 async function human(token, ip, env) {
   if (!token || typeof token !== 'string' || token.length > 4096) return false;
