@@ -93,17 +93,17 @@ const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k
           <div class="co-fields">
             <div class="co-field" data-field>
               <label for="ac-name">{x.name}<span class="co-req" aria-hidden="true">*</span></label>
-              <input id="ac-name" name="name" type="text" autocomplete="name" required aria-describedby="ac-name-err" data-err={x.errName} />
+              <input id="ac-name" placeholder=" " name="name" type="text" autocomplete="name" required aria-describedby="ac-name-err" data-err={x.errName} />
               <p class="co-error" id="ac-name-err" data-error></p>
             </div>
             <div class="co-field" data-field>
               <label for="ac-phone">{x.phone}<span class="co-req" aria-hidden="true">*</span></label>
-              <input id="ac-phone" name="phone" type="tel" autocomplete="tel" dir="ltr" inputmode="tel" required aria-describedby="ac-phone-err" data-err={x.errPhone} />
+              <input id="ac-phone" placeholder=" " name="phone" type="tel" autocomplete="tel" dir="ltr" inputmode="tel" required aria-describedby="ac-phone-err" data-err={x.errPhone} />
               <p class="co-error" id="ac-phone-err" data-error></p>
             </div>
             <div class="co-field" data-field>
               <label for="ac-email">{x.email} <span class="co-opt">({x.optional})</span></label>
-              <input id="ac-email" name="email" type="email" autocomplete="email" dir="ltr" inputmode="email" />
+              <input id="ac-email" placeholder=" " name="email" type="email" autocomplete="email" dir="ltr" inputmode="email" />
             </div>
             <div class="co-field" data-field>
               <label for="ac-course">{x.course}<span class="co-req" aria-hidden="true">*</span></label>
@@ -118,15 +118,15 @@ const courseLd = ld({ '@context': 'https://schema.org', '@graph': courses.map((k
             </div>
             <div class="co-field" data-field data-org hidden>
               <label for="ac-org">{x.org} <span class="co-opt">({x.optional})</span></label>
-              <input id="ac-org" name="org" type="text" autocomplete="organization" />
+              <input id="ac-org" placeholder=" " name="org" type="text" autocomplete="organization" />
             </div>
             <div class="co-field" data-field data-org hidden>
               <label for="ac-count">{x.count} <span class="co-opt">({x.optional})</span></label>
-              <input id="ac-count" name="count" type="text" inputmode="numeric" dir="ltr" />
+              <input id="ac-count" placeholder=" " name="count" type="text" inputmode="numeric" dir="ltr" />
             </div>
             <div class="co-field co-field--wide" data-field>
               <label for="ac-note">{x.note} <span class="co-opt">({x.optional})</span></label>
-              <textarea id="ac-note" name="note" rows="3"></textarea>
+              <textarea id="ac-note" placeholder=" " name="note" rows="3"></textarea>
             </div>
           </div>
           <FormGuard />

@@ -79,25 +79,25 @@ const fc = formCopy[lang];
           <div class="co-fields">
             <div class="co-field" data-field>
               <label for="ct-name">{f.name}<span class="co-req" aria-hidden="true">*</span></label>
-              <input id="ct-name" name="name" type="text" autocomplete="name" required aria-describedby={er('ct-name')} data-err-missing={err.name} />
+              <input id="ct-name" placeholder=" " name="name" type="text" autocomplete="name" required aria-describedby={er('ct-name')} data-err-missing={err.name} />
               <p class="co-error" id={er('ct-name')} data-error></p>
             </div>
             <div class="co-field" data-field>
               <label for="ct-email">{f.email}<span class="co-req" aria-hidden="true">*</span></label>
-              <input id="ct-email" name="email" type="email" autocomplete="email" dir="ltr" inputmode="email" required aria-describedby={er('ct-email')}
+              <input id="ct-email" placeholder=" " name="email" type="email" autocomplete="email" dir="ltr" inputmode="email" required aria-describedby={er('ct-email')}
                 data-err-missing={err.email} data-err-format={err.emailFormat} data-check="email" />
               <p class="co-error" id={er('ct-email')} data-error></p>
             </div>
             <div class="co-field" data-field>
               <label for="ct-phone">{f.phone} <span class="co-opt">({f.optional})</span></label>
-              <input id="ct-phone" name="phone" type="tel" autocomplete="tel" dir="ltr" inputmode="tel" aria-describedby={`${hint('ct-phone')} ${er('ct-phone')}`}
+              <input id="ct-phone" placeholder=" " name="phone" type="tel" autocomplete="tel" dir="ltr" inputmode="tel" aria-describedby={`${hint('ct-phone')} ${er('ct-phone')}`}
                 data-err-format={err.phoneFormat} data-check="phone" />
               <p class="co-hint" id={hint('ct-phone')}>{f.phoneHint}</p>
               <p class="co-error" id={er('ct-phone')} data-error></p>
             </div>
             <div class="co-field" data-field>
               <label for="ct-company">{f.company} <span class="co-opt">({f.optional})</span></label>
-              <input id="ct-company" name="company" type="text" autocomplete="organization" />
+              <input id="ct-company" placeholder=" " name="company" type="text" autocomplete="organization" />
             </div>
             <div class="co-field co-field--wide" data-field>
               <label for="ct-topic">{f.topic}<span class="co-req" aria-hidden="true">*</span></label>
@@ -112,7 +112,7 @@ const fc = formCopy[lang];
             </div>
             <div class="co-field co-field--wide" data-field>
               <label for="ct-message">{f.message}<span class="co-req" aria-hidden="true">*</span></label>
-              <textarea id="ct-message" name="message" rows="5" required aria-describedby={`${hint('ct-message')} ${er('ct-message')}`} data-err-missing={err.message}></textarea>
+              <textarea id="ct-message" placeholder=" " name="message" rows="5" required aria-describedby={`${hint('ct-message')} ${er('ct-message')}`} data-err-missing={err.message}></textarea>
               <p class="co-hint" id={hint('ct-message')}>{f.messageHint}</p>
               <p class="co-error" id={er('ct-message')} data-error></p>
             </div>
