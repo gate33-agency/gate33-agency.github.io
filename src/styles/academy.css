@@ -37,7 +37,7 @@
    MOR33 colours from its logo: navy #020B19, cream #EFE9DC, Gate33 purple for the 33. */
 .mh { padding-bottom: clamp(40px, 5vw, 72px); }
 .mh__panel { position: relative; overflow: hidden; display: grid; gap: 32px; margin-top: 20px; padding: clamp(28px, 5vw, 64px); border-radius: 28px; background: #020b19; color: #efe9dc; }
-.mh__glow { position: absolute; inset: -30% -10% auto auto; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(116, 119, 184, 0.45), rgba(116, 119, 184, 0) 68%); pointer-events: none; }
+.mh__glow { position: absolute; inset: -30% -10% auto auto; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--purple) 45%, transparent), color-mix(in srgb, var(--purple) 0%, transparent) 68%); pointer-events: none; }
 [dir='rtl'] .mh__glow { inset: -30% auto auto -10%; }
 .mh__panel > :not(.mh__glow) { position: relative; }
 .mh__logo { width: clamp(220px, 30vw, 380px); height: auto; }
@@ -73,7 +73,7 @@
 .mp__ask { color: #efe9dc; border-color: rgba(239, 233, 220, 0.35); }
 .mp__fig { margin: 0; border-radius: 24px; overflow: hidden; aspect-ratio: 4 / 3; }
 .mp__fig img { width: 100%; height: 100%; object-fit: cover; }
-.mp__quote { margin: clamp(48px, 6vw, 88px) 0 0; padding: clamp(28px, 4vw, 48px); border-radius: 24px; background: rgba(116, 119, 184, 0.14); border: 1px solid rgba(116, 119, 184, 0.3); }
+.mp__quote { margin: clamp(48px, 6vw, 88px) 0 0; padding: clamp(28px, 4vw, 48px); border-radius: 24px; background: color-mix(in srgb, var(--purple) 14%, transparent); border: 1px solid color-mix(in srgb, var(--purple) 30%, transparent); }
 .mp__quote p:first-child { font-size: clamp(22px, 2.6vw, 36px); line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
 [lang='ar'] .mp__quote p:first-child { line-height: 1.6; letter-spacing: 0; }
 .mp__promise { margin-top: 14px; font-size: 16px; color: #cfcbe0; }

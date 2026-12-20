@@ -67,7 +67,7 @@ html.g33-placing body { visibility: hidden; }
 
 /* 5. "Not sure where to start?" card: one big block, tone on tone, cropped by the card */
 .svc--ask{position:relative;overflow:hidden;isolation:isolate}
-.svc--ask::after{content:'';position:absolute;z-index:-1;width:260px;height:252px;inset-inline-end:-70px;bottom:-60px;background:#6568aa;-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat}
+.svc--ask::after{content:'';position:absolute;z-index:-1;width:260px;height:252px;inset-inline-end:-70px;bottom:-60px;background:color-mix(in srgb, var(--purple) 86%, #000);-webkit-mask:var(--blk) center/contain no-repeat;mask:var(--blk) center/contain no-repeat}
 
 
 /* 6. Background: final CTA — one huge block, dark on dark, cropped at the edge */

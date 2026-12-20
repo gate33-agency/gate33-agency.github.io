@@ -107,3 +107,28 @@
 .g33e-file { align-items: center; }
 main > [data-sec]:first-child > .g33e-secbtn { top: 132px; }
 @media (max-width: 760px) { main > [data-sec]:first-child > .g33e-secbtn { top: 112px; } }
+
+/* Section tools: move, background, hide */
+.g33e-sectools { position: absolute; z-index: 40; top: 12px; inset-inline-start: 12px; display: flex; gap: 6px; align-items: center; padding: 4px; border-radius: 999px; background: var(--g33e-ink); border: 1px solid var(--g33e-line); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); font: 500 13px/1.2 var(--font, system-ui), sans-serif; }
+.g33e-sectools .g33e-secbtn { position: static; box-shadow: none; border: 0; }
+.g33e-tool { min-height: 30px; min-width: 30px; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--g33e-paper); font: inherit; cursor: pointer; }
+.g33e-tool:hover { background: var(--g33e-ink3); }
+.g33e-tool:focus-visible { outline: 2px solid var(--g33e-lavhi); outline-offset: 1px; }
+.g33e-bgsel { appearance: none; -webkit-appearance: none; padding-inline: 12px; background: var(--g33e-ink2); max-width: 170px; }
+.g33e-bgsel option { background: var(--g33e-ink); color: var(--g33e-paper); }
+main > [data-sec]:first-child > .g33e-sectools { top: 132px; }
+.g33e-viewing .g33e-sectools { display: none; }
+.g33-edit .g33e-off > .g33e-sectools { opacity: 1; }
+.g33-edit:not(.g33e-viewing) .g33e-toff { opacity: .35; text-decoration: line-through; }
+.g33e-viewing .g33e-toff { display: none !important; }
+/* Colours panel */
+.g33e-crow { display: flex; gap: 10px; align-items: center; }
+.g33e-field .g33e-crow input[type=color] { flex: none;  width: 48px; height: 44px; padding: 2px; border-radius: 10px; border: 1px solid var(--g33e-line); background: var(--g33e-ink2); cursor: pointer; }
+.g33e-crow input[type=text] { flex: 1; }
+.g33e-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.g33e-radio input { width: 18px; height: 18px; accent-color: var(--g33e-lav); }
+@media (max-width: 760px) {
+  .g33e-sectools { top: 8px; inset-inline-start: 8px; font-size: 12px; }
+  main > [data-sec]:first-child > .g33e-sectools { top: 112px; }
+  .g33e-bgsel { max-width: 120px; }
+}

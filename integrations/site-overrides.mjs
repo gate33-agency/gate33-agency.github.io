@@ -41,9 +41,16 @@ export function applyTo(html, file, site) {
   // Outer-most blocks: a paragraph with a link inside is one block (the link is part of its text).
   const all = new Set(body.querySelectorAll('*').filter(isBlock));
   const blocks = [...all].filter((el) => { for (let p = el.parentNode; p && p.tagName; p = p.parentNode) if (all.has(p)) return false; return true; });
+  const hideText = new Set(((site.hideText || {})[lang]) || []);
   for (const el of blocks) {
     const orig = norm(el.textContent);
     el.setAttribute('data-t', '');
+    if (hideText.has(orig)) {
+      // A menu link sits alone in its list item: hide the item, so no empty bullet or gap is left.
+      const p = el.parentNode, alone = p && p.tagName && p.tagName.toLowerCase() === 'li' && p.childNodes.filter((n) => n.nodeType === 1).length === 1;
+      (alone ? p : el).setAttribute('data-off', '');
+      el.setAttribute('data-thide', '');
+    }
     if (Object.prototype.hasOwnProperty.call(map, orig) && norm(map[orig]) && norm(map[orig]) !== orig) {
       const raw = el.textContent, lead = /^[\s\u00A0]/.test(raw) ? ' ' : '', trail = /[\s\u00A0]$/.test(raw) ? ' ' : '';
       el.set_content(lead + esc(map[orig].trim()).replace(/\r?\n/g, '<br>') + trail);
@@ -60,12 +67,32 @@ export function applyTo(html, file, site) {
       const inner = k.tagName.toLowerCase() === 'div' ? k.childNodes.filter((n) => n.nodeType === 1 && n.tagName.toLowerCase() === 'section') : [];
       if (inner.length) secs.push(...inner); else secs.push(k);
     }
-    const hidden = new Set(site.hidden || []);
+    const hidden = new Set(site.hidden || []), bgs = site.bg || {};
     secs.forEach((s, i) => {
       const id = `${route}:${i}:${(s.getAttribute('class') || s.tagName.toLowerCase()).split(/\s+/)[0]}`;
       s.setAttribute('data-sec', id);
       if (hidden.has(id)) s.setAttribute('data-off', '');
+      if (bgs[id]) s.setAttribute('data-bg', bgs[id]);
     });
+    // Order: sections keep their parent; within each parent they take the saved order (unknown ones keep their place).
+    const want = (site.order || {})[route];
+    if (Array.isArray(want) && want.length) {
+      const rank = (n) => { const i = want.indexOf(n.getAttribute('data-sec')); return i < 0 ? 1e6 : i; };
+      for (const parent of new Set(secs.map((x) => x.parentNode))) {
+        const slots = parent.childNodes.map((n, i) => (n.nodeType === 1 && n.hasAttribute('data-sec') ? i : -1)).filter((i) => i > -1);
+        const nodes = slots.map((i) => parent.childNodes[i]);
+        const first = nodes[0];
+        const sorted = [first, ...nodes.slice(1).map((n, k) => [n, k]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map((x) => x[0])];
+        if (parent === main) slots.forEach((slot, k) => { parent.childNodes[slot] = sorted[k]; });
+        else { const ord = nodes.map((n, k) => [n, k]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map((x) => x[0]); slots.forEach((slot, k) => { parent.childNodes[slot] = ord[k]; }); }
+      }
+    }
+  }
+  if (site.header && /^(start|end)$/.test(site.header)) body.querySelector('[data-header]')?.setAttribute('data-hdr', site.header);
+  // Brand colours: a small stylesheet after the others, so the tokens take the new values everywhere.
+  if (site.theme && Object.keys(site.theme).length) {
+    const head = root.querySelector('head');
+    if (head) head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="/theme.css?v=${site.__themeV || 1}">`);
   }
   return root.toString();
 }
@@ -77,6 +104,10 @@ export default function siteOverrides() {
       'astro:build:done': ({ dir }) => {
         const site = JSON.parse(readFileSync('src/content/cms/site.json', 'utf8'));
         const root = fileURLToPath(dir);
+        const T = site.theme || {}, ok = (v) => /^#[0-9a-f]{6}$/i.test(v);
+        const css = Object.keys(T).filter((k) => /^(lavender|ink|purple|yellow)$/.test(k) && ok(T[k])).map((k) => `--${k}: ${T[k]};${k === 'ink' ? ` --line: ${T[k]};` : ''}`).join(' ');
+        if (css) { writeFileSync(join(root, 'theme.css'), `/* Brand colours set from the dashboard (site.json theme). */\n:root { ${css} }\n`); site.__themeV = Buffer.from(css).toString('base64').replace(/[^a-z0-9]/gi, '').slice(-10); }
+        else site.theme = {};
         let n = 0;
         for (const f of walk(root)) {
           const rel = f.slice(root.length).replace(/\\/g, '/');

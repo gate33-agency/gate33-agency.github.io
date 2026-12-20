@@ -145,6 +145,16 @@
     Object.keys(b.images).forEach(function (k) { if (!(k in a.images)) n++; });
     a.hidden.forEach(function (k) { if (b.hidden.indexOf(k) < 0) n++; });
     b.hidden.forEach(function (k) { if (a.hidden.indexOf(k) < 0) n++; });
+    ['en', 'ar'].forEach(function (l) {
+      var x = (a.hideText || {})[l] || [], y = (b.hideText || {})[l] || [];
+      x.forEach(function (k) { if (y.indexOf(k) < 0) n++; }); y.forEach(function (k) { if (x.indexOf(k) < 0) n++; });
+    });
+    ['theme', 'bg', 'order'].forEach(function (f) {
+      var x = a[f] || {}, y = b[f] || {};
+      Object.keys(x).forEach(function (k) { if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) n++; });
+      Object.keys(y).forEach(function (k) { if (!(k in x)) n++; });
+    });
+    if ((a.header || '') !== (b.header || '')) n++;
     return n;
   }
   function countChanges() {
@@ -225,6 +235,11 @@
   }
   function initFree() {
     if (!site()) return;
+    [state.data.files.site, state.orig.files.site].forEach(function (x) {
+      if (!x.hideText) x.hideText = { en: [], ar: [] }; ['en', 'ar'].forEach(function (l) { if (!x.hideText[l]) x.hideText[l] = []; });
+      if (!x.theme) x.theme = {}; if (!x.bg) x.bg = {}; if (!x.order) x.order = {}; if (x.header == null) x.header = '';
+    });
+    applyTheme();
     // Keys come from the page as it was built: scripts may later split headings into words.
     fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -232,13 +247,26 @@
       live.forEach(function (el, i) { var src = same ? built[i] : el; el.setAttribute('data-tk', src.getAttribute('data-ot') || NORM(src.textContent)); });
       previewFree();
     }).catch(function () { document.querySelectorAll('[data-t]').forEach(function (el) { el.setAttribute('data-tk', el.getAttribute('data-ot') || NORM(el.textContent)); }); previewFree(); });
-    document.querySelectorAll('[data-sec]').forEach(function (sec) {
-      sec.removeAttribute('data-off');
+    document.querySelectorAll('[data-off]').forEach(function (x) { x.removeAttribute('data-off'); });
+    var BG = [['', L('الخلفية الأصلية', 'Original background')], ['lavender', L('خلفية فاتحة', 'Light background')], ['white', L('خلفية بيضاء', 'White background')], ['soft', L('خلفية بنفسجية فاتحة', 'Soft purple background')]];
+    document.querySelectorAll('[data-sec]').forEach(function (sec, i) {
       if (getComputedStyle(sec).position === 'static') sec.classList.add('g33e-rel');
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'g33e-secbtn'; b.setAttribute('data-g33e-sec', sec.getAttribute('data-sec'));
-      sec.appendChild(b);
+      var id = sec.getAttribute('data-sec'), first = sec.parentNode.tagName === 'MAIN' && sec === sec.parentNode.querySelector(':scope > [data-sec]');
+      var t = document.createElement('div'); t.className = 'g33e-sectools'; t.setAttribute('role', 'group'); t.setAttribute('aria-label', L('أدوات القسم', 'Section tools')); t.dir = AR ? 'rtl' : 'ltr';
+      t.innerHTML = (first ? '' : '<button type="button" class="g33e-tool" data-g33e-move="-1" aria-label="' + L('نقل القسم لأعلى', 'Move section up') + '">↑</button><button type="button" class="g33e-tool" data-g33e-move="1" aria-label="' + L('نقل القسم لأسفل', 'Move section down') + '">↓</button>') +
+        '<select class="g33e-tool g33e-bgsel" data-g33e-bg aria-label="' + L('خلفية القسم', 'Section background') + '">' + BG.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="g33e-tool g33e-secbtn" data-g33e-sec="' + esc(id) + '"></button>';
+      t.querySelector('select').value = site().bg[id] || '';
+      sec.appendChild(t);
     });
-    applyHidden();
+    document.addEventListener('change', function (e) {
+      var sel = e.target.closest && e.target.closest('[data-g33e-bg]'); if (!sel) return;
+      var sec = sel.closest('[data-sec]'), id = sec.getAttribute('data-sec');
+      if (sel.value) site().bg[id] = sel.value; else delete site().bg[id];
+      if (sel.value) sec.setAttribute('data-bg', sel.value); else sec.removeAttribute('data-bg');
+      refresh();
+    });
+    applyHidden(); applyHiddenText();
   }
   // Some page scripts rebuild a heading after its intro animation, which drops data-tk: the key is then worked out again.
   function keyOfEl(el) {
@@ -261,10 +289,25 @@
   function applyHidden() {
     var off = site().hidden;
     document.querySelectorAll('[data-sec]').forEach(function (sec) {
-      var is = off.indexOf(sec.getAttribute('data-sec')) > -1, b = sec.querySelector(':scope > .g33e-secbtn');
+      var is = off.indexOf(sec.getAttribute('data-sec')) > -1, b = sec.querySelector(':scope > .g33e-sectools .g33e-secbtn');
       sec.classList.toggle('g33e-off', is);
       if (b) { b.textContent = is ? L('مخفي عن الزوار · إظهار القسم', 'Hidden from visitors · Show section') : L('إخفاء القسم', 'Hide section'); b.setAttribute('aria-pressed', is ? 'true' : 'false'); }
     });
+  }
+  function moveSection(sec, dir) {
+    var sibs = [].filter.call(sec.parentNode.children, function (x) { return x.hasAttribute('data-sec'); }), i = sibs.indexOf(sec), j = i + dir;
+    var firstLocked = sec.parentNode.tagName === 'MAIN';
+    if (j < (firstLocked ? 1 : 0) || j >= sibs.length) return;
+    if (dir < 0) sec.parentNode.insertBefore(sec, sibs[j]); else sec.parentNode.insertBefore(sec, sibs[j].nextSibling);
+    var route = sec.getAttribute('data-sec').split(':')[0], ids = [].map.call(document.querySelectorAll('[data-sec]'), function (x) { return x.getAttribute('data-sec'); });
+    var natural = ids.slice().sort(function (a, b) { return +a.split(':')[1] - +b.split(':')[1]; });
+    if (ids.join() === natural.join()) delete site().order[route]; else site().order[route] = ids;
+    window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + scrollY - (innerWidth <= 760 ? 110 : 140)), behavior: 'smooth' });
+    refresh();
+  }
+  function applyHiddenText() {
+    var list = site().hideText[LANG];
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.classList.toggle('g33e-toff', list.indexOf(keyOfEl(el)) > -1); });
   }
   function toggleSection(id) {
     var off = site().hidden, i = off.indexOf(id);
@@ -288,6 +331,7 @@
       '<p class="g33e-note">' + (AR ? 'يُعدَّل النص العربي فقط. لتعديل النص الإنجليزي افتح الصفحة بالإنجليزية.' : 'Only the English text changes. To edit the Arabic text, open the page in Arabic.') + '</p>' +
       '<div class="g33e-field"><label for="g33e-free">' + L('النص', 'Text') + '</label><textarea id="g33e-free" data-free dir="' + (AR ? 'rtl' : 'ltr') + '" rows="' + Math.min(10, Math.max(2, Math.ceil(cur.length / 38))) + '">' + esc(cur) + '</textarea>' +
       '<small class="g33e-hint" data-hint="free">' + L('لا يمكن ترك النص فارغاً؛ لإخفاء الجزء كله استخدم «إخفاء القسم».', 'The text cannot be empty; to remove the whole part, use "Hide section".') + '</small></div>' +
+      '<label class="g33e-switch"><input type="checkbox" data-free-hide' + (site().hideText[LANG].indexOf(key) > -1 ? ' checked' : '') + '><span class="g33e-sw" aria-hidden="true"></span><span>' + L('إخفاء هذا النص عن الزوار (في هذه اللغة)', 'Hide this text from visitors (in this language)') + '</span></label>' +
       (rich ? '<p class="g33e-note">' + L('هذا النص فيه رابط أو تنسيق، وسيصبح نصاً عادياً بعد التعديل.', 'This text has a link or formatting inside; it becomes plain text after editing.') + '</p>' : '') +
       '<p class="g33e-foot">' + (els.length > 1 ? L('يظهر هذا النص في ' + els.length + ' أماكن في هذه الصفحة، ويتغيّر في كل مكان يظهر فيه في الموقع. ', 'This text appears ' + els.length + ' times on this page and changes everywhere it appears on the site. ') : L('يتغيّر هذا النص في كل مكان يظهر فيه في الموقع. ', 'This text changes everywhere it appears on the site. ')) + L('تظهر التعديلات فور كتابتها.', 'Changes show as you type.') + '</p>' +
       (cur !== key ? '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع النص الأصلي', 'Restore the original text') + '</button>' : '') + '</div>';
@@ -303,6 +347,7 @@
     refresh();
   }
   function revertFree() {
+    if (state.open.kind === 'theme') { site().theme = {}; applyTheme(); refresh(); openTheme(); return; }
     if (state.open.kind === 'text') { delete site().text[LANG][state.open.key]; textEls(state.open.key).forEach(function (x) { x.textContent = state.open.key; }); var el = textEls(state.open.key)[0]; refresh(); if (el) openText(el); return; }
     if (state.open.kind === 'image') {
       var b = state.open.base, ov = site().images[b];
@@ -311,6 +356,48 @@
       imgEls(b).forEach(function (im) { if (im.dataset.g33eSrc) { im.src = im.dataset.g33eSrc; im.srcset = im.dataset.g33eSrcset; } });
       refresh(); openImage(imgEls(b)[0]);
     }
+  }
+  var TOK = [['lavender', '#f0edf4', L('لون الخلفية الرئيسي', 'Main background')], ['ink', '#0f0f0f', L('لون النصوص والأجزاء الداكنة', 'Text and dark parts')], ['purple', '#7477b8', L('اللون البنفسجي (الأزرار واللمسات)', 'Purple (buttons and accents)')], ['yellow', '#efc04b', L('اللون الأصفر (التنبيهات واللمسات)', 'Yellow (highlights)')]];
+  var hex2 = function (h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); };
+  var lum = function (h) { var c = hex2(h); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  var contrast = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  var tok = function (k) { var t = site().theme; return t[k] || TOK.filter(function (x) { return x[0] === k; })[0][1]; };
+  function applyTheme() {
+    var r = document.documentElement;
+    TOK.forEach(function (x) { if (site().theme[x[0]]) r.style.setProperty('--' + x[0], site().theme[x[0]]); else r.style.removeProperty('--' + x[0]); });
+    if (site().theme.ink) r.style.setProperty('--line', site().theme.ink); else r.style.removeProperty('--line');
+    var hd = document.querySelector('[data-header]'); if (hd) { if (site().header) hd.setAttribute('data-hdr', site().header); else hd.removeAttribute('data-hdr'); }
+  }
+  function themeOk() { return contrast(tok('ink'), tok('lavender')) >= 4.5 && contrast(tok('ink'), '#ffffff') >= 4.5 && contrast('#ffffff', tok('purple')) >= 3; }
+  function openTheme() {
+    state.open = { kind: 'theme' }; markActive([]);
+    var h = head(L('ألوان الموقع وشكل الهيدر', 'Site colours and header'), true) + '<div class="g33e-body">' +
+      '<p class="g33e-note">' + L('تتغيّر الألوان في الموقع كله وباللغتين. يتحقق النظام من وضوح النصوص، ولا يسمح بالحفظ إذا صعبت قراءتها.', 'Colours change across the whole site, in both languages. Readability is checked, and saving is blocked if text becomes hard to read.') + '</p>';
+    TOK.forEach(function (x) {
+      h += '<div class="g33e-field g33e-color"><label for="g33e-c-' + x[0] + '">' + esc(x[2]) + '</label><span class="g33e-crow"><input type="color" id="g33e-c-' + x[0] + '" data-theme="' + x[0] + '" value="' + tok(x[0]) + '"><input type="text" dir="ltr" maxlength="7" data-theme="' + x[0] + '" data-hex value="' + tok(x[0]) + '" aria-label="' + esc(x[2]) + ' (hex)"></span></div>';
+    });
+    h += '<small class="g33e-hint" data-hint="theme"></small>' +
+      '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع ألوان الهوية الأصلية', 'Restore the original brand colours') + '</button>' +
+      '<h3 class="g33e-gt">' + L('شكل الهيدر (على الكمبيوتر)', 'Header layout (desktop)') + '</h3>' +
+      [['', L('القائمة في المنتصف', 'Menu in the middle')], ['end', L('القائمة بجانب زر اللغة', 'Menu next to the language button')], ['start', L('القائمة بجانب الشعار', 'Menu next to the logo')]].map(function (o) {
+        return '<label class="g33e-radio"><input type="radio" name="g33e-hdr" data-theme="header" value="' + o[0] + '"' + ((site().header || '') === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>';
+      }).join('') + '<p class="g33e-foot">' + L('الشعار يبقى على اليسار باللغتين.', 'The logo stays on the left in both languages.') + '</p></div>';
+    openPanel(h); checkTheme();
+  }
+  function checkTheme() {
+    var hint = panel.querySelector('[data-hint=theme]'), ok = themeOk();
+    panel.querySelectorAll('.g33e-color').forEach(function (f) { f.classList.toggle('is-bad', !ok); });
+    if (hint) hint.textContent = ok ? '' : (contrast('#ffffff', tok('purple')) < 3 ? L('اللون البنفسجي فاتح جداً، والكتابة البيضاء على الأزرار لن تُقرأ؛ اختر درجة أغمق.', 'The purple is too light for the white text on buttons; pick a darker shade.') : L('لون النصوص قريب جداً من لون الخلفية؛ اختر لوناً أغمق للنصوص أو أفتح للخلفية.', 'The text colour is too close to the background; pick a darker text colour or a lighter background.'));
+  }
+  function setTheme(el) {
+    var k = el.getAttribute('data-theme');
+    if (k === 'header') { site().header = el.value; applyTheme(); refresh(); return; }
+    var v = el.value.trim().toLowerCase(); if (v && v[0] !== '#') v = '#' + v;
+    if (!/^#[0-9a-f]{6}$/.test(v)) return;
+    var def = TOK.filter(function (x) { return x[0] === k; })[0][1];
+    if (v === def) delete site().theme[k]; else site().theme[k] = v;
+    panel.querySelectorAll('[data-theme="' + k + '"]').forEach(function (x) { if (x !== el) x.value = v; });
+    applyTheme(); checkTheme(); refresh();
   }
   function imgEls(base) { return [].filter.call(document.querySelectorAll('img[data-img]'), function (x) { return x.getAttribute('data-img') === base; }); }
   function openImage(im) {
@@ -390,7 +477,8 @@
     panel.className = 'g33e-panel'; panel.dir = AR ? 'rtl' : 'ltr'; panel.setAttribute('data-lenis-prevent', ''); panel.setAttribute('aria-hidden', 'true');
     document.body.appendChild(panel);
     panel.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-g33e-go],[data-g33e-close],[data-g33e-back],[data-g33e-logout],[data-g33e-quote],[data-g33e-revert]'); if (!b) return;
+      var b = e.target.closest('[data-g33e-go],[data-g33e-close],[data-g33e-back],[data-g33e-logout],[data-g33e-quote],[data-g33e-revert],[data-g33e-theme]'); if (!b) return;
+      if (b.hasAttribute('data-g33e-theme')) return openTheme();
       if (b.hasAttribute('data-g33e-close')) closePanel();
       if (b.hasAttribute('data-g33e-back')) openIndex();
       if (b.hasAttribute('data-g33e-go')) { var p = parseKey(b.getAttribute('data-g33e-go')); openItem(p[0], p[1]); }
@@ -403,6 +491,9 @@
     document.addEventListener('click', function (e) {
       if (state.preview || !state.data || !e.target.closest) return;
       if (e.target.closest('.g33e-panel,.g33e-bar')) return;
+      var mv = e.target.closest('[data-g33e-move]');
+      if (mv) { e.preventDefault(); e.stopPropagation(); moveSection(mv.closest('[data-sec]'), +mv.getAttribute('data-g33e-move')); return; }
+      if (e.target.closest('.g33e-sectools')) return; // the background list works by itself
       var sb = e.target.closest('[data-g33e-sec]');
       if (sb) { e.preventDefault(); e.stopPropagation(); toggleSection(sb.getAttribute('data-g33e-sec')); return; }
       var free = !!state.data.files.site;
@@ -427,7 +518,7 @@
   function refresh() {
     var n = countChanges();
     if (!state.saving) setStatus(n ? (AR ? (n === 1 ? 'تعديل واحد لم يُحفظ' : n === 2 ? 'تعديلان لم يُحفظا' : n + ' تعديلات لم تُحفظ') : n + (n === 1 ? ' unsaved change' : ' unsaved changes')) : L('لا توجد تعديلات غير محفوظة', 'No unsaved changes'));
-    saveBtn.disabled = !n || state.saving || !!panel.querySelector('.is-bad');
+    saveBtn.disabled = !n || state.saving || !!panel.querySelector('.is-bad') || (state.data.files.site && state.data.files.site.theme && !themeOk());
     undoBtn.disabled = !n || state.saving;
     if (n) store.set(DRAFT, { head: state.data.head, files: draftFiles() }); else store.del(DRAFT);
   }
@@ -460,7 +551,8 @@
       var sd = state.data.files.site, nt = Object.keys(sd.text.ar).length + Object.keys(sd.text.en).length;
       h += '<h3 class="g33e-gt">' + L('النصوص والصور والأقسام', 'Texts, images and sections') + '</h3><p class="g33e-note">' +
         L('اضغط على أي نص أو صورة في الصفحة لتعديلها، واستخدم زر «إخفاء القسم» أعلى كل قسم. للانتقال بين الصفحات استخدم «معاينة كزائر».', 'Click any text or image on the page to edit it, and use "Hide section" at the top of each section. To move between pages, use "View as visitor".') +
-        '</p><p class="g33e-foot">' + L('نصوص معدّلة: ', 'Edited texts: ') + nt + ' · ' + L('صور مستبدلة: ', 'Replaced images: ') + Object.keys(sd.images).length + ' · ' + L('أقسام مخفية: ', 'Hidden sections: ') + sd.hidden.length + '</p>';
+        '</p><ul class="g33e-list"><li><button type="button" data-g33e-theme><span>' + L('ألوان الموقع وشكل الهيدر', 'Site colours and header') + '</span>' + (Object.keys(sd.theme || {}).length || sd.header ? '<i class="g33e-dot"></i>' : '') + '</button></li></ul>' +
+        '<p class="g33e-foot">' + L('نصوص معدّلة: ', 'Edited texts: ') + nt + ' · ' + L('صور مستبدلة: ', 'Replaced images: ') + Object.keys(sd.images).length + ' · ' + L('أقسام مخفية: ', 'Hidden sections: ') + sd.hidden.length + '</p>';
     }
     h += '<p class="g33e-who">' + esc(auth.name || auth.email || '') + ' · <button type="button" class="g33e-link" data-g33e-logout>' + L('تسجيل الخروج', 'Sign out') + '</button></p></div>';
     openPanel(h);
@@ -509,6 +601,12 @@
   }
   function onInput(e) {
     var el = e.target;
+    if (state.open && state.open.kind === 'text' && el.hasAttribute('data-free-hide')) {
+      var hl = site().hideText[LANG], hk = state.open.key, hi = hl.indexOf(hk);
+      if (el.checked && hi < 0) hl.push(hk); if (!el.checked && hi > -1) hl.splice(hi, 1);
+      applyHiddenText(); refresh(); return;
+    }
+    if (state.open && state.open.kind === 'theme' && el.hasAttribute('data-theme')) return setTheme(el);
     if (state.open && state.open.kind === 'text' && el.hasAttribute('data-free')) return setText(el);
     if (state.open && state.open.kind === 'image' && el.hasAttribute('data-free') && e.type === 'change') return pickImage(el);
     if (!state.open || !el.hasAttribute('data-k')) return;

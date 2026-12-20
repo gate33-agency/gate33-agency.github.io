@@ -48,7 +48,7 @@
 .ct-done { display: flex; gap: 14px; align-items: flex-start; margin-top: 8px; padding: 18px 20px; border: 1px solid var(--ink); border-inline-start-width: 4px; border-radius: var(--radius-sm); background: var(--white); }
 .ct-done[hidden] { display: none; }
 .ct-done:focus { outline: none; }
-.ct-done:focus-visible { box-shadow: 0 0 0 3px rgba(116, 119, 184, 0.45); }
+.ct-done:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 45%, transparent); }
 .ct-done__mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); font-size: 16px; }
 .ct-done__title { font-size: 16px; line-height: 1.5; font-weight: 700; }
 .ct-done__line { margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--muted); }

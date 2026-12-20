@@ -72,7 +72,7 @@
 [lang='ar'] .cmp__pkg-name { line-height: 1.6; }
 .cmp__pop { display: inline-block; margin-top: 8px; padding: 3px 8px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--yellow); color: var(--ink); border-radius: var(--radius-sm); }
 [lang='ar'] .cmp__pop { letter-spacing: 0; text-transform: none; font-weight: 600; font-size: 12px; }
-.cmp .is-popular { background: rgba(116, 119, 184, 0.07); }
+.cmp .is-popular { background: color-mix(in srgb, var(--purple) 7%, transparent); }
 .cmp__group th { padding-top: 28px; padding-bottom: 10px; text-align: start; background: var(--white); border-bottom: 1px solid var(--line-soft); }
 .cmp__group th span { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
 [lang='ar'] .cmp__group th span { letter-spacing: 0; text-transform: none; font-size: 14px; line-height: 20px; }
@@ -168,7 +168,7 @@
 
 /* ── 19 Dec: campaigns ─────────────────────────────────────────────── */
 .pk-sec .pkgs { margin-top: 48px; }
-.pk-offer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-bottom: clamp(56px, 7vw, 96px); padding: clamp(24px, 3vw, 40px); border-radius: var(--radius); background: #6568aa; color: var(--white); } /* #6568aa: white text 5.1:1 */
+.pk-offer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-bottom: clamp(56px, 7vw, 96px); padding: clamp(24px, 3vw, 40px); border-radius: var(--radius); background: color-mix(in srgb, var(--purple) 86%, #000); color: var(--white); } /* color-mix(in srgb, var(--purple) 86%, #000): white text 5.1:1 */
 .pk-offer .overline { color: inherit; opacity: 0.85; }
 .pk-offer__text { max-width: 640px; }
 .pk-offer__title { margin-top: 10px; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }

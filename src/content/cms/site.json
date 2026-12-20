@@ -4,5 +4,13 @@
     "ar": {}
   },
   "images": {},
-  "hidden": []
+  "hidden": [],
+  "hideText": {
+    "en": [],
+    "ar": []
+  },
+  "theme": {},
+  "bg": {},
+  "order": {},
+  "header": ""
 }

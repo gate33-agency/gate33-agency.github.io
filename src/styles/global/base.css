@@ -5,6 +5,16 @@ html { -webkit-text-size-adjust: 100%; overflow-x: clip; /* no sideways drift on
 body { overflow-x: clip; }
 /* A section hidden from the dashboard (site.json "hidden"); edit mode shows it dimmed instead. */
 [data-off] { display: none !important; }
+/* Section backgrounds chosen in the dashboard: light tones only, so every text stays readable. */
+[data-bg='lavender'] { background: var(--lavender) !important; }
+[data-bg='white'] { background: var(--white) !important; }
+[data-bg='soft'] { background: color-mix(in srgb, var(--purple) 14%, var(--white)) !important; }
+/* Header layouts chosen in the dashboard (desktop; phones use the menu). The logo stays on the left in both languages. */
+@media (min-width: 900px) {
+  .header[data-hdr='end'] .header__nav { margin-left: auto; }
+  .header[data-hdr='start'] .header__bar { justify-content: flex-start; }
+  .header[data-hdr='start'] .header__utils { margin-left: auto; }
+}
 body { margin: 0; background: var(--lavender); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 26px; -webkit-font-smoothing: antialiased; }
 [lang='ar'] body { line-height: 30px; }
 img, video, svg { display: block; max-width: 100%; }

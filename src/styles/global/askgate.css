@@ -7,7 +7,7 @@
 .ag-launcher__x { opacity: 0; transform: rotate(-60deg) scale(0.6); }
 .ag-launcher__x .icon { font-size: 22px; }
 .ag-launcher::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 3px solid var(--purple); opacity: 0; pointer-events: none; }
-.ag-launcher::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 26px 8px rgba(116, 119, 184, 0.65); opacity: 0; pointer-events: none; }
+.ag-launcher::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 26px 8px color-mix(in srgb, var(--purple) 65%, transparent); opacity: 0; pointer-events: none; }
 .ag-launcher:hover { transform: translateY(-2px) scale(1.04); }
 .ag-launcher:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* hidden (with JS) until ~40% of the hero has scrolled away */
@@ -127,11 +127,11 @@ body.lock .ag:not(.is-open) .ag-launcher, body.lock .ag:not(.is-open) .ag-teaser
 .ag-foot { padding: 10px 14px 12px; background: var(--white); border-top: 1px solid rgba(15, 15, 15, 0.08); }
 .ag-composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 14px; border: 1.5px solid var(--ink); background: var(--white); transition: box-shadow var(--t-hover) ease; }
 [dir='rtl'] .ag-composer { padding: 6px 14px 6px 6px; }
-.ag-composer:focus-within { box-shadow: 0 0 0 3px rgba(116, 119, 184, 0.35); }
+.ag-composer:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 35%, transparent); }
 .ag-composer textarea { flex: 1; min-width: 0; min-height: 40px; max-height: 132px; padding: 9px 0; border: 0; outline: none; resize: none; background: none; font: inherit; font-size: 15px; line-height: 22px; color: var(--ink); }
 .ag-composer textarea::placeholder { color: var(--muted); }
 .ag-send { flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 0; background: var(--purple); color: var(--ink); transition: background var(--t-hover) ease, opacity var(--t-hover) ease; }
-.ag-send:not(:disabled):hover { background: #8689c6; }
+.ag-send:not(:disabled):hover { background: color-mix(in srgb, var(--purple) 85%, #fff); }
 .ag-send:disabled { opacity: 0.35; cursor: not-allowed; }
 .ag-send .icon { font-size: 18px; }
 [dir='rtl'] .ag-send__icon { transform: scaleX(-1); }

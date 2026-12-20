@@ -252,9 +252,35 @@ function checkSite(next, problems) {
     if (!ok) { problems.push(`images.${k}: invalid`); continue; }
     out.images[k] = { base: v.base, widths: v.widths.slice().sort((a, b) => a - b), w: v.w, h: v.h };
   }
+  const SEC = /^\/[a-z0-9/_-]*:[0-9]{1,3}:[a-z0-9_-]{1,60}$/i;
   const hid = next.hidden || [];
-  if (!Array.isArray(hid) || hid.length > 500 || !hid.every((x) => typeof x === 'string' && /^\/[a-z0-9/_-]*:[0-9]{1,3}:[a-z0-9_-]{1,60}$/i.test(x))) problems.push('hidden: invalid');
+  if (!Array.isArray(hid) || hid.length > 500 || !hid.every((x) => typeof x === 'string' && SEC.test(x))) problems.push('hidden: invalid');
   else out.hidden = [...new Set(hid)];
+  // Hidden bits of text (menu links, lines), per language.
+  out.hideText = { en: [], ar: [] };
+  for (const lang of ['en', 'ar']) {
+    const l = (next.hideText || {})[lang] || [];
+    if (!Array.isArray(l) || l.length > 500) { problems.push(`hideText.${lang}: invalid`); continue; }
+    out.hideText[lang] = [...new Set(l.map((x) => (typeof x === 'string' ? ctl(x) : '')).filter((x) => x && x.length <= 1500))];
+  }
+  // Brand colours: four tokens, six-digit hex.
+  out.theme = {};
+  for (const [k, v] of Object.entries(next.theme || {})) {
+    if (!/^(lavender|ink|purple|yellow)$/.test(k) || !/^#[0-9a-f]{6}$/i.test(String(v))) { problems.push(`theme.${k}: invalid`); continue; }
+    out.theme[k] = String(v).toLowerCase();
+  }
+  // Section backgrounds (light tones only) and section order per page.
+  out.bg = {};
+  for (const [k, v] of Object.entries(next.bg || {}).slice(0, 500)) {
+    if (!SEC.test(k) || !/^(lavender|white|soft)$/.test(v)) { problems.push('bg: invalid'); continue; }
+    out.bg[k] = v;
+  }
+  out.order = {};
+  for (const [k, v] of Object.entries(next.order || {}).slice(0, 100)) {
+    if (!/^\/[a-z0-9/_-]*$/i.test(k) || !Array.isArray(v) || v.length > 40 || !v.every((x) => typeof x === 'string' && SEC.test(x) && x.startsWith(k + ':'))) { problems.push('order: invalid'); continue; }
+    out.order[k] = [...new Set(v)];
+  }
+  out.header = /^(start|end)$/.test(next.header || '') ? next.header : '';
   return out;
 }
 
