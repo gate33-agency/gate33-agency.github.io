@@ -61,6 +61,7 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
       </div>
       <div class="container hero__content">
         <p class="hero__eyebrow">{c.hero.eyebrow}</p>
+          <a class="hero__offer" href="#packages"><span class="hero__offer-dot" aria-hidden="true"></span>{lang === 'ar' ? <span>حملات يناير<span class="hero__offer-long"> التأسيسية</span> من {campaignPrices[0].jan} شيكل<span class="hero__offer-long"> شهرياً</span></span> : <span>January<span class="hero__offer-long"> founding</span> campaigns from ILS {campaignPrices[0].jan}<span class="hero__offer-long"> a month</span></span>}<Icon name="arrow" class="hero__offer-ic" /></a>
         <h1 class="hero__title" id="hero-title">{c.hero.headline.map((l, i) => <span>{l}{i < c.hero.headline.length - 1 ? ' ' : ''}</span>)}</h1>
         <div class="hero__row">
           <p class="hero__lede">{c.hero.lede}</p>
@@ -136,6 +137,14 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
             <span class="work-more__cta">{c.work.moreCta}<Icon name="arrow" /></span>
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- ASK GATE BAND (Shifaa, 20 Dec): one straight, direct line between the work and the services -->
+    <section class="ask-band" aria-label="Ask Gate">
+      <div class="container ask-band__in">
+        <p class="ask-band__q">{lang === 'ar' ? 'لديك مشروع تجاري ولا تعرف من أين تبدأ في تسويقه؟' : 'Running a business and not sure where to start with its marketing?'}</p>
+        <button class="ask-band__btn" type="button" data-open-panel data-ask-intent="services" aria-haspopup="dialog"><Icon name="gate" /><span>{lang === 'ar' ? 'اسأل Gate' : 'Ask Gate'}</span><Icon name="arrow" /></button>
       </div>
     </section>
 
