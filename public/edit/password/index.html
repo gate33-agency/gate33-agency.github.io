@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Gate33 · إعداد كلمة المرور للوحة التعديل</title><link rel="stylesheet" href="/edit/password/p.css"></head>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Gate33 · Dashboard password setup</title><link rel="stylesheet" href="/edit/password/p.css"></head>
 <body><main>
-<h1>إعداد كلمة المرور للوحة التعديل</h1>
-<p>تُحوَّل كلمة المرور هنا داخل هذا المتصفح إلى رمز مشفّر، ولا تُرسَل إلى أي مكان ولا تُحفَظ. انسخ الناتج والصقه في Cloudflare في الخانة السرية <b>USERS</b>.</p>
+<h1>Dashboard password setup</h1>
+<p>Your password is turned into an encrypted code inside this browser. It is not sent anywhere and is not stored. Copy the result and paste it into Cloudflare as the secret <b>USERS</b>.</p>
 <form id="f" autocomplete="off">
-<label>الاسم كما يظهر في التعديلات<input id="n" required value="شفاء"></label>
-<label>البريد الإلكتروني للدخول<input id="e" type="email" dir="ltr" required></label>
-<label>كلمة المرور (10 أحرف على الأقل)<input id="p" type="password" dir="ltr" minlength="10" required autocomplete="new-password"></label>
-<label>تأكيد كلمة المرور<input id="p2" type="password" dir="ltr" minlength="10" required autocomplete="new-password"></label>
-<button>إنشاء الرمز</button><p id="err" role="alert"></p>
+<label>Name shown on edits<input id="n" required value="Shifaa"></label>
+<label>Sign-in email<input id="e" type="email" required></label>
+<label>Password (at least 10 characters)<input id="p" type="password" minlength="10" required autocomplete="new-password"></label>
+<label>Confirm password<input id="p2" type="password" minlength="10" required autocomplete="new-password"></label>
+<button>Create code</button><p id="err" role="alert"></p>
 </form>
-<div id="out" hidden><p>انسخ هذا السطر كاملاً:</p><textarea id="v" dir="ltr" readonly rows="5"></textarea><button id="c" type="button">نسخ</button></div>
+<div id="out" hidden><p>Copy this whole line (click inside, then Cmd+A and Cmd+C):</p><textarea id="v" readonly rows="5"></textarea><button id="c" type="button">Copy</button></div>
 </main><script src="/edit/password/p.js"></script></body></html>
