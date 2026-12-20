@@ -14,7 +14,14 @@ The editor (`public/edit/edit.js` and `edit.css`) loads only in a browser that h
 - Sessions last 30 days and are signed with `SESSION_SECRET`. Removing an editor from `USERS` ends their access at once.
 - Five wrong passwords lock sign-in from that address for ten minutes.
 
-## Deploy (once Cloudflare access is ready)
+## Live setup (Dec 2026)
+- Worker `gate33-edit` on `edit.gate33.net`, deployed by Workers Builds from this repo (root `/cms-worker`, preview builds off). `SESSION_SECRET` is set.
+- Still to set in Cloudflare (Worker → Settings → Variables and Secrets, type Secret): `GITHUB_TOKEN` and `USERS`.
+- `USERS` is made at https://gate33.net/edit/password/ : the password is turned into a hash inside the browser and never sent anywhere.
+- The rate limiting rule covers both `api.gate33.net` and `edit.gate33.net`.
+- After both secrets are in, set `CMS_API` in `src/data/cms.ts` to `https://edit.gate33.net` and push.
+
+## Deploy by hand (only if Workers Builds is not used)
 1. `cd cms-worker && npx wrangler login`
 2. Make a password hash for each editor: `node hash-password.mjs` (the password is typed hidden; only the hash is printed).
 3. Set the secrets:
