@@ -61,6 +61,7 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
       </div>
       <div class="container hero__content">
         <p class="hero__eyebrow">{c.hero.eyebrow}</p>
+          <a class="hero__offer" href="#packages"><span class="hero__offer-dot" aria-hidden="true"></span>{lang === 'ar' ? <span>حملات يناير<span class="hero__offer-long"> التأسيسية</span> من {campaignPrices[0].jan} شيكل<span class="hero__offer-long"> شهرياً</span></span> : <span>January<span class="hero__offer-long"> founding</span> campaigns from ILS {campaignPrices[0].jan}<span class="hero__offer-long"> a month</span></span>}<Icon name="arrow" class="hero__offer-ic" /></a>
         <h1 class="hero__title" id="hero-title">{c.hero.headline.map((l, i) => <span>{l}{i < c.hero.headline.length - 1 ? ' ' : ''}</span>)}</h1>
         <div class="hero__row">
           <p class="hero__lede">{c.hero.lede}</p>
@@ -78,28 +79,6 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
         <button class="hero__toggle" type="button" data-hero-toggle aria-label={c.hero.pause} data-label-pause={c.hero.pause} data-label-play={c.hero.play}>
           <Icon name="pause" class="hero__ico-pause" /><Icon name="play" class="hero__ico-play" />
         </button>
-      </div>
-    </section>
-
-    <!-- CAMPAIGNS: moved right under the hero for the January 2027 founding offer (Shifaa, 20 Dec). Goes back above PROCESS afterwards. -->
-    <section class="section offer-first" id="packages" aria-labelledby="packages-title">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="overline" data-reveal="fade">{c.packages.eyebrow}</p>
-            <h2 class="h2 sec-head__title" id="packages-title" data-reveal="fade">{c.packages.title}</h2>
-          </div>
-          <p class="sec-head__line" data-reveal="fade" data-reveal-delay="250">{c.packages.line}</p>
-        </div>
-        <div class="pkgs" data-pkgs>
-          {c.packages.items.map((p, i) => (
-            <PackageCard cms={cmsPkg(i)} pkg={p} i={i} price={campaignPrices[i]} lang={lang} />
-          ))}
-        </div>
-        <div class="pkgs__foot">
-          <p class="pkgs__note">{campaignCopy[lang].geo}</p>
-          <Button variant="link" href={`/${lang}/packages/#addons`} arrow>{campaignCopy[lang].addonsTitle}</Button>
-        </div>
       </div>
     </section>
 
@@ -206,6 +185,28 @@ const orgLd = ld({ '@context': 'https://schema.org', '@graph': [
           </li>
         </ul>
         <p class="swipe-note">{c.services.swipe}</p>
+      </div>
+    </section>
+
+    <!-- PACKAGES -->
+    <section class="section" id="packages" aria-labelledby="packages-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="overline" data-reveal="fade">{c.packages.eyebrow}</p>
+            <h2 class="h2 sec-head__title" id="packages-title" data-reveal="fade">{c.packages.title}</h2>
+          </div>
+          <p class="sec-head__line" data-reveal="fade" data-reveal-delay="250">{c.packages.line}</p>
+        </div>
+        <div class="pkgs" data-pkgs>
+          {c.packages.items.map((p, i) => (
+            <PackageCard cms={cmsPkg(i)} pkg={p} i={i} price={campaignPrices[i]} lang={lang} />
+          ))}
+        </div>
+        <div class="pkgs__foot">
+          <p class="pkgs__note">{campaignCopy[lang].geo}</p>
+          <Button variant="link" href={`/${lang}/packages/#addons`} arrow>{campaignCopy[lang].addonsTitle}</Button>
+        </div>
       </div>
     </section>
 
