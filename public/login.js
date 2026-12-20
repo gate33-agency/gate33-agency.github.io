@@ -1,10 +1,10 @@
 // Sign-in page for edit mode (served as a file so the site security policy needs no inline scripts).
 (function () {
   var T = {
-    ar: { title: 'لوحة التحكم', sub: 'تعديل الأسعار وآراء العملاء والمشاريع مباشرةً على الموقع، مع تحديثه خلال دقيقة.', email: 'البريد الإلكتروني', password: 'كلمة المرور', go: 'تسجيل الدخول', wait: 'جارٍ تسجيل الدخول…',
+    ar: { title: 'لوحة التحكم', sub: 'تعديل الأسعار وآراء العملاء والمشاريع مباشرةً على الموقع، مع تحديثه خلال دقيقة.', email: 'البريد الإلكتروني', password: 'كلمة المرور', show: 'إظهار كلمة المرور', hide: 'إخفاء كلمة المرور', go: 'تسجيل الدخول', wait: 'جارٍ تسجيل الدخول…',
       open: 'فتح الموقع في وضع التعديل', out: 'تسجيل الخروج', help: 'لاستعادة كلمة المرور، يُرجى التواصل مع مسؤول الموقع.', bad: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', locked: 'تجاوزت المحاولات الحد المسموح. يُرجى المحاولة بعد عشر دقائق.',
       net: 'لا يوجد اتصال. يُرجى المحاولة مجدداً.', off: 'لوحة التحكم غير متاحة حالياً.', expired: 'انتهت الجلسة. يُرجى تسجيل الدخول مجدداً.', bye: 'تم تسجيل الخروج.', ok: 'تم تسجيل الدخول. جارٍ فتح الموقع…', fill: 'يُرجى إدخال البريد الإلكتروني وكلمة المرور.' },
-    en: { title: 'Dashboard', sub: 'Edit prices, client testimonials and projects directly on the site, with updates live within a minute.', email: 'Email', password: 'Password', go: 'Sign in', wait: 'Signing in…',
+    en: { title: 'Dashboard', sub: 'Edit prices, client testimonials and projects directly on the site, with updates live within a minute.', email: 'Email', password: 'Password', show: 'Show password', hide: 'Hide password', go: 'Sign in', wait: 'Signing in…',
       open: 'Open the site in edit mode', out: 'Sign out', help: 'To reset your password, contact the site administrator.', bad: 'The email address or password is incorrect.', locked: 'Too many attempts. Try again in ten minutes.',
       net: 'No connection. Please try again.', off: 'The dashboard is not available yet.', expired: 'Your session has ended. Please sign in again.', bye: 'You have signed out.', ok: 'Signed in. Opening the site…', fill: 'Please enter your email address and password.' },
   };
@@ -19,6 +19,10 @@
     document.querySelector('[data-open]').setAttribute('href', next());
     if (msg.dataset.k) say(msg.dataset.k, msg.className.replace('msg', '').replace(' is-', '').trim());
   }
+  var eye = document.querySelector('[data-eye]'), pwi = document.getElementById('password');
+  var eyeLabel = function () { eye.setAttribute('aria-label', T[lang][pwi.type === 'password' ? 'show' : 'hide']); };
+  eye.addEventListener('click', function () { var show = pwi.type === 'password'; pwi.type = show ? 'text' : 'password'; eye.setAttribute('aria-pressed', show ? 'true' : 'false'); eyeLabel(); pwi.focus(); });
+  document.querySelector('[data-lang]').addEventListener('click', function () { setTimeout(eyeLabel); });
   document.querySelector('[data-lang]').addEventListener('click', function () { lang = lang === 'ar' ? 'en' : 'ar'; apply(); });
   var s = null; try { s = JSON.parse(localStorage.getItem('g33cms') || 'null'); } catch (e) {}
   if (s && s.exp > Date.now()) document.body.classList.add('is-in');

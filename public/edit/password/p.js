@@ -12,8 +12,18 @@
     var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: 100000 }, key, 256));
     var users = [{ email: document.getElementById('e').value.trim().toLowerCase(), name: document.getElementById('n').value.trim(), hash: 'pbkdf2$100000$' + b64(salt) + '$' + b64(bits) }];
     document.getElementById('p').value = document.getElementById('p2').value = '';
+    document.querySelectorAll('.pw input').forEach(function (i) { i.type = 'password'; });
     document.getElementById('v').value = JSON.stringify(users);
     document.getElementById('out').hidden = false;
   });
   document.getElementById('c').addEventListener('click', function () { var v = document.getElementById('v'); v.select(); navigator.clipboard && navigator.clipboard.writeText(v.value); this.textContent = 'Copied'; });
+  document.querySelectorAll('.eye').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.previousElementSibling, show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      b.setAttribute('aria-pressed', show ? 'true' : 'false');
+      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      i.focus();
+    });
+  });
 })();

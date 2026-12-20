@@ -7,8 +7,8 @@
 <form id="f" autocomplete="off">
 <label>Name shown on edits<input id="n" required value="Shifaa"></label>
 <label>Sign-in email<input id="e" type="email" required></label>
-<label>Password (at least 10 characters)<input id="p" type="password" minlength="10" required autocomplete="new-password"></label>
-<label>Confirm password<input id="p2" type="password" minlength="10" required autocomplete="new-password"></label>
+<label>Password (at least 10 characters)<span class="pw"><input id="p" type="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span></label>
+<label>Confirm password<span class="pw"><input id="p2" type="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span></label>
 <button>Create code</button><p id="err" role="alert"></p>
 </form>
 <div id="out" hidden><p>Copy this whole line (click inside, then Cmd+A and Cmd+C):</p><textarea id="v" readonly rows="5"></textarea><button id="c" type="button">Copy</button></div>
