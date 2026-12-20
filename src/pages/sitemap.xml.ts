@@ -1,7 +1,7 @@
 // Static sitemap (no library): every built page with its EN/AR alternate. robots.txt still blocks crawling until launch.
 import { services } from '../data/services';
 import { caseStudies } from '../data/case-studies';
-const site = 'https://gate-33.com';
+const site = 'https://gate33.net';
 // TODO(legal): privacy/ and terms/ are SAMPLE text (noindex) and stay out of this list until Gate33's approved text replaces them;
 // then add 'privacy/', 'terms/' here and set noindex false in LegalPage.astro.
 const paths = ['', 'services/', 'work/', 'packages/', 'academy/', 'about/', 'contact/', ...services.map((s) => `services/${s.slug}/`), ...caseStudies.map((k) => `work/${k.slug}/`)];

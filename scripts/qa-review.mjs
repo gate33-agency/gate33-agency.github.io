@@ -78,7 +78,7 @@ if (mode === 'shots') {
 if (mode === 'links') {
   const files = await htmlFiles(DIST); const missing = new Map(); let n = 0;
   for (const f of files) { const html = await readFile(f, 'utf8'); const refs = new Set(); for (const m of html.matchAll(/(?:href|src|poster|data-video|data-src)="([^"]+)"/g)) refs.add(m[1]); for (const m of html.matchAll(/srcset="([^"]+)"/g)) m[1].split(',').forEach((s) => refs.add(s.trim().split(' ')[0])); for (const m of html.matchAll(/data-cycle="([^"]+)"/g)) m[1].split(',').forEach((s) => refs.add(s));
-    for (let r of refs) { if (!r.startsWith('/') || r.startsWith('//')) { if (/^https?:/.test(r) && !r.startsWith('https://gate-33.com')) missing.set('EXTERNAL ' + r, f); continue; } n++; r = r.split('#')[0].split('?')[0]; let t = path.join(DIST, r); if (r.endsWith('/')) t = path.join(t, 'index.html'); try { await stat(t); } catch { const k = r; missing.set(k, (missing.get(k) || 0) + 1); } } }
+    for (let r of refs) { if (!r.startsWith('/') || r.startsWith('//')) { if (/^https?:/.test(r) && !r.startsWith('https://gate33.net')) missing.set('EXTERNAL ' + r, f); continue; } n++; r = r.split('#')[0].split('?')[0]; let t = path.join(DIST, r); if (r.endsWith('/')) t = path.join(t, 'index.html'); try { await stat(t); } catch { const k = r; missing.set(k, (missing.get(k) || 0) + 1); } } }
   console.log('checked', n, 'refs in', files.length, 'files'); for (const [k, v] of missing) console.log('MISSING', k, v);
   // anchors
   for (const f of files) { const html = await readFile(f, 'utf8'); const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])); for (const m of html.matchAll(/href="#([^"]+)"/g)) if (!ids.has(m[1])) console.log('DEAD ANCHOR', path.relative(DIST, f), '#' + m[1]); }
@@ -89,7 +89,7 @@ if (mode === 'seo') {
     const t = g(/<title>([^<]*)<\/title>/), d = g(/name="description" content="([^"]*)"/), can = g(/rel="canonical" href="([^"]*)"/), og = (h.match(/property="og:/g) || []).length, tw = (h.match(/name="twitter:/g) || []).length;
     const hl = [...h.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => m[1]).join(',');
     const flags = []; if (!t) flags.push('no title'); if (titles.has(t)) flags.push('dup title ' + titles.get(t)); titles.set(t, rel); if (!d) flags.push('no desc'); if (descs.has(d)) flags.push('dup desc'); descs.set(d, rel);
-    if (can !== 'https://gate-33.com' + rel) flags.push('canonical ' + can); if (og < 4) flags.push('og=' + og); if (!tw) flags.push('no twitter');
+    if (can !== 'https://gate33.net' + rel) flags.push('canonical ' + can); if (og < 4) flags.push('og=' + og); if (!tw) flags.push('no twitter');
     console.log(rel, `| t${t.length} d${(d || '').length} hl[${hl}]`, flags.join('; ')); }
   for (const f of ['robots.txt', 'sitemap.xml', 'sitemap-index.xml', '404.html']) { try { await stat(path.join(DIST, f)); console.log(f, 'present'); } catch { console.log(f, 'ABSENT'); } }
 }

@@ -3,9 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-SITE = "https://gate-33.com"
-ALLOWED_ORIGINS = "https://gate-33.com,https://www.gate-33.com"
+SITE = "https://gate33.net"
+ALLOWED_ORIGINS = "https://gate33.net,https://www.gate33.net"
 MAIL_TO = "gate33.adv@gmail.com"
-MAIL_FROM = "Gate33 website <website@gate-33.com>"
+MAIL_FROM = "Gate33 website <website@gate33.net>"
 ASK_MODEL = "claude-haiku-5-5"
 ASK_ON = "0"

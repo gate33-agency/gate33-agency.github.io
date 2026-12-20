@@ -20,8 +20,8 @@ interface Props { lang: Lang; title: string; description: string; path?: string;
 const { lang, title, description, path = '', error = false, noindex = false, ogImage: og } = Astro.props;
 const PHASE1 = true; // not published yet: every page is noindex. At launch set false; noindex pages keep their tag.
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
-const site = 'https://gate-33.com';
-// Designed 1200x630 share image per language (case pages pass their own cover). Shows in link previews once gate-33.com serves the site.
+const site = 'https://gate33.net';
+// Designed 1200x630 share image per language (case pages pass their own cover). Shows in link previews once gate33.net serves the site.
 const shareDefault = { src: `/share/gate33-share-${lang}.jpg`, w: 1200, h: 630, alt: lang === 'ar' ? 'Gate33، وكالة إبداعية وتسويقية' : 'Gate33, creative and marketing agency' };
 const ogImg = og ?? shareDefault;
 const ogImage = ogImg.src;

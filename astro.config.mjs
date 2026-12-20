@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 
 // Static output for Cloudflare Pages. Nothing is published from this repo in Phase 1.
 export default defineConfig({
-  site: 'https://gate-33.com',
+  site: 'https://gate33.net',
   output: 'static',
   trailingSlash: 'always',
   // Old checkout pages (removed 19 Dec) send visitors to the campaigns page; on Cloudflare Pages public/_redirects makes them 301s.

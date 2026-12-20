@@ -21,7 +21,7 @@ The editor (`public/edit/edit.js` and `edit.css`) loads only in a browser that h
    - `npx wrangler secret put USERS` → `[{"email":"…","name":"شفاء","hash":"pbkdf2$…"}]`
    - `npx wrangler secret put SESSION_SECRET` → a long random string (`openssl rand -base64 48`)
    - `npx wrangler secret put GITHUB_TOKEN` → the fine-grained token "Gate33 dashboard" (this repo only, Contents: read and write)
-4. `npx wrangler deploy`, attach it to `edit.gate-33.com`, then put the Worker address (for example `https://edit.gate-33.com`) in `src/data/cms.ts`
+4. `npx wrangler deploy`, attach it to `edit.gate33.net`, then put the Worker address (for example `https://edit.gate33.net`) in `src/data/cms.ts`
    and push. Check that `ALLOWED_ORIGINS` in `wrangler.toml` lists the live site addresses.
 
 ## Test locally
@@ -29,6 +29,6 @@ Build with `PUBLIC_CMS_API=http://localhost:8787 npx astro build` and run the Wo
 The Worker code runs unchanged on Node 22 (it uses only `fetch`, `crypto.subtle` and `Request`/`Response`).
 
 ## Security notes
-- Sign-in lockout inside the Worker is per instance; add a Cloudflare rate-limiting rule for `edit.gate-33.com/login` (see site-api/README.md, step 9).
+- Sign-in lockout inside the Worker is per instance; add a Cloudflare rate-limiting rule for `edit.gate33.net/login` (see site-api/README.md, step 9).
 - To sign every editor out at once (lost laptop, staff change), set a new `SESSION_SECRET`.
 - The GitHub token must be fine-grained: this repository only, Contents read and write, nothing else, with an expiry date.

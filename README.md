@@ -2,7 +2,7 @@
 
 The website of Gate33 Agency, a creative and marketing agency serving Israel, the UAE and the GCC. Bilingual: English (`/en/`) and Arabic (`/ar/`, right to left), built from one codebase with one set of components.
 
-**Status: pre-launch.** The site is live for review at https://gate33-agency.github.io and will move to https://gate-33.com on Cloudflare Pages. Search engines are blocked (`robots.txt` + `noindex`) until launch.
+**Status: pre-launch.** The site is live for review at https://gate33-agency.github.io and will move to https://gate33.net on Cloudflare Pages. Search engines are blocked (`robots.txt` + `noindex`) until launch.
 
 ## Stack
 

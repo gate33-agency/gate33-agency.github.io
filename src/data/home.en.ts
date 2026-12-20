@@ -99,7 +99,7 @@ const en: HomeCopy = {
     tagline: 'Creative &\u00A0marketing agency for\u00A0brands in\u00A0Israel, the\u00A0UAE and\u00A0the\u00A0GCC.',
     services: 'Services', company: 'Company', contact: 'Contact',
     companyLinks: ['Work', 'Campaigns', 'Academy', 'About', 'Contact'],
-    email: 'hello@gate-33.com',
+    email: 'hello@gate33.net',
     brief: 'Send my brief',
     rights: '© 2026 Gate33 Agency. All rights reserved.',
     privacy: 'Privacy', terms: 'Terms',

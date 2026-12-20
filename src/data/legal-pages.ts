@@ -49,7 +49,7 @@ const en: { privacy: LegalDoc; terms: LegalDoc } = {
     other: { text: 'Using the site and working with us are covered in the', label: 'Terms', href: '/en/terms/' },
     sections: [
       { id: 'who', title: 'Who we are', body: [
-        'This website is run by Gate33 Agency (“Gate33”, “we”, “us”), a creative and marketing agency. For any question about this page or your information, write to hello@gate-33.com.',
+        'This website is run by Gate33 Agency (“Gate33”, “we”, “us”), a creative and marketing agency. For any question about this page or your information, write to hello@gate33.net.',
       ] },
       { id: 'collect', title: 'What we collect', body: [
         'We only collect what you choose to send us, and the basic technical information any website receives:',
@@ -87,7 +87,7 @@ const en: { privacy: LegalDoc; terms: LegalDoc } = {
         'Access to your information is limited to the team members who need it. We take reasonable steps to protect it, although no method of sending or storing information online is completely secure.',
       ] },
       { id: 'choices', title: 'Your choices', body: [
-        'You can ask us at any time what information we hold about you, or ask us to correct or delete it. Write to hello@gate-33.com and we will reply as soon as we can.',
+        'You can ask us at any time what information we hold about you, or ask us to correct or delete it. Write to hello@gate33.net and we will reply as soon as we can.',
       ] },
       { id: 'links', title: 'Other websites', body: [
         'Our site links to other websites, such as Instagram and WhatsApp. Their own privacy policies apply when you use them.',
@@ -141,7 +141,7 @@ const en: { privacy: LegalDoc; terms: LegalDoc } = {
         'We aim to keep the site available and working, but we cannot promise it will always be free of interruptions or errors. To the extent the law allows, we are not responsible for loss that results from using the site or relying on its general information.',
       ] },
       { id: 'changes', title: 'Changes and contact', body: [
-        'We may update these terms from time to time. The date at the top shows when they last changed. For any question, write to hello@gate-33.com.',
+        'We may update these terms from time to time. The date at the top shows when they last changed. For any question, write to hello@gate33.net.',
       ] },
     ],
   },
@@ -155,7 +155,7 @@ const ar: { privacy: LegalDoc; terms: LegalDoc } = {
     other: { text: 'يرد استخدام الموقع والتعامل معنا في', label: 'صفحة الشروط', href: '/ar/terms/' },
     sections: [
       { id: 'who', title: 'من نحن', body: [
-        'يُدار هذا الموقع من Gate33 Agency («Gate33» أو «نحن»)، وهي وكالة إبداعية وتسويقية. ولأي سؤال عن هذه الصفحة أو عن معلوماتك، راسلنا على hello@gate-33.com.',
+        'يُدار هذا الموقع من Gate33 Agency («Gate33» أو «نحن»)، وهي وكالة إبداعية وتسويقية. ولأي سؤال عن هذه الصفحة أو عن معلوماتك، راسلنا على hello@gate33.net.',
       ] },
       { id: 'collect', title: 'ما الذي نجمعه', body: [
         'لا نجمع إلا ما تختار إرساله إلينا، إضافةً إلى المعلومات التقنية الأساسية التي يتلقاها أي موقع:',
@@ -193,7 +193,7 @@ const ar: { privacy: LegalDoc; terms: LegalDoc } = {
         'يقتصر الاطلاع على معلوماتك على أعضاء الفريق الذين يحتاجون إليها، ونتخذ خطوات معقولة لحمايتها، علماً بأنه لا توجد وسيلة لإرسال المعلومات أو تخزينها عبر الإنترنت آمنة تماماً.',
       ] },
       { id: 'choices', title: 'خياراتك', body: [
-        'يمكنك في أي وقت أن تسألنا عن المعلومات التي نحتفظ بها عنك، أو أن تطلب تصحيحها أو حذفها. راسلنا على hello@gate-33.com، وسنرد عليك في أقرب وقت.',
+        'يمكنك في أي وقت أن تسألنا عن المعلومات التي نحتفظ بها عنك، أو أن تطلب تصحيحها أو حذفها. راسلنا على hello@gate33.net، وسنرد عليك في أقرب وقت.',
       ] },
       { id: 'links', title: 'المواقع الأخرى', body: [
         'يتضمن موقعنا روابط إلى مواقع أخرى مثل إنستغرام وواتساب، وتسري سياسات الخصوصية الخاصة بها عند استخدامها.',
@@ -246,7 +246,7 @@ const ar: { privacy: LegalDoc; terms: LegalDoc } = {
         'نسعى إلى إبقاء الموقع متاحاً وعاملاً، لكن لا يمكننا ضمان خلوّه الدائم من الانقطاع أو الأخطاء. وفي الحدود التي يسمح بها القانون، لا نتحمّل مسؤولية أي خسارة تنتج عن استخدام الموقع أو الاعتماد على معلوماته العامة.',
       ] },
       { id: 'changes', title: 'التحديثات والتواصل', body: [
-        'قد نحدّث هذه الشروط من وقت لآخر، ويبيّن التاريخ في أعلاها موعد آخر تحديث. ولأي استفسار، راسلنا على hello@gate-33.com.',
+        'قد نحدّث هذه الشروط من وقت لآخر، ويبيّن التاريخ في أعلاها موعد آخر تحديث. ولأي استفسار، راسلنا على hello@gate33.net.',
       ] },
     ],
   },

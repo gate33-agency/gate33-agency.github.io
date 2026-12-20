@@ -3,7 +3,7 @@
 // a chat question is answered from the site's own text and forgotten.
 //
 // Secrets (wrangler secret put …):
-//   RESEND_API_KEY      email sending (resend.com), domain gate-33.com verified there
+//   RESEND_API_KEY      email sending (resend.com), domain gate33.net verified there
 //   TURNSTILE_SECRET    Cloudflare Turnstile secret key (spam check on every form)
 //   ANTHROPIC_API_KEY   Claude API key from Gate33's own Anthropic Console account (with a monthly spend limit)
 // Vars (wrangler.toml):
@@ -68,8 +68,8 @@ async function form(body, env, ip) {
   const list = [['Name', who.name], ['Email', who.email], ['Phone', who.phone], ...pairs].filter(([, v]) => v);
   const rows = list.map(([k, v]) => `<tr><th align="left" valign="top" style="padding:6px 12px 6px 0">${esc(k)}</th><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('');
   const page = clean(body.page, 200).replace(/[^\w\-/]/g, '');
-  const html = `<div style="font:15px/1.5 system-ui,sans-serif"><p><b>${def.title}</b> from gate-33.com (${lang === 'ar' ? 'Arabic' : 'English'} site${page ? `, page ${esc(page)}` : ''})</p><table>${rows}</table></div>`;
-  const text = `${def.title} from gate-33.com (${lang})\n\n` + list.map(([k, v]) => `${k}: ${v}`).join('\n');
+  const html = `<div style="font:15px/1.5 system-ui,sans-serif"><p><b>${def.title}</b> from gate33.net (${lang === 'ar' ? 'Arabic' : 'English'} site${page ? `, page ${esc(page)}` : ''})</p><table>${rows}</table></div>`;
+  const text = `${def.title} from gate33.net (${lang})\n\n` + list.map(([k, v]) => `${k}: ${v}`).join('\n');
   const r = await fetch(env.RESEND_API || 'https://api.resend.com/emails', {
     method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.MAIL_FROM, to: (env.MAIL_TO || '').split(',').map((s) => s.trim()), subject: `${def.title}: ${who.name}`.slice(0, 150), html, text, ...(who.email ? { reply_to: who.email } : {}) }),

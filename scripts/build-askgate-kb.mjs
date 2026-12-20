@@ -36,7 +36,7 @@ mkdirSync(`${DIST}/askgate-kb`, { recursive: true });
 for (const lang of ['en', 'ar']) {
   const P = (p) => `${DIST}/${lang}/${p}index.html`;
   const parts = [
-    `Site: https://gate-33.com/${lang}/ · Service slugs (for cards): ${services.join(', ')} · Campaigns in order: 0, 1, 2 as listed on the campaigns page.`,
+    `Site: https://gate33.net/${lang}/ · Service slugs (for cards): ${services.join(', ')} · Campaigns in order: 0, 1, 2 as listed on the campaigns page.`,
     `# PAGE: Home\n${pageText(P(''))}`,
     `# PAGE: Services\n${pageText(P('services/'))}`,
     ...services.map((s) => `# PAGE: Service (slug ${s})\n${pageText(P(`services/${s}/`))}`),

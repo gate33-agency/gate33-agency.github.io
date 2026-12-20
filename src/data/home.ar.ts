@@ -98,7 +98,7 @@ const ar: HomeCopy = {
     tagline: 'وكالة إبداعية وتسويقية للعلامات في\u00A0إسرائيل والإمارات ودول الخليج.',
     services: 'الخدمات', company: 'الشركة', contact: 'تواصل',
     companyLinks: ['أعمالنا', 'الحملات', 'الأكاديمية', 'من\u00A0نحن', 'تواصل معنا'],
-    email: 'hello@gate-33.com',
+    email: 'hello@gate33.net',
     brief: 'أرسل موجز مشروعي',
     rights: '© 2026 Gate33. جميع الحقوق محفوظة.',
     privacy: 'الخصوصية', terms: 'الشروط',
