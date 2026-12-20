@@ -151,7 +151,7 @@ async function ask(body, env) {
       messages,
     }),
   });
-  if (!r.ok) { let why = ''; try { why = String((await r.json())?.error?.type || ''); } catch {} return [{ error: 'ai', upstream: r.status, why: why.slice(0, 40) }, 502]; } // status + error type only, for diagnosis
+  if (!r.ok) { let why = ''; try { const e = (await r.json())?.error; why = `${e?.type || ''}: ${e?.message || ''}`; } catch {} return [{ error: 'ai', upstream: r.status, why: why.slice(0, 160) }, 502]; } // status + error type only, for diagnosis
   const j = await r.json();
   const raw = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
   let text = raw, card = null;
