@@ -175,7 +175,7 @@ const en: PagesCopy = {
         { label: 'Deadline', type: 'date' },
         { label: 'Links to references you like', type: 'text' },
       ],
-      custom: 'Films and campaigns beyond the package are quoted on scope.',
+      custom: 'Films and campaigns beyond the monthly campaigns are quoted on scope.',
     },
 
     'web-apps-business-systems': {
@@ -262,7 +262,7 @@ const en: PagesCopy = {
         { label: 'Language of content', type: 'choice', options: lang3 },
         { label: 'When do you want to start?', type: 'date' },
       ],
-      custom: 'Monthly retainers are scoped to your channels and goals. Content Production can cover the content side.',
+      custom: 'Monthly work is scoped to your channels and goals. The monthly campaigns on the Campaigns page cover content and ads at fixed prices.',
     },
 
     'product-development-sourcing': {

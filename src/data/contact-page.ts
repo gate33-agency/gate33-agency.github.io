@@ -35,7 +35,7 @@ const en: ContactCopy = {
   routesLabel: 'Ways to reach us',
   routes: [
     { title: 'Write to us', line: 'A short message to the team, about a project or anything else.', action: 'Write a message' },
-    { title: 'Ask Gate', line: 'Quick answers about our services, packages and how we work.', action: 'Ask Gate' },
+    { title: 'Ask Gate', line: 'Quick answers about our services, campaigns and how we work.', action: 'Ask Gate' },
     { title: 'Send a brief', line: 'Tell us about the project. We reply with a clear next step and a proposal.', action: 'Request a proposal' },
   ],
   form: {
@@ -43,7 +43,7 @@ const en: ContactCopy = {
     name: 'Name', email: 'Email', phone: 'Phone', phoneHint: 'Include the country code.', company: 'Company',
     topic: 'Topic', topicPick: 'Choose a topic',
     topics: [
-      { value: 'new-project', label: 'New project' }, { value: 'packages', label: 'Packages' }, { value: 'other', label: 'Other' },
+      { value: 'new-project', label: 'New project' }, { value: 'packages', label: 'Monthly campaigns' }, { value: 'other', label: 'Other' },
     ],
     message: 'Message', messageHint: 'A few lines are enough: what you need, and roughly when.',
     consentA: 'I agree that Gate33 may use these details to reply to me, as set out in the ', privacy: 'Privacy Policy', consentB: '.',
@@ -92,7 +92,7 @@ const ar: ContactCopy = {
     name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', phoneHint: 'أضف رمز الدولة.', company: 'الجهة',
     topic: 'الموضوع', topicPick: 'اختر الموضوع',
     topics: [
-      { value: 'new-project', label: 'مشروع جديد' }, { value: 'packages', label: 'الباقات' }, { value: 'other', label: 'موضوع آخر' },
+      { value: 'new-project', label: 'مشروع جديد' }, { value: 'packages', label: 'الحملات الشهرية' }, { value: 'other', label: 'موضوع آخر' },
     ],
     message: 'الرسالة', messageHint: 'تكفي أسطر قليلة: ما الذي تحتاجه، وموعده التقريبي.',
     consentA: 'أوافق على أن تستخدم Gate33 هذه البيانات للرد عليّ، وفق ', privacy: 'سياسة الخصوصية', consentB: '.',
