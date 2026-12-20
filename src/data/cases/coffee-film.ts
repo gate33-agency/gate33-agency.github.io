@@ -27,10 +27,10 @@ export const coffeeFilm: CaseStudy = {
     ),
   },
   overline: t('Film · Corporate film', 'فيلم · فيلم تعريفي'),
-  headline: t('One minute with a coffee roaster and his craft.', 'دقيقة واحدة مع صانع قهوة وحرفته.'),
+  headline: t('A one-minute corporate film for a specialty coffee roaster.', 'فيلم تعريفي من دقيقة واحدة لمحمصة قهوة مختصة.'),
   intro: t(
-    'A short film that shows what happens before the cup: the founder, the beans and the craft of roasting.',
-    'فيلم قصير يُظهر ما يسبق الفنجان: المؤسس، والحبوب، وحرفة التحميص.',
+    'Gate33 produced a short corporate film presenting the founder, the beans and the roasting process.',
+    'أنتجت Gate33 فيلماً تعريفياً قصيراً يقدّم المؤسس والحبوب ومراحل التحميص.',
   ),
   facts: {
     client: t('Specialty coffee roaster', 'محمصة قهوة مختصة'), // {{TODO: client name, with consent}}
@@ -46,12 +46,12 @@ export const coffeeFilm: CaseStudy = {
     { type: 'video', src: t(videos.coffee.src, videos.coffee.src), poster: images.coffee, ratio: '47/20',
       title: t('Coffee roaster corporate film, excerpt', 'مقتطف من الفيلم التعريفي لمحمصة القهوة'),
       caption: t('An excerpt from the film.', 'مقتطف من الفيلم.') },
-    { type: 'text', key: 'story', over: t('The film', 'الفيلم'), title: t('What happens before the cup.', 'ما يسبق الفنجان.'),
+    { type: 'text', key: 'story', over: t('The film', 'الفيلم'), title: t('Story and approach.', 'القصة والمعالجة.'),
       body: [
-        t('A coffee roaster wanted to show what happens before the cup: the founder, the beans and the craft of roasting.',
-          'أرادت محمصة قهوة أن تُظهر ما يسبق الفنجان: المؤسس، والحبوب، وحرفة التحميص.'),
-        t('We built a cinematic film around three moments: the founder at his roaster, the beans being raked, and the roast itself in close-up, ending with customers enjoying the result. Warm grading and slow, tactile shots keep the focus on the product.',
-          'فبنينا فيلماً سينمائياً حول ثلاث لحظات: المؤسس أمام آلة التحميص، والحبوب وهي تُقلَّب، ثم التحميص نفسه في لقطات قريبة، وصولاً إلى العملاء وهم يستمتعون بالنتيجة. وتُبقي الألوان الدافئة واللقطات البطيئة الملموسة التركيز على المنتج.'),
+        t('The roaster wanted a film that introduces the people and the process behind its coffee.',
+          'أرادت المحمصة فيلماً يعرّف بالأشخاص والمراحل التي تقف خلف قهوتها.'),
+        t('The film is structured around three moments: the founder at his roaster, the beans being raked, and the roast itself in close-up, ending with customers enjoying the result. Warm grading and slow, tactile shots keep the focus on the product.',
+          'بُني الفيلم حول ثلاث لحظات: المؤسس أمام آلة التحميص، والحبوب وهي تُقلَّب، ثم التحميص نفسه في لقطات قريبة، وصولاً إلى العملاء وهم يستمتعون بالنتيجة. وتُبقي الألوان الدافئة واللقطات البطيئة الملموسة التركيز على المنتج.'),
       ] },
     { type: 'pair', imgs: [img.founder, img.raking], ratio: '47/20',
       caption: t('Stills from the film: the founder · the beans, raked by hand.', 'لقطات من الفيلم: المؤسس · الحبوب تُقلَّب باليد.') },
@@ -60,7 +60,7 @@ export const coffeeFilm: CaseStudy = {
   ],
   outcome: {
     over: t('The outcome', 'النتيجة'),
-    line: t('A one-minute film that lets customers meet the founder and smell the roast before they visit.', 'فيلم من دقيقة واحدة يعرّف العملاء بالمؤسس ويُشعرهم برائحة التحميص قبل زيارتهم.'),
+    line: t('A one-minute brand film that introduces the founder and the roasting process to new customers.', 'فيلم تعريفي من دقيقة واحدة يقدّم المؤسس ومراحل التحميص للعملاء الجدد.'),
     // Counts from the film itself (not measured results).
     facts: [
       { value: '1', label: t('minute, the full film', 'دقيقة، مدة الفيلم كاملاً') },

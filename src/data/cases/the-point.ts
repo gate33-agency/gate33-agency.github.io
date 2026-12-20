@@ -26,10 +26,10 @@ export const thePoint: CaseStudy = {
     ),
   },
   overline: t('Case study · Branding · Motion', 'دراسة حالة · الهوية · الحركة'),
-  headline: t('One P, two languages, in motion.', 'حرف P واحد، بلغتين، في حركة.'),
+  headline: t('A bilingual logo and animation for a travel brand.', 'شعار ثنائي اللغة وتحريكه لعلامة سفر.'),
   intro: t(
-    'A logo for The Point, a travel and tourism brand: one symbol, an Arabic and an English lock-up, and a short animation for each.',
-    'شعار لعلامة نقطة للسياحة والسفر: رمز واحد، وصيغة عربية وأخرى إنجليزية، وتحريك قصير لكل منهما.',
+    'Gate33 designed the logo for The Point, a travel and tourism company: a single symbol, Arabic and English lock-ups, and a short logo animation in each language.',
+    'صمّمت Gate33 شعار نقطة، شركة السياحة والسفر: رمز واحد، وصيغتان عربية وإنجليزية، وتحريك قصير للشعار بكل لغة.',
   ),
   facts: {
     client: t('The Point', 'نقطة'),
@@ -41,7 +41,7 @@ export const thePoint: CaseStudy = {
   cover: img.cover,
   coverTone: 'light',
   blocks: [
-    { type: 'text', key: 'challenge', over: t('The challenge', 'التحدّي'), title: t('One mark for two languages, made to move.', 'علامة واحدة للغتين، مصمَّمة لتتحرّك.'),
+    { type: 'text', key: 'challenge', over: t('The brief', 'المطلوب'), title: t('One mark for two languages.', 'علامة واحدة للغتين.'),
       body: [t(
         'A travel and tourism company needed one mark that could serve Arabic- and English-speaking customers equally, and work in motion on social media and screens.',
         'احتاجت شركة سياحة وسفر إلى علامة واحدة تخدم عملاءها الناطقين بالعربية والإنجليزية بالقدر نفسه، وتتحرّك بسلاسة على وسائل التواصل والشاشات.',
@@ -50,7 +50,7 @@ export const thePoint: CaseStudy = {
     { type: 'video', src: t(videos.pointEn.src, videos.pointAr.src), poster: images.pointEn, posterAr: images.pointAr, ratio: '16/9',
       title: t('The Point logo animation, English', 'تحريك شعار نقطة بالعربية'),
       caption: t('The English lock-up in motion: The Point · Travel & Tourism.', 'الصيغة العربية في حركة: نقطة · السياحة والسفر.') },
-    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('A single, heavy P with direction.', 'حرف P واحد عريض يحمل اتجاهاً.'),
+    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('A symbol drawn from travel.', 'رمز مستمد من عالم السفر.'),
       body: [
         t('The mark is a single, heavy P that brings together three signs of travel: a route, a location point and the fold of a ticket. Together they tie the symbol to what The Point does.',
           'الشعار حرف P واحد عريض يجمع ثلاث إشارات من عالم السفر: المسار، ونقطة الموقع، وطيّة التذكرة، لتربط الرمز مباشرةً بخدمة نقطة للسفر.'),
@@ -60,7 +60,7 @@ export const thePoint: CaseStudy = {
     { type: 'video', src: t(videos.pointAr.src, videos.pointEn.src), poster: images.pointAr, posterAr: images.pointEn, ratio: '16/9',
       title: t('The Point logo animation, Arabic', 'تحريك شعار نقطة بالإنجليزية'),
       caption: t('The Arabic lock-up in motion: نقطة · السياحة والسفر.', 'الصيغة الإنجليزية في حركة: The Point · Travel & Tourism.') },
-    { type: 'system', over: t('The system', 'النظام'), title: t('One red, one typeface, two lock-ups.', 'أحمر واحد، وخط واحد، وصيغتان.'),
+    { type: 'system', over: t('The system', 'النظام'), title: t('Colour, typography and lock-ups.', 'الألوان والخط وصيغ الشعار.'),
       rows: [
         { label: t('Logo', 'الشعار'), value: t('The P symbol with an Arabic lock-up (نقطة · السياحة والسفر) and an English lock-up (The Point · Travel & Tourism).', 'رمز P مع صيغة عربية (نقطة · السياحة والسفر) وصيغة إنجليزية (The Point · Travel & Tourism).') },
         { label: t('Colour', 'الألوان'), swatches: ['#CC0000', '#FFFFFF', '#000000'],
@@ -74,7 +74,7 @@ export const thePoint: CaseStudy = {
   ],
   outcome: {
     over: t('The outcome', 'النتيجة'),
-    line: t('One bold P that works in both languages and moves, ready for every screen a traveller sees.', 'حرف P جريء يعمل باللغتين ويتحرّك، جاهز لكل شاشة يراها المسافر.'),
+    line: t('A bilingual identity that reads clearly in Arabic and English and is ready for social media and screens.', 'هوية ثنائية اللغة تُقرأ بوضوح بالعربية والإنجليزية، وجاهزة للاستخدام على وسائل التواصل والشاشات.'),
     // Counts taken from the logo files (not measured results).
     facts: [
       { value: '1', label: t('symbol for both languages', 'رمز واحد للغتين') },

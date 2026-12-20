@@ -31,10 +31,10 @@ export const abdo: CaseStudy = {
     ),
   },
   overline: t('Case study · Branding', 'دراسة حالة · الهوية'),
-  headline: t('A family name, written by hand.', 'اسم عائلي بخط يدوي.'),
+  headline: t('A hand-lettered identity for an established butchery.', 'هوية بخط يدوي لملحمة عريقة.'),
   intro: t(
-    'A logo and its applications for Abdo, a butchery and supermarket since 1978: a hand-drawn Arabic wordmark that feels rooted and personal.',
-    'شعار وتطبيقاته لعبدو، الملحمة والسوبر ماركت منذ 1978: كلمة عربية مكتوبة بخط يدوي تمنح العلامة أصالة وقرباً.',
+    'Gate33 designed the logo and its applications for Abdo, a butchery and supermarket operating since 1978, built on a hand-drawn Arabic wordmark.',
+    'صمّمت Gate33 الشعار وتطبيقاته لملحمة وسوبر ماركت عبدو، العاملة منذ عام 1978، بالاعتماد على شعار مكتوب بخط عربي يدوي.',
   ),
   facts: {
     client: t('Abdo Butchery', 'ملحمة عبدو'),
@@ -46,7 +46,7 @@ export const abdo: CaseStudy = {
   cover: img.stickers, // 5:4 artwork in a 16:9 cover: the stickers sit in the middle, so nothing is cut (the steak page would lose its lettering)
   coverTone: 'dark',
   blocks: [
-    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('Rooted and personal at the same time.', 'أصالة وقرب في آن واحد.'),
+    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('A wordmark drawn by hand.', 'شعار مكتوب باليد.'),
       body: [
         t('The identity is built on a hand-drawn Arabic calligraphic wordmark of the name عبدو, paired with a clean “BUTCHERY” in English, so the brand feels rooted and personal at the same time.',
           'بُنيت الهوية على شعار مكتوب بخط عربي يدوي لاسم "عبدو"، ترافقه كلمة "BUTCHERY" بخط إنجليزي واضح، فتبدو العلامة أصيلة وقريبة في آن واحد.'),
@@ -54,10 +54,10 @@ export const abdo: CaseStudy = {
           'وتبقى الألوان مقتصدة، الأسود والأبيض والأحمر القاني، لتتصدّر الكتابة اليدوية المشهد.'),
       ] },
     { type: 'full', img: img.steak, tone: 'dark', ratio: '5/4',
-      caption: t('The wordmark, drawn by hand, set over the product itself.', 'الشعار المكتوب باليد فوق المنتج نفسه.') },
+      caption: t('The wordmark set over product photography.', 'الشعار فوق صورة المنتج.') },
     { type: 'pair', imgs: [img.logo, img.sign], ratio: '5/4',
       caption: t('The wordmark with BUTCHERY set beneath · identity application: the shop sign.', 'الشعار وتحته كلمة BUTCHERY · من تطبيقات الهوية: لافتة المتجر.') },
-    { type: 'system', over: t('The system', 'النظام'), title: t('One wordmark, three colours.', 'شعار واحد، وثلاثة ألوان.'),
+    { type: 'system', over: t('The system', 'النظام'), title: t('A restrained system.', 'نظام مقتصد.'),
       rows: [
         { label: t('Logo', 'الشعار'), value: t('A hand-drawn Arabic calligraphic wordmark of the name, with “BUTCHERY” in clean English capitals.', 'شعار مكتوب بخط عربي يدوي للاسم، ترافقه كلمة "BUTCHERY" بحروف إنجليزية واضحة.') },
         { label: t('Colour', 'الألوان'), value: t('Black, white and a deep meat red.', 'الأسود والأبيض والأحمر القاني.') },
@@ -70,7 +70,7 @@ export const abdo: CaseStudy = {
   ],
   outcome: {
     over: t('The outcome', 'النتيجة'),
-    line: t('A family name, written by hand, now signs every sign, sticker and wrap.', 'اسم عائلي بخط يدوي يوقّع اليوم كل لافتة وملصق وورق تغليف.'),
+    line: t('A consistent identity across signage, packaging, stickers and print, with the hand-drawn wordmark at its centre.', 'هوية متّسقة تمتد إلى اللافتات والتغليف والملصقات والمطبوعات، ويتوسّطها الشعار المكتوب باليد.'),
     // Counts taken from the deck (not measured results).
     facts: [
       { value: '1', label: t('hand-drawn wordmark', 'شعار مكتوب بخط يدوي') },

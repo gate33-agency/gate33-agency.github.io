@@ -36,10 +36,10 @@ export const plutrex: CaseStudy = {
     ),
   },
   overline: t('Case study · Branding', 'دراسة حالة · الهوية'),
-  headline: t('A fintech brand, calm and sure.', 'علامة تقنية مالية تتحدّث بثقة وهدوء.'),
+  headline: t('Brand identity and guidelines for a financial data platform.', 'هوية ودليل علامة لمنصة بيانات مالية.'),
   intro: t(
-    'An identity and a 55-page guidelines system for Plutrex, a platform that turns complex financial data into clear, real-time insight.',
-    'هوية ودليل من 55 صفحة لبلوتركس، المنصة التي تحوّل البيانات المالية المعقّدة إلى رؤى واضحة وفورية.',
+    'Gate33 developed the identity and a 55-page brand guidelines document for Plutrex, a platform that turns complex financial data into clear, real-time insight.',
+    'طوّرت Gate33 الهوية البصرية ودليل علامة من 55 صفحة لبلوتركس، المنصة التي تحوّل البيانات المالية المعقّدة إلى رؤى واضحة وفورية.',
   ),
   facts: {
     client: t('Plutrex', 'بلوتركس'),
@@ -51,23 +51,23 @@ export const plutrex: CaseStudy = {
   cover: img.building,
   coverTone: 'light',
   blocks: [
-    { type: 'text', key: 'challenge', over: t('The challenge', 'التحدّي'), title: t('Advanced technology, with financial credibility.', 'تقنية متقدمة بمصداقية مالية.'),
+    { type: 'text', key: 'challenge', over: t('The brief', 'المطلوب'), title: t('Technology-led, with the credibility of a financial brand.', 'علامة تقنية بمصداقية مالية.'),
       body: [t(
-        'Plutrex turns complex financial data into clear, real-time insight for investors, analysts and institutions. Its brand had to balance two worlds, advanced technology and financial credibility, and hold together across apps, investor presentations, market displays and print.',
-        'تحوّل بلوتركس البيانات المالية المعقّدة إلى رؤى واضحة وفورية للمستثمرين والمحلّلين والمؤسسات. وكان على هويتها أن توازن بين عالمين: التقنية المتقدمة والمصداقية المالية، وأن تبقى متماسكة عبر التطبيقات، وعروض المستثمرين، وشاشات الأسواق، والمطبوعات.',
+        'Plutrex turns complex financial data into clear, real-time insight for investors, analysts and institutions. The brand needed to signal advanced technology while carrying the credibility expected of a financial company, and to work consistently across apps, investor presentations, market displays and print.',
+        'تحوّل بلوتركس البيانات المالية المعقّدة إلى رؤى واضحة وفورية للمستثمرين والمحلّلين والمؤسسات. واحتاجت العلامة إلى أن تعبّر عن تقنية متقدمة وتحمل في الوقت نفسه المصداقية المتوقعة من شركة مالية، وأن تبقى متّسقة عبر التطبيقات وعروض المستثمرين وشاشات الأسواق والمطبوعات.',
       )] },
     { type: 'full', img: img.logo, tone: 'light',
       caption: t('The full logo: a logomark for intelligent data flow, and a clear, confident wordmark.', 'الشعار الكامل: رمز يعبّر عن تدفّق البيانات الذكي، وكلمة شعار واضحة وواثقة.') },
-    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('Substance and clarity over noise.', 'الجوهر والوضوح بدلاً من الضجيج.'),
+    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('A mark built on data flow.', 'رمز مبني على تدفّق البيانات.'),
       body: [
         t('The brand rests on four pillars: Intelligence, Speed, Professionalism and Trust. The logomark expresses intelligent data flow and financial insight, and works alone as an app icon.',
           'تقوم العلامة على أربع ركائز: الذكاء، والسرعة، والاحترافية، والثقة. يعبّر رمز الشعار عن تدفّق البيانات الذكي والرؤية المالية، ويعمل منفرداً أيقونةً للتطبيق.'),
-        t('The line “Precision Powered by Intelligence” carries the same idea into communication: substance and clarity over noise.',
-          'وتنقل عبارة "Precision Powered by Intelligence" الفكرة نفسها إلى الرسائل: الجوهر والوضوح بدلاً من الضجيج.'),
+        t('The brand line “Precision Powered by Intelligence” sets the tone for communication: direct, precise and free of overstatement.',
+          'وتحدّد عبارة العلامة "Precision Powered by Intelligence" نبرة التواصل: مباشرة ودقيقة وخالية من المبالغة.'),
       ] },
     { type: 'pair', imgs: [img.dark, img.icon],
       caption: t('The white logo for dark surfaces · the icon, used alone where space is limited.', 'الشعار الأبيض للخلفيات الداكنة · الأيقونة منفردةً حيث تضيق المساحة.') },
-    { type: 'system', over: t('The system', 'النظام'), title: t('One gradient, one typeface and clear rules.', 'تدرّج لوني واحد، وخط واحد، وقواعد واضحة.'),
+    { type: 'system', over: t('The system', 'النظام'), title: t('A documented system with clear rules.', 'نظام موثّق بقواعد واضحة.'),
       rows: [
         { label: t('Logo', 'الشعار'), value: t('Logomark and wordmark; a white version for dark backgrounds; a standalone icon. Clear space, minimum sizes (print 52 mm, icon 20 mm; digital 150 px, icon 57 px), partner lock-up rules and misuse examples.',
           'رمز وكلمة شعار، ونسخة بيضاء للخلفيات الداكنة، وأيقونة مستقلة. وقواعد للمساحة المحيطة والأحجام الدنيا (للطباعة 52 مم والأيقونة 20 مم، وللشاشات 150 بكسل والأيقونة 57 بكسل)، وقواعد الظهور مع الشركاء، وأمثلة للاستخدام الخاطئ.') },
@@ -83,7 +83,7 @@ export const plutrex: CaseStudy = {
       caption: t('Primary colours, used as a gradient · secondary colours, used sparingly.', 'الألوان الأساسية بتدرّج لوني · الألوان الثانوية باستخدام مقتصد.') },
     { type: 'pair', imgs: [img.pattern, img.icons],
       caption: t('Pattern tiles built from layered curves · the line icon set.', 'نماذج النمط بمنحنيات متراكبة · مجموعة الأيقونات الخطية.') },
-    { type: 'text', key: 'solution', over: t('Applications', 'التطبيقات'), title: t('From the app icon to the building.', 'من أيقونة التطبيق حتى واجهة المبنى.'),
+    { type: 'text', key: 'solution', over: t('Applications', 'التطبيقات'), title: t('Digital, print and environmental applications.', 'تطبيقات رقمية ومطبوعة وبيئية.'),
       body: [t(
         'The guidelines carry the system into stationery, an ID card, the website, the app icon and a social poster, and into environment mockups: folders, a tote bag, a laptop, apparel, a keychain, building signage, a notebook, cups and packaging. The applications shown are visualisations from the guidelines.',
         'ينقل الدليل النظام إلى القرطاسية، وبطاقة التعريف، والموقع الإلكتروني، وأيقونة التطبيق، ومنشور التواصل الاجتماعي، وإلى نماذج تطبيقية تشمل الملفات، وحقيبة القماش، والحاسوب المحمول، والملابس، وميدالية المفاتيح، ولافتة المبنى، والدفتر، والأكواب، والتغليف. والتطبيقات المعروضة تصوّرات من دليل الهوية.',
@@ -97,7 +97,7 @@ export const plutrex: CaseStudy = {
   ],
   outcome: {
     over: t('The outcome', 'النتيجة'),
-    line: t('A 55-page system that lets a young fintech platform speak with the calm authority of an established financial brand.', 'نظام هوية من 55 صفحة يمنح منصة تقنية مالية حضوراً هادئاً وواثقاً يليق بالعلامات المالية الراسخة.'),
+    line: t('A complete, documented identity that gives a young fintech platform the consistency and authority of an established financial brand.', 'هوية متكاملة وموثّقة تمنح منصة تقنية مالية ناشئة اتّساق العلامات المالية الراسخة وحضورها.'),
     // Counts taken from the guidelines (not measured results).
     facts: [
       { value: '55', label: t('pages of brand guidelines', 'صفحة في دليل الهوية') },

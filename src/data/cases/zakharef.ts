@@ -33,10 +33,10 @@ export const zakharef: CaseStudy = {
     ),
   },
   overline: t('Case study · Branding', 'دراسة حالة · الهوية'),
-  headline: t('An Arabic letter that became an ornament.', 'حرف عربي صار زخرفة.'),
+  headline: t('An Arabic identity built from the letter ز.', 'هوية عربية مبنية على حرف الزاي.'),
   intro: t(
-    'An identity for Zakharef, a company that makes ornament available to everyone: decorative products and art tools for parties and occasions.',
-    'هوية لزخارف للفنون، الشركة التي تجعل الزخرفة متاحة للجميع: منتجات وأدوات فنية وزخرفية للحفلات والمناسبات.',
+    'Gate33 designed the identity for Zakharef, a company offering decorative products and art tools for parties and occasions: a symbol built from the letter ز, a calligraphic wordmark, a pattern system and applications.',
+    'صمّمت Gate33 هوية زخارف للفنون، الشركة المتخصصة في المنتجات والأدوات الفنية والزخرفية للحفلات والمناسبات، وشملت رمزاً مبنياً من حرف الزاي، وشعاراً بخط عربي، ونظاماً زخرفياً، وتطبيقات الهوية.',
   ),
   facts: {
     client: t('Zakharef', 'زخارف للفنون'),
@@ -48,7 +48,7 @@ export const zakharef: CaseStudy = {
   cover: img.cover,
   coverTone: 'dark',
   blocks: [
-    { type: 'text', key: 'challenge', over: t('The challenge', 'التحدّي'), title: t('Ornament for everyone, not only for artists.', 'زخرفة للجميع، لا للفنانين وحدهم.'),
+    { type: 'text', key: 'challenge', over: t('The brief', 'المطلوب'), title: t('An artistic brand that stays easy to apply.', 'علامة فنية سهلة التطبيق.'),
       body: [
         t('Zakharef was founded by a group of creative friends who wanted to make ornament available to everyone, not only to skilled artists and craftsmen. The company offers decorative products and art tools for parties and occasions, and competes on fair prices and variety.',
           'أسّس "زخارف" مجموعةٌ من الأصدقاء المبدعين أرادوا أن يجعلوا الزخرفة متاحة للجميع، بعد أن ظلّت محصورة في الفنانين المهرة والحرفيين المتخصصين. تقدّم الشركة منتجات وأدوات فنية وزخرفية للحفلات والمناسبات، وتتميّز بالسعر المناسب والتنوّع.'),
@@ -57,7 +57,7 @@ export const zakharef: CaseStudy = {
       ] },
     { type: 'full', img: img.concept, tone: 'dark', ratio: '7/5',
       caption: t('The concept: mandala art, the mandala of wedding décor, a flower and the letter ز.', 'الفكرة: فن الماندالا، وماندالا زينة الأعراس، والزهرة، وحرف الزاي.') },
-    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('One letter, repeated into a flower.', 'حرف واحد يتكرّر حتى يصير زهرة.'),
+    { type: 'text', key: 'idea', over: t('The idea', 'الفكرة'), title: t('A symbol drawn from the first letter of the name.', 'رمز مستمد من الحرف الأول للاسم.'),
       body: [
         t('The symbol brings three references together: mandala art, the mandala patterns used in wedding décor, and the form of a flower, all built from ز, the first Arabic letter of the name.',
           'يجمع الرمز ثلاثة مراجع: فن الماندالا، وزخارف الماندالا في تزيين الأعراس، وهيئة الزهرة، وكلها مبنية من الحرف الأول من الاسم: الزاي.'),
@@ -66,7 +66,7 @@ export const zakharef: CaseStudy = {
       ] },
     { type: 'pair', imgs: [img.build, img.lockups], ratio: '7/5',
       caption: t('Building the star-flower · the lock-ups on gold, blue and navy.', 'بناء الزهرة النجمية · صيغ الشعار على الذهبي والأزرق والكحلي.') },
-    { type: 'system', over: t('The system', 'النظام'), title: t('Three colours, one typeface and a pattern.', 'ثلاثة ألوان، وخط واحد، ونمط زخرفي.'),
+    { type: 'system', over: t('The system', 'النظام'), title: t('Colour, typography and pattern.', 'الألوان والخطوط والنمط الزخرفي.'),
       rows: [
         { label: t('Logo', 'الشعار'), value: t('The star-flower symbol with the calligraphic wordmark “زخارف للفنون”; a construction grid; stacked and horizontal lock-ups; colour, mono and reversed versions; an app icon.',
           'رمز الزهرة النجمية مع الشعار المكتوب "زخارف للفنون"، وشبكة بناء الشعار، وصيغ عمودية وأفقية، ونسخ ملوّنة وأحادية اللون ومعكوسة، وأيقونة التطبيق.') },
@@ -79,7 +79,7 @@ export const zakharef: CaseStudy = {
       caption: t('The pattern: the symbol, repeated in blue on navy.', 'النمط: الرمز متكرراً بالأزرق على الكحلي.') },
     { type: 'pair', imgs: [img.colour, img.type], ratio: '7/5',
       caption: t('Navy, blue and gold, with black and white · Reem Kufi in four weights.', 'الكحلي والأزرق والذهبي مع الأسود والأبيض · خط ريم كوفي بأربعة أوزان.') },
-    { type: 'text', key: 'solution', over: t('Applications', 'التطبيقات'), title: t('From the phone screen to the wall.', 'من شاشة الهاتف حتى الجدار.'),
+    { type: 'text', key: 'solution', over: t('Applications', 'التطبيقات'), title: t('Digital, retail and large-format applications.', 'تطبيقات رقمية وتجارية وبأحجام كبيرة.'),
       body: [t(
         'The deck carries the identity into social media posts and a profile, an app icon, a website, a T-shirt, a shopping bag, a large-scale wall mural and a flag. The applications shown are concept visualisations of the identity.',
         'ينقل العرض الهوية إلى منشورات وحساب على وسائل التواصل، وأيقونة تطبيق، وموقع إلكتروني، وقميص، وحقيبة تسوّق، وجدارية كبيرة، وعَلَم. والتطبيقات المعروضة تصوّرات مفاهيمية للهوية.',
@@ -91,7 +91,7 @@ export const zakharef: CaseStudy = {
   ],
   outcome: {
     over: t('The outcome', 'النتيجة'),
-    line: t('An Arabic identity with its own ornament, applied to bags, screens, a flag and a wall mural.', 'هوية عربية تملك زخرفتها الخاصة، وتظهر على الحقائب والشاشات والعَلَم والجدارية.'),
+    line: t('An Arabic-first identity with a distinctive ornamental language, applied consistently across products, digital channels and large-format pieces.', 'هوية عربية بلغة زخرفية مميّزة، تُطبَّق باتّساق على المنتجات والقنوات الرقمية والمطبوعات كبيرة الحجم.'),
     // Counts taken from the deck (not measured results).
     facts: [
       { value: '1', label: t('Arabic letter behind the symbol', 'حرف عربي وراء الرمز') },
