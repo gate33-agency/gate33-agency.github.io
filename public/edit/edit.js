@@ -77,7 +77,7 @@
     };
     if (file === 'testimonials') return {
       title: L('رأي العميل — ', 'Testimonial — ') + nm(PAGE[obj.page], obj.page),
-      fields: [{ k: 'sample', l: L('نموذج تجريبي (يُلغى عند إضافة رأي عميل حقيقي)', 'Sample (turn off once a real client quote is added)'), type: 'bool' }]
+      fields: [{ k: 'sample', l: L('مخفي عن الزوار (نموذج تجريبي). يُلغى التحديد لإظهار الرأي بعد كتابة رأي عميل حقيقي واسمه.', 'Hidden from visitors (sample). Untick to show it once a real client quote and name are in.'), type: 'bool' }]
         .concat(bi('quote', 'الرأي — عربي', 'Quote — English', { type: 'area' }), bi('name', 'اسم العميل — عربي', 'Client name — English'), bi('role', 'المنصب، الشركة — عربي', 'Role, Company — English')),
     };
     if (file === 'cases') return {
@@ -445,6 +445,8 @@
       (ov ? '<button type="button" class="g33e-btn g33e-btn--full" data-g33e-revert>' + L('إرجاع الصورة الأصلية', 'Restore the original image') + '</button>' : '') + '</div>';
     openPanel(h); keepInView(im);
   }
+  // WebP when the browser can encode it (Chrome, Edge, Firefox); JPEG otherwise (Safari on Mac, iPhone and iPad).
+  var IMG_WEBP = (function () { try { var c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { return false; } })();
   function pickImage(inp) {
     var file = inp.files && inp.files[0], base = state.open.base, info = panel.querySelector('[data-g33e-imgstate]');
     if (!file) return;
@@ -454,21 +456,26 @@
     pic.onload = function () {
       var W = pic.naturalWidth, H = pic.naturalHeight, widths = [480, 800, 1200, 1600].filter(function (w) { return w <= W; });
       if (!widths.length) widths = [W];
-      var slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(-50) + '-' + Date.now().toString(36), done = 0, out = {}, big;
+      var slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(-50) + '-' + Date.now().toString(36), done = 0, out = {}, big, failed = false;
+      var ext = IMG_WEBP ? 'webp' : 'jpg', mime = IMG_WEBP ? 'image/webp' : 'image/jpeg';
       widths.forEach(function (w) {
         var c = document.createElement('canvas'); c.width = w; c.height = Math.round(H * w / W);
-        var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(pic, 0, 0, c.width, c.height);
+        var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+        if (!IMG_WEBP) { x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); } // JPEG has no transparency
+        x.drawImage(pic, 0, 0, c.width, c.height);
         c.toBlob(function (blob) {
-          if (!blob || blob.type !== 'image/webp') { info.textContent = L('هذا المتصفح لا يدعم تجهيز الصور. يُرجى استخدام Chrome أو Edge.', 'This browser cannot prepare images. Please use Chrome or Edge.'); return; }
+          if (failed) return;
+          if (!blob || blob.type !== mime) { failed = true; info.textContent = L('تعذّر تجهيز الصورة في هذا المتصفح. يُرجى المحاولة بصورة أخرى أو من متصفح آخر.', 'The image could not be prepared in this browser. Please try another image or another browser.'); return; }
           if (w === widths[widths.length - 1]) big = blob;
           var rd = new FileReader();
           rd.onload = function () {
-            out['public/images/uploads/' + slug + '-' + w + '.webp'] = String(rd.result).split(',')[1];
+            out['public/images/uploads/' + slug + '-' + w + '.' + ext] = String(rd.result).split(',')[1];
             if (++done < widths.length) return;
             var ov = site().images[base];
             if (ov) Object.keys(uploads).forEach(function (p) { if (p.indexOf('public/images/' + ov.base + '-') === 0) delete uploads[p]; });
             Object.keys(out).forEach(function (p) { uploads[p] = out[p]; });
             site().images[base] = { base: 'uploads/' + slug, widths: widths, w: W, h: H };
+            if (ext === 'jpg') site().images[base].ext = 'jpg';
             var src = URL.createObjectURL(big);
             imgEls(base).forEach(function (im) { if (!im.dataset.g33eSrc) { im.dataset.g33eSrc = im.src; im.dataset.g33eSrcset = im.srcset; } im.srcset = ''; im.src = src; });
             var pv = panel.querySelector('.g33e-imgprev img'); if (pv) pv.src = src;
@@ -476,7 +483,7 @@
             URL.revokeObjectURL(url); refresh();
           };
           rd.readAsDataURL(blob);
-        }, 'image/webp', 0.82);
+        }, mime, IMG_WEBP ? 0.82 : 0.85);
       });
     };
     pic.onerror = function () { info.textContent = L('تعذّر فتح الصورة.', 'The image could not be opened.'); };
@@ -594,7 +601,7 @@
       g.items.forEach(function (it) {
         var obj = at(state.data.files[it[0]], it[1]), f = form(it[0], it[1], obj), k = keyOf(it[0], it[1]);
         var dirty = JSON.stringify(obj) !== JSON.stringify(at(state.orig.files[it[0]], it[1]));
-        var flag = it[0] === 'testimonials' && obj.sample ? '<span class="g33e-flag">' + L('نموذج تجريبي', 'Sample') + '</span>' : '';
+        var flag = it[0] === 'testimonials' && obj.sample ? '<span class="g33e-flag">' + L('مخفي', 'Hidden') + '</span>' : '';
         h += '<li><button type="button" data-g33e-go="' + k + '"><span>' + esc(f.title) + '</span>' + flag + (dirty ? '<i class="g33e-dot" title="' + L('معدَّل', 'Edited') + '"></i>' : '') + '</button></li>';
       });
       h += '</ul>';

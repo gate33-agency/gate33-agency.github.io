@@ -15,6 +15,7 @@ const q = hasQuote(id) ? testimonials[id] : undefined;
     </div>
     <span class="quote__mark" aria-hidden="true">{lang === 'ar' ? '”' : '“'}</span>
     <blockquote class="quote__text"><p data-reveal="words">{bind(q.value[lang], lang)}</p></blockquote>
-    <figcaption class="quote__by">{q.by ? q.by[lang] : attribution[lang]}</figcaption>
+    {/* A real quote shows the client's name (or nothing): the generic placeholder line is only for sample quotes. */}
+    {(q.by || q.sample) && <figcaption class="quote__by">{q.by ? q.by[lang] : attribution[lang]}</figcaption>}
   </figure>
 )}

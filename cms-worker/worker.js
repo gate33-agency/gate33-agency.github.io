@@ -162,17 +162,20 @@ async function save(req, env, user) {
     if (problems.length) return [{ error: 'invalid', file: n, problems: problems.slice(0, 20) }, 422];
     if (JSON.stringify(clean) !== JSON.stringify(now)) changes.push({ n, clean });
   }
-  // New images (already resized to WebP in the editor's browser): checked, then stored as blobs in the same commit.
+  // New images (resized in the editor's browser: WebP, or JPEG where the browser cannot encode WebP, e.g. Safari/iPhone):
+  // checked, then stored as blobs in the same commit.
   const ups = Array.isArray(body.uploads) ? body.uploads : [];
   if (ups.length > 16) return [{ error: 'invalid', problems: ['too many images at once'] }, 422];
   const blobs = [];
   let total = 0;
   for (const u of ups) {
-    if (!u || typeof u.path !== 'string' || !/^public\/images\/uploads\/[a-z0-9-]{1,100}-[0-9]{2,4}\.webp$/.test(u.path) || typeof u.data !== 'string') return [{ error: 'invalid', problems: ['image name'] }, 422];
+    const m = u && typeof u.path === 'string' ? /^public\/images\/uploads\/[a-z0-9-]{1,100}-[0-9]{2,4}\.(webp|jpg)$/.exec(u.path) : null;
+    if (!m || typeof u.data !== 'string') return [{ error: 'invalid', problems: ['image name'] }, 422];
     let bytes; try { bytes = b64d(u.data); } catch { return [{ error: 'invalid', problems: ['image data'] }, 422]; }
     total += bytes.length;
-    const riff = String.fromCharCode(...bytes.slice(0, 4)), webp = String.fromCharCode(...bytes.slice(8, 12));
-    if (riff !== 'RIFF' || webp !== 'WEBP' || bytes.length > 3e6 || total > 24e6) return [{ error: 'invalid', problems: ['image must be a WebP under 3 MB'] }, 422];
+    const isWebp = String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
+    const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (!(m[1] === 'webp' ? isWebp : isJpeg) || bytes.length > 3e6 || total > 24e6) return [{ error: 'invalid', problems: ['image must be a WebP or JPEG under 3 MB'] }, 422];
     blobs.push({ path: u.path, data: u.data });
   }
   if (!changes.length && !blobs.length) return [{ ok: true, commit: cur, unchanged: true }, 200];
@@ -250,7 +253,7 @@ function checkSite(next, problems) {
     const ok = /^[a-z0-9][a-z0-9/_-]{0,120}$/i.test(k) && v && /^uploads\/[a-z0-9-]{1,100}$/.test(v.base) && Array.isArray(v.widths) && v.widths.length >= 1 && v.widths.length <= 6
       && v.widths.every((w) => Number.isInteger(w) && w >= 16 && w <= 2400) && Number.isInteger(v.w) && Number.isInteger(v.h) && v.w > 0 && v.h > 0 && v.w <= 10000 && v.h <= 10000;
     if (!ok) { problems.push(`images.${k}: invalid`); continue; }
-    out.images[k] = { base: v.base, widths: v.widths.slice().sort((a, b) => a - b), w: v.w, h: v.h };
+    out.images[k] = { base: v.base, widths: v.widths.slice().sort((a, b) => a - b), w: v.w, h: v.h, ...(v.ext === 'jpg' ? { ext: 'jpg' } : {}) };
   }
   const SEC = /^\/[a-z0-9/_-]*:[0-9]{1,3}:[a-z0-9_-]{1,60}$/i;
   const hid = next.hidden || [];

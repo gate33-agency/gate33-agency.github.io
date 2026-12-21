@@ -20,7 +20,8 @@ export interface LegalUi {
 
 // 19 Nov 2026 (Ahmed): general, plain-language text that is common practice for agency websites and needs no legal review.
 // No named law, court, licence or registration. If Shifaa later wants different wording, she supplies it and it replaces this.
-export const LEGAL_UPDATED: Record<Lang, string> | null = { en: '19 December 2026', ar: '19 ديسمبر 2026' };
+// 21 Dec 2026 (Ahmed): standard text only — the campaign-specific terms (ad budget, minimum term, January price) were removed.
+export const LEGAL_UPDATED: Record<Lang, string> | null = { en: '21 December 2026', ar: '21 ديسمبر 2026' };
 /** true shows the "sample text" notice at the top of both pages. */
 export const LEGAL_SAMPLE = false;
 
@@ -55,7 +56,7 @@ const en: { privacy: LegalDoc; terms: LegalDoc } = {
         'We only collect what you choose to send us, and the basic technical information any website receives:',
         { list: [
           'Contact and proposal forms: your name, email address and, if you add them, your phone number, company and the details of your project.',
-          'Checkout: the details you enter to request or buy a package.',
+          'Orders: the details you enter to order a service.',
           'Messages: anything you send us by email, WhatsApp or Instagram.',
           'Technical information: like any website, our hosting provider may record basic data such as your browser type and the pages requested, to keep the site running and secure.',
         ] },
@@ -113,15 +114,11 @@ const en: { privacy: LegalDoc; terms: LegalDoc } = {
         'The scope, deliverables, timeline, number of revision rounds and price of a project are confirmed in a written proposal before any work begins. Work starts once you have approved the proposal.',
       ] },
       { id: 'prices', title: 'Prices', body: [
-        'Prices on this site are starting points, or are quoted per project. They exclude VAT and any other taxes that apply, and are shown in the local currency of your market. The final price is the one in your approved proposal.',
+        'Prices on this site are starting points, or are quoted per project. They exclude VAT and any other taxes that apply, and are shown in the currency stated next to them. The final price is the one in your approved proposal or order.',
       ] },
       { id: 'payments', title: 'Payments and cancellation', body: [
-        'Payment terms are set out in your proposal. Online payments, when available, are processed by a third-party payment provider.',
+        'Payment terms are set out in your proposal or order confirmation. For monthly services, the payment dates and how to cancel are confirmed with you in writing before work begins. Online payments, when available, are processed by a third-party payment provider.',
         'If a project is cancelled, the arrangements in your proposal or agreement apply. Work already completed and third-party costs already paid are normally charged.',
-      ] },
-      // 19 Dec 2026 (Ahmed approved Claude's proposed common-practice terms; for Shifaa's lawyer to review before launch)
-      { id: 'campaigns', title: 'Monthly campaigns: payment and cancellation', body: [
-        { list: ["Campaigns are monthly subscriptions paid in advance. The first month is paid when the order is confirmed, before work begins, and each following month is paid on the same date of the month.", "Prices are in shekels and exclude VAT, which is added to the invoice as required by law.", "The paid advertising budget is not included in the campaign price. The price covers planning, design and managing the ads; the amount spent on the platforms (such as Meta) is paid by the client directly to the platform.", "If an invoice is not paid within 7 days of its date, work pauses until it is paid.", "Final files for the logo, website and film are delivered once everything due has been paid.", "A campaign can be cancelled at any time with written notice (email or WhatsApp) at least 30 days before the next payment date. A month already paid is not refunded, and its work is completed.", "Launch has a minimum term of 6 months, because its logo, website and film are produced in the first months. If it is cancelled before 6 months, the client pays the difference between the amount paid and the full value of those items.", "Items not used in a month, such as designs or a shoot day, do not carry over to the next month unless agreed otherwise.", "A shoot can be rescheduled with at least 48 hours’ notice. With shorter notice, that month’s shoot day counts as used.", "The January 2027 founding price applies to the January 2027 subscription only; the regular price applies from February. It is not combined with any other discount."] },
       ] },
       { id: 'work', title: 'Work and ownership', body: [
         'The rights in the final work are set out in your proposal or agreement, and normally pass to you once everything due has been paid. Third-party material, such as licensed fonts, images or music, stays subject to its own licence.',
@@ -161,7 +158,7 @@ const ar: { privacy: LegalDoc; terms: LegalDoc } = {
         'لا نجمع إلا ما تختار إرساله إلينا، إضافةً إلى المعلومات التقنية الأساسية التي يتلقاها أي موقع:',
         { list: [
           'نموذجا التواصل وطلب العرض: اسمك وبريدك الإلكتروني، وإن أضفتها، رقم هاتفك واسم جهتك وتفاصيل مشروعك.',
-          'صفحة الطلب: البيانات التي تدخلها لطلب باقة أو شرائها.',
+          'الطلبات: البيانات التي تدخلها لطلب خدمة.',
           'الرسائل: كل ما ترسله إلينا عبر البريد الإلكتروني أو واتساب أو إنستغرام.',
           'المعلومات التقنية: كأي موقع، قد يسجّل مزوّد الاستضافة بيانات أساسية مثل نوع المتصفح والصفحات المطلوبة، لضمان عمل الموقع وأمانه.',
         ] },
@@ -219,14 +216,11 @@ const ar: { privacy: LegalDoc; terms: LegalDoc } = {
         'يُحدَّد نطاق المشروع ومخرجاته ومدته وعدد جولات التعديل وسعره في عرض مكتوب قبل بدء أي عمل، ويبدأ العمل بعد موافقتك على العرض.',
       ] },
       { id: 'prices', title: 'الأسعار', body: [
-        'الأسعار المعروضة في الموقع أسعار بداية، أو تُحدَّد حسب كل مشروع، وهي غير شاملة ضريبة القيمة المضافة أو أي ضرائب أخرى مطبّقة، وتُعرض بالعملة المحلية لسوقك. والسعر النهائي هو المذكور في عرض السعر المعتمد.',
+        'الأسعار المعروضة في الموقع أسعار بداية، أو تُحدَّد حسب كل مشروع، وهي غير شاملة ضريبة القيمة المضافة أو أي ضرائب أخرى مطبّقة، وتُعرض بالعملة المذكورة بجانبها. والسعر النهائي هو المذكور في عرض السعر المعتمد أو تأكيد الطلب.',
       ] },
       { id: 'payments', title: 'الدفع والإلغاء', body: [
-        'تُحدَّد شروط الدفع في عرض السعر. وعند إتاحة الدفع عبر الموقع، يُعالَج الدفع من خلال مزوّد دفع خارجي.',
+        'تُحدَّد شروط الدفع في عرض السعر أو تأكيد الطلب. وفي الخدمات الشهرية، نؤكّد معك كتابياً مواعيد الدفع وطريقة الإلغاء قبل بدء العمل. وعند إتاحة الدفع عبر الموقع، يُعالَج الدفع من خلال مزوّد دفع خارجي.',
         'وفي حال إلغاء المشروع، تُطبَّق الترتيبات الواردة في عرض السعر أو الاتفاق، وتُحتسب عادةً قيمة الأعمال المنجزة والتكاليف الخارجية المدفوعة.',
-      ] },
-      { id: 'campaigns', title: 'الحملات الشهرية: الدفع والإلغاء', body: [
-        { list: ["الحملات اشتراك شهري يُدفع مقدماً. يُدفع الشهر الأول عند تأكيد الطلب وقبل بدء العمل، ويُدفع كل شهر تالٍ في التاريخ نفسه من الشهر.", "الأسعار بالشيكل وغير شاملة ضريبة القيمة المضافة، وتُضاف الضريبة إلى الفاتورة وفق القانون.", "لا تشمل أسعار الحملات ميزانية الإعلانات الممولة. يغطي السعر التخطيط والتصميم وإدارة الإعلانات، أما المبلغ الذي يُصرف على المنصات (مثل Meta) فيدفعه العميل للمنصة مباشرة.", "إذا لم تُسدَّد الفاتورة خلال 7 أيام من تاريخها، يتوقف العمل حتى سدادها.", "تُسلَّم الملفات النهائية للشعار والموقع والفيلم بعد سداد جميع المستحقات.", "يمكن إلغاء الحملة في أي وقت بإشعار مكتوب (بالبريد الإلكتروني أو واتساب) قبل 30 يوماً على الأقل من تاريخ الدفع التالي. ولا يُسترَد الشهر المدفوع، ويُستكمل العمل المقرر فيه.", "لحملة الانطلاقة حدٌّ أدنى للاشتراك مدته 6 أشهر، لأن الشعار والموقع والفيلم تُنجَز في الأشهر الأولى. وفي حال الإلغاء قبل 6 أشهر، يدفع العميل الفرق بين ما سدّده والقيمة الكاملة لهذه البنود.", "لا يُرحَّل ما لم يُستخدم في الشهر، مثل التصاميم أو يوم التصوير، إلى الشهر التالي إلا باتفاق مسبق.", "يمكن تأجيل التصوير بإشعار قبل 48 ساعة على الأقل. وإذا جاء الإشعار بعد ذلك، يُحتسب يوم التصوير لذلك الشهر.", "يُطبَّق سعر يناير 2027 التأسيسي على اشتراك شهر يناير 2027 فقط، ويُطبَّق السعر المعتاد ابتداءً من فبراير. ولا يُجمع مع أي خصم آخر."] },
       ] },
       { id: 'work', title: 'العمل والملكية', body: [
         'تُحدَّد حقوق العمل النهائي في عرض السعر أو الاتفاق، وتنتقل إليك عادةً بعد سداد كامل المستحقات. أما المواد الخاصة بأطراف أخرى، كالخطوط والصور والموسيقى المرخّصة، فتبقى خاضعة لتراخيصها.',
