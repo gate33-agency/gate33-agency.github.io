@@ -1,8 +1,13 @@
 {
   "text": {
-    "en": {},
+    "en": {
+      "Campaigns are billed monthly. The start date, payment dates and how to cancel are confirmed with you in writing before work begins.": "All three campaigns are a one-year commitment, and your monthly price stays fixed for the whole year. Payment is in 12 monthly Visa instalments, and the ad budget is not included. The start date, payment dates and how to cancel are confirmed with you in writing before work begins.",
+      "The January 2027 founding prices are open to the first 10 clients only and are valid until 31 January 2027. From February, each campaign’s regular monthly price applies.": "The January 2027 founding prices are open to the first 10 clients only and are valid until 31 January 2027. Join during the offer and your price stays fixed for a full year. Clients who join from February pay each campaign’s regular monthly price."
+    },
     "ar": {
-      "نمِّ أعمالك.": "نمِّ أعمالك"
+      "نمِّ أعمالك.": "نمِّ أعمالك",
+      "تُدفع الحملات شهرياً، ونؤكّد معك كتابياً موعد البدء ومواعيد الدفع وطريقة الإلغاء قبل بدء العمل.": "الاشتراك في أي حملة من الحملات الثلاث لمدة سنة كاملة، ويبقى سعرك الشهري ثابتاً طوال السنة. يُدفع المبلغ على 12 دفعة شهرية ببطاقة فيزا، وميزانية الإعلانات غير مشمولة. ونؤكّد معك كتابياً موعد البدء ومواعيد الدفع وطريقة الإلغاء قبل بدء العمل.",
+      "أسعار يناير 2027 التأسيسية متاحة لأول 10 عملاء فقط، وسارية حتى 31 يناير 2027. ومن فبراير يُطبَّق السعر الشهري المعتاد لكل حملة.": "أسعار يناير 2027 التأسيسية متاحة لأول 10 عملاء فقط، وسارية حتى 31 يناير 2027. من يشترك خلال العرض يبقى سعره ثابتاً سنة كاملة، ومن يشترك بدءاً من فبراير يُطبَّق عليه السعر الشهري المعتاد لكل حملة."
     }
   },
   "images": {},
@@ -14,5 +19,6 @@
   "theme": {},
   "bg": {},
   "order": {},
-  "header": ""
+  "header": "",
+  "heroMedia": ""
 }
